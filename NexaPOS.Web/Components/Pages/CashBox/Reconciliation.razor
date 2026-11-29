@@ -1,0 +1,618 @@
+﻿@page "/reconciliation"
+
+@using Microsoft.AspNetCore.Authorization
+@using MudBlazor
+@using NexaPOS.Application.DTOs.CashBox
+@using NexaPOS.Application.DTOs.CashBoxTransaction
+@using NexaPOS.Application.Interfaces
+@using NexaPOS.Domain.Enums
+@using NexaPOS.Web.Components.Layout
+
+@attribute [Authorize]
+@layout MainLayout
+
+@inject ICashBoxService CashBoxService
+@inject ICashBoxTransactionService CashBoxTransactionService
+@inject ISnackbar Snackbar
+
+<PageTitle>مانەوەی خەزێنە</PageTitle>
+
+<MudRTLProvider RightToLeft="true">
+    <MudContainer MaxWidth="MaxWidth.False" Class="reconciliation-page">
+
+        <!-- PAGE HEADER -->
+        <MudPaper Class="reconciliation-header" Elevation="0" Outlined="true">
+            <div class="header-content">
+                <MudAvatar Color="Color.Primary"
+                           Size="Size.Large"
+                           Variant="Variant.Filled">
+                    <MudIcon Icon="@Icons.Material.Filled.AccountBalanceWallet" />
+                </MudAvatar>
+
+                <div class="header-text">
+                    <MudText Typo="Typo.h5" Class="header-title">
+                        مانەوەی خەزێنە
+                    </MudText>
+
+                    <MudText Typo="Typo.body2" Color="Color.Secondary">
+                        بینینی مانەوەی ئێستای هەموو خەزێنەکان
+                    </MudText>
+                </div>
+            </div>
+
+            <MudButton Variant="Variant.Outlined"
+                       Color="Color.Primary"
+                       StartIcon="@Icons.Material.Filled.Refresh"
+                       OnClick="LoadDataAsync"
+                       Disabled="@_isLoading">
+                نوێکردنەوە
+            </MudButton>
+        </MudPaper>
+
+        <!-- SEARCH -->
+        <MudTextField T="string"
+                      Value="_searchText"
+                      ValueChanged="OnSearchChanged"
+                      Placeholder="گەڕان بە ناوی خەزێنە، لق یان دراو..."
+                      Adornment="Adornment.Start"
+                      AdornmentIcon="@Icons.Material.Filled.Search"
+                      Immediate="true"
+                      Clearable="true"
+                      Variant="Variant.Outlined"
+                      Margin="Margin.Dense" />
+
+        <!-- LOADING -->
+        @if (_isLoading)
+        {
+            <MudPaper Class="state-panel" Elevation="0" Outlined="true">
+                <MudProgressCircular Color="Color.Primary"
+                                     Size="Size.Large"
+                                     Indeterminate="true" />
+
+                <MudText Typo="Typo.body2" Color="Color.Secondary">
+                    تکایە چاوەڕێ بکە، مانەوەی خەزێنەکان هەژمار دەکرێت...
+                </MudText>
+            </MudPaper>
+        }
+        else if (_allRows.Count == 0)
+        {
+            <!-- NO CASHBOXES -->
+            <MudPaper Class="state-panel" Elevation="0" Outlined="true">
+                <MudAvatar Size="Size.Large"
+                           Color="Color.Secondary"
+                           Variant="Variant.Outlined">
+                    <MudIcon Icon="@Icons.Material.Filled.AccountBalanceWallet"
+                             Size="Size.Large" />
+                </MudAvatar>
+
+                <MudText Typo="Typo.h6">
+                    هیچ خەزێنەیەک نییە
+                </MudText>
+
+                <MudText Typo="Typo.body2" Color="Color.Secondary">
+                    تا ئێستا هیچ خەزێنەیەک تۆمار نەکراوە.
+                </MudText>
+            </MudPaper>
+        }
+        else if (_filteredRows.Count == 0)
+        {
+            <!-- NO SEARCH RESULTS -->
+            <MudPaper Class="state-panel" Elevation="0" Outlined="true">
+                <MudAvatar Size="Size.Large"
+                           Color="Color.Secondary"
+                           Variant="Variant.Outlined">
+                    <MudIcon Icon="@Icons.Material.Filled.SearchOff"
+                             Size="Size.Large" />
+                </MudAvatar>
+
+                <MudText Typo="Typo.h6">
+                    هیچ ئەنجامێک نەدۆزرایەوە
+                </MudText>
+
+                <MudText Typo="Typo.body2" Color="Color.Secondary">
+                    خەزێنەیەک بەو زانیارییانە نەدۆزرایەوە.
+                </MudText>
+
+                <MudButton Variant="Variant.Outlined"
+                           Color="Color.Primary"
+                           StartIcon="@Icons.Material.Filled.Clear"
+                           OnClick="ClearSearch">
+                    پاککردنەوەی گەڕان
+                </MudButton>
+            </MudPaper>
+        }
+        else
+        {
+            <!-- TABLE INFORMATION -->
+            <div class="result-information">
+                <div class="result-title">
+                    <MudIcon Icon="@Icons.Material.Filled.AccountBalance"
+                             Color="Color.Primary" />
+
+                    <MudText Typo="Typo.subtitle1">
+                        لیستی مانەوەی خەزێنەکان
+                    </MudText>
+                </div>
+
+                <MudChip T="string"
+                         Color="Color.Default"
+                         Variant="Variant.Outlined"
+                         Size="Size.Small">
+                    @_filteredRows.Count تۆمار
+                </MudChip>
+            </div>
+
+            <!-- CASHBOX BALANCE TABLE -->
+            <MudPaper Class="table-container" Elevation="0" Outlined="true">
+                <div class="table-scroll">
+                    <MudTable Items="_pagedRows"
+                              Dense="true"
+                              Hover="true"
+                              Striped="true"
+                              Breakpoint="Breakpoint.None"
+                              Class="reconciliation-table">
+
+                        <HeaderContent>
+                            <MudTh>#</MudTh>
+                            <MudTh>ناوی خەزێنە</MudTh>
+                            <MudTh>لق</MudTh>
+                            <MudTh>دراو</MudTh>
+                            <MudTh>مانەوەی ئێستا</MudTh>
+                            <MudTh>دۆخ</MudTh>
+                        </HeaderContent>
+
+                        <RowTemplate>
+                            <MudTd DataLabel="#">
+                                @context.RowNumber
+                            </MudTd>
+
+                            <MudTd DataLabel="ناوی خەزێنە">
+                                <div class="cashbox-name-cell">
+                                    <MudAvatar Size="Size.Small"
+                                               Color="Color.Primary"
+                                               Variant="Variant.Outlined">
+                                        <MudIcon Icon="@Icons.Material.Filled.Wallet"
+                                                 Size="Size.Small" />
+                                    </MudAvatar>
+
+                                    <MudText Typo="Typo.body2" Class="cashbox-name">
+                                        @context.CashBox.Name
+                                    </MudText>
+                                </div>
+                            </MudTd>
+
+                            <MudTd DataLabel="لق">
+                                <MudText Typo="Typo.body2">
+                                    @(string.IsNullOrWhiteSpace(context.CashBox.BranchName)
+                                        ? "—"
+                                        : context.CashBox.BranchName)
+                                </MudText>
+                            </MudTd>
+
+                            <MudTd DataLabel="دراو">
+                                <MudChip T="string"
+                                         Size="Size.Small"
+                                         Variant="Variant.Text"
+                                         Color="Color.Primary">
+                                    @context.CashBox.CurrencyCode
+                                </MudChip>
+                            </MudTd>
+
+                            <MudTd DataLabel="مانەوەی ئێستا">
+                                <span class="balance-amount">
+                                    @context.CurrentBalance.ToString("N2")
+                                </span>
+                            </MudTd>
+
+                            <MudTd DataLabel="دۆخ">
+                                <MudChip T="string"
+                                         Size="Size.Small"
+                                         Variant="Variant.Outlined"
+                                         Color="@(context.CashBox.IsActive
+                                             ? Color.Success
+                                             : Color.Error)"
+                                         Icon="@(context.CashBox.IsActive
+                                             ? Icons.Material.Filled.CheckCircle
+                                         : Icons.Material.Filled.Cancel)">
+                                    @(context.CashBox.IsActive ? "چالاک" : "ناچالاک")
+                                </MudChip>
+                            </MudTd>
+                        </RowTemplate>
+
+                        <NoRecordsContent>
+                            <MudText Class="pa-4" Color="Color.Secondary">
+                                هیچ خەزێنەیەک نییە.
+                            </MudText>
+                        </NoRecordsContent>
+                    </MudTable>
+                </div>
+
+                <!-- TABLE FOOTER -->
+                <div class="table-footer">
+                    <MudText Typo="Typo.caption" Color="Color.Secondary">
+                        مانەوەی هەر خەزێنەیەک بە دراوی بنەڕەتی خۆی نیشان دەدرێت.
+                    </MudText>
+                </div>
+            </MudPaper>
+
+            <!-- PAGINATION -->
+            @if (_totalPages > 1)
+            {
+                <div class="pagination-container">
+                    <MudText Typo="Typo.caption" Color="Color.Secondary">
+                        پەڕەی @_currentPage لە @_totalPages
+                    </MudText>
+
+                    <MudPagination Color="Color.Primary"
+                                   Count="@_totalPages"
+                                   Selected="@_currentPage"
+                                   SelectedChanged="PageChanged"
+                                   Variant="Variant.Outlined" />
+                </div>
+            }
+        }
+
+    </MudContainer>
+</MudRTLProvider>
+
+<style>
+    .reconciliation-page {
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .reconciliation-header,
+    .reconciliation-toolbar,
+    .table-container {
+        border-radius: 14px;
+    }
+
+    .reconciliation-header {
+        padding: 18px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+    }
+
+    .header-content {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        min-width: 0;
+    }
+
+    .header-text {
+        min-width: 0;
+    }
+
+    .header-title {
+        font-weight: 800;
+        margin-bottom: 3px;
+    }
+
+    .reconciliation-toolbar {
+        padding: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .search-field {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .result-information {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .result-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .result-title .mud-typography {
+            font-weight: 700;
+        }
+
+    .state-panel {
+        min-height: 280px;
+        padding: 32px 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        border-radius: 14px;
+        text-align: center;
+    }
+
+    .table-container {
+        overflow: hidden;
+    }
+
+    .table-scroll {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .reconciliation-table {
+        min-width: 750px;
+        width: 100%;
+    }
+
+        .reconciliation-table ::deep .mud-table-head {
+            background: var(--mud-palette-background-grey);
+        }
+
+            .reconciliation-table ::deep .mud-table-head th {
+                font-weight: 700;
+                white-space: nowrap;
+                padding: 14px 12px;
+            }
+
+        .reconciliation-table ::deep .mud-table-cell {
+            padding: 13px 12px;
+            vertical-align: middle;
+        }
+
+    .cashbox-name-cell {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .cashbox-name {
+        font-weight: 700;
+    }
+
+    .balance-amount {
+        display: inline-block;
+        direction: ltr;
+        white-space: nowrap;
+        font-weight: 900;
+        font-size: 0.95rem;
+        color: var(--mud-palette-primary);
+    }
+
+    .table-footer {
+        padding: 12px 16px;
+        border-top: 1px solid var(--mud-palette-divider);
+    }
+
+    .pagination-container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        padding: 8px 0 16px;
+        direction: ltr;
+    }
+
+    @@media (max-width: 768px) {
+        .reconciliation-page {
+            padding: 12px;
+            gap: 12px;
+        }
+
+        .reconciliation-header {
+            align-items: stretch;
+            flex-direction: column;
+            padding: 15px;
+        }
+
+            .reconciliation-header > button {
+                width: 100%;
+            }
+
+        .reconciliation-toolbar {
+            align-items: stretch;
+            flex-direction: column;
+        }
+
+        .pagination-container {
+            flex-direction: column;
+            gap: 8px;
+        }
+    }
+
+    @@media (max-width: 420px) {
+        .reconciliation-page {
+            padding: 8px;
+        }
+
+        .reconciliation-header {
+            padding: 12px;
+        }
+    }
+</style>
+
+@code {
+    // DATA
+    private List<CashBoxBalanceRow> _allRows = new();
+    private List<CashBoxBalanceRow> _filteredRows = new();
+    private List<CashBoxBalanceRow> _pagedRows = new();
+
+    // SEARCH
+    private string _searchText = string.Empty;
+
+    // STATE
+    private bool _isLoading;
+
+    // PAGINATION
+    private int _currentPage = 1;
+    private const int PageSize = 15;
+    private int _totalPages;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadDataAsync();
+    }
+
+    // LOAD CASHBOXES AND CALCULATE THEIR BALANCES
+    private async Task LoadDataAsync()
+    {
+        if (_isLoading)
+            return;
+
+        try
+        {
+            _isLoading = true;
+
+            _allRows.Clear();
+            _filteredRows.Clear();
+            _pagedRows.Clear();
+
+            var cashBoxes = await CashBoxService.GetAllAsync();
+
+            var rows = new List<CashBoxBalanceRow>();
+
+            foreach (var cashBox in cashBoxes)
+            {
+                var transactions =
+                    await CashBoxTransactionService.GetByCashBoxIdAsync(cashBox.Id);
+
+                decimal balance = 0;
+
+                foreach (var transaction in transactions)
+                {
+                    if (IsIncoming(transaction.TransactionType))
+                        balance += transaction.Amount;
+                    else
+                        balance -= transaction.Amount;
+                }
+
+                rows.Add(new CashBoxBalanceRow
+                {
+                    CashBox = cashBox,
+                    CurrentBalance = balance
+                });
+            }
+
+            _allRows = rows
+                .OrderBy(x => x.CashBox.Name)
+                .ToList();
+
+            ApplySearch();
+        }
+        catch (Exception ex)
+        {
+            _allRows.Clear();
+            _filteredRows.Clear();
+            _pagedRows.Clear();
+
+            Snackbar.Add(
+                $"هەڵە لە بارکردنی مانەوەی خەزێنەکان: {ex.Message}",
+                Severity.Error);
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    // SEARCH
+    private void ApplySearch()
+    {
+        var search = _searchText?.Trim();
+
+        if (string.IsNullOrWhiteSpace(search))
+        {
+            _filteredRows = _allRows.ToList();
+        }
+        else
+        {
+            _filteredRows = _allRows
+                .Where(x =>
+                    (x.CashBox.Name?.Contains(
+                        search, StringComparison.OrdinalIgnoreCase) ?? false) ||
+
+                    (x.CashBox.BranchName?.Contains(
+                        search, StringComparison.OrdinalIgnoreCase) ?? false) ||
+
+                    (x.CashBox.CurrencyCode?.Contains(
+                        search, StringComparison.OrdinalIgnoreCase) ?? false))
+                .ToList();
+        }
+
+        _currentPage = 1;
+        UpdatePagination();
+    }
+
+    // CLEAR SEARCH
+    private void ClearSearch()
+    {
+        _searchText = string.Empty;
+        ApplySearch();
+    }
+
+    // PAGINATION
+    private void UpdatePagination()
+    {
+        _totalPages = _filteredRows.Count == 0
+            ? 0
+            : (int)Math.Ceiling((double)_filteredRows.Count / PageSize);
+
+        if (_totalPages > 0 && _currentPage > _totalPages)
+            _currentPage = _totalPages;
+
+        if (_currentPage < 1)
+            _currentPage = 1;
+
+        _pagedRows = _filteredRows
+            .Skip((_currentPage - 1) * PageSize)
+            .Take(PageSize)
+            .Select((row, index) =>
+            {
+                row.RowNumber = ((_currentPage - 1) * PageSize) + index + 1;
+                return row;
+            })
+            .ToList();
+    }
+
+    private void PageChanged(int page)
+    {
+        if (page < 1 || page > _totalPages)
+            return;
+
+        _currentPage = page;
+        UpdatePagination();
+    }
+
+    // INCOMING TRANSACTION TYPES
+    private static bool IsIncoming(CashBoxTransactionType type)
+    {
+        return type switch
+        {
+            CashBoxTransactionType.OpeningBalance => true,
+            CashBoxTransactionType.CashIn => true,
+            CashBoxTransactionType.Sales => true,
+            CashBoxTransactionType.TransferIn => true,
+            CashBoxTransactionType.CustomerPayment => true,
+            _ => false
+        };
+    }
+
+    // ROW MODEL
+    private sealed class CashBoxBalanceRow
+    {
+        public required CashBoxDto CashBox { get; set; }
+        public decimal CurrentBalance { get; set; }
+        public int RowNumber { get; set; }
+    }
+
+    private Task OnSearchChanged(string value)
+    {
+        _searchText = value;
+        ApplySearch();
+        return Task.CompletedTask;
+    }
+}

@@ -1,0 +1,59 @@
+﻿@page "/notfound"
+@using MudBlazor
+
+<PageTitle>پەڕە نەدۆزراوە — NexaPOS</PageTitle>
+
+<MudRTLProvider RightToLeft="true">
+    <MudContainer MaxWidth="MaxWidth.Medium" Class="mt-16">
+        <MudPaper Elevation="0" Class="pa-8 not-found-container text-center">
+            <!-- ICON OR ILLUSTRATION -->
+            <div class="d-flex justify-center mb-6">
+                <div class="not-found-icon-box">
+                    <MudIcon Icon="@Icons.Material.Filled.SearchOff" Size="Size.Large" Color="Color.Primary" />
+                </div>
+            </div>
+
+            <!-- TITLE & MESSAGE -->
+            <MudText Typo="Typo.h4" Class="font-weight-bold mb-2">پەڕەکە نەدۆزراوە!</MudText>
+            <MudText Typo="Typo.body1" Class="opacity-70 mb-6">
+                بخوورە، ئەو ناوەڕۆکە یان پەڕەیەی بەدوایدا دەگەڕێیت بوونی نییە یان ڕەنگە گواسترابێتەوە.
+            </MudText>
+
+            <!-- ACTION BUTTON -->
+            <div class="d-flex justify-center">
+                <MudButton Variant="Variant.Filled"
+                           Color="Color.Primary"
+                           Href="/"
+                           StartIcon="@Icons.Material.Filled.Home"
+                           Class="home-button">
+                    گەڕانەوە بۆ پەڕەی سەرەکی
+                </MudButton>
+            </div>
+        </MudPaper>
+    </MudContainer>
+</MudRTLProvider>
+
+<style>
+    .not-found-container {
+        border-radius: 16px;
+        border: 1px solid rgba(0, 0, 0, 0.08) !important;
+        background: #ffffff;
+        box-shadow: 0 4px 24px rgba(0, 0, 0, 0.04) !important;
+    }
+
+    .not-found-icon-box {
+        width: 72px;
+        height: 72px;
+        border-radius: 20px;
+        background: rgba(108, 63, 212, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .home-button {
+        border-radius: 10px;
+        padding: 10px 24px;
+        font-weight: 600;
+    }
+</style>

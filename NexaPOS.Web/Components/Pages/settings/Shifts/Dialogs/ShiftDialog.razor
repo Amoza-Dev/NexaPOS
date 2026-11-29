@@ -1,0 +1,337 @@
+﻿@using MudBlazor
+@using NexaPOS.Application.DTOs.Shifts
+@using NexaPOS.Application.DTOs.Branch
+@using NexaPOS.Application.Interfaces
+
+@inject IShiftService ShiftService
+@inject IBranchService BranchService
+@inject IUserBranchService UserBranchService
+@inject ICurrentBranchContext CurrentBranchContext
+@inject ISnackbar Snackbar
+
+<MudRTLProvider RightToLeft="true">
+
+    <MudDialog>
+
+        <TitleContent>
+            <div class="shift-dialog-header">
+                <MudAvatar Color="Color.Primary" Variant="Variant.Filled" Size="Size.Medium">
+                    <MudIcon Icon="@Icons.Material.Filled.Schedule" Size="Size.Small" />
+                </MudAvatar>
+                <div class="shift-dialog-title">
+                    <MudText Typo="Typo.h6" Class="shift-title">
+                        @(_isEditMode ? "دەستکاریکردنی شەفت" : "زیادکردنی شەفت")
+                    </MudText>
+                    <MudText Typo="Typo.caption" Color="Color.Secondary">
+                        @(_isEditMode ? "زانیاری شەفتەکە دەستکاری بکە" : "زانیاری شەفتەکە پڕبکەرەوە")
+                    </MudText>
+                </div>
+            </div>
+        </TitleContent>
+
+        <DialogContent>
+            <MudPaper Class="shift-form" Elevation="0" Outlined="@true">
+                <MudForm @ref="_form">
+                    <MudGrid Spacing="2">
+
+                        <!-- NAME -->
+                        <MudItem xs="12">
+                            <MudTextField @bind-Value="Model.Name"
+                                          Label="ناوی شەفت"
+                                          Placeholder="بۆ نموونە: شەفتی بەیانی"
+                                          Variant="Variant.Outlined"
+                                          Margin="Margin.Dense"
+                                          FullWidth="@true"
+                                          Required="@true"
+                                          RequiredError="ناوی شەفت پێویستە"
+                                          Disabled="@_isProcessing" />
+                        </MudItem>
+
+                        <!-- START TIME -->
+                        <MudItem xs="12" sm="6">
+                            <MudTimePicker Label="کاتی دەستپێک"
+                                           @bind-Time="_startTime"
+                                           Variant="Variant.Outlined"
+                                           Margin="Margin.Dense"
+                                           FullWidth="@true"
+                                           Disabled="@_isProcessing" />
+                        </MudItem>
+
+                        <!-- END TIME -->
+                        <MudItem xs="12" sm="6">
+                            <MudTimePicker Label="کاتی کۆتایی"
+                                           @bind-Time="_endTime"
+                                           Variant="Variant.Outlined"
+                                           Margin="Margin.Dense"
+                                           FullWidth="@true"
+                                           Disabled="@_isProcessing" />
+                        </MudItem>
+
+                        <!-- MANAGER NAME -->
+                        <MudItem xs="12">
+                            <MudTextField @bind-Value="Model.ManagerName"
+                                          Label="ناوی بەڕێوەبەر (ئارەزوومەندانە)"
+                                          Placeholder="ناوی بەڕێوەبەری شەفت"
+                                          Variant="Variant.Outlined"
+                                          Margin="Margin.Dense"
+                                          FullWidth="@true"
+                                          Disabled="@_isProcessing" />
+                        </MudItem>
+
+                        <!-- BRANCH -->
+                        <MudItem xs="12">
+                            @if (_isEditMode)
+                            {
+                                <MudTextField Value="@_currentBranchName"
+                                              Label="لق"
+                                              Variant="Variant.Outlined"
+                                              Margin="Margin.Dense"
+                                              FullWidth="@true"
+                                              ReadOnly="@true"
+                                              Disabled="@true" />
+                            }
+                            else if (!_isAdmin)
+                            {
+                                <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Dense="@true">
+                                    شەفتەکە بە شێوەی خۆکارانە بۆ لقی بەکارهێنەر تۆمار دەکرێت.
+                                </MudAlert>
+                            }
+                            else
+                            {
+                                <MudSelect T="Guid?"
+                                           Value="Model.BranchId == Guid.Empty ? null : Model.BranchId"
+                                           ValueChanged="OnBranchChanged"
+                                           Label="لق"
+                                           Placeholder="لق هەڵبژێرە"
+                                           Variant="Variant.Outlined"
+                                           Margin="Margin.Dense"
+                                           FullWidth="@true"
+                                           Required="@true"
+                                           RequiredError="لق پێویستە"
+                                           Disabled="@(_isProcessing || _isLoadingBranches)">
+                                    @if (_isLoadingBranches)
+                                    {
+                                        <MudSelectItem T="Guid?" Value="@null" Disabled="@true">بارکردنی لقەکان...</MudSelectItem>
+                                    }
+                                    else
+                                    {
+                                        @foreach (var branch in _branches)
+                                        {
+                                            <MudSelectItem T="Guid?" Value="@branch.Id">@branch.Name</MudSelectItem>
+                                        }
+                                    }
+                                </MudSelect>
+                            }
+                        </MudItem>
+
+                    </MudGrid>
+                </MudForm>
+            </MudPaper>
+        </DialogContent>
+
+        <DialogActions>
+            <MudButton Variant="Variant.Text"
+                       Color="Color.Default"
+                       Disabled="@_isProcessing"
+                       OnClick="Close">
+                پاشگەزبوونەوە
+            </MudButton>
+
+            <MudButton Variant="Variant.Filled"
+                       Color="Color.Primary"
+                       Disabled="@(_isProcessing || _isLoadingBranches)"
+                       OnClick="SaveAsync">
+                @if (_isProcessing)
+                {
+                    <MudProgressCircular Size="Size.Small" Indeterminate="@true" Class="me-2" />
+                    <span>چاوەڕوان بە...</span>
+                }
+                else
+                {
+                    <span>پاشەکەوتکردن</span>
+                }
+            </MudButton>
+        </DialogActions>
+
+    </MudDialog>
+
+</MudRTLProvider>
+
+<style>
+    .shift-dialog-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        direction: rtl;
+    }
+
+    .shift-dialog-title {
+        flex: 1;
+        text-align: right;
+    }
+
+    .shift-title {
+        font-weight: 700;
+    }
+
+    .shift-form {
+        padding: 16px;
+        border-radius: 12px;
+    }
+</style>
+
+@code {
+    [CascadingParameter]
+    private IMudDialogInstance MudDialog { get; set; } = null!;
+
+    [Parameter]
+    public Guid? ShiftId { get; set; }
+
+    private MudForm? _form;
+    private CreateShiftDto Model { get; set; } = new()
+    {
+        Name = string.Empty
+    };
+    private bool _isEditMode;
+    private bool _isProcessing;
+    private bool _isAdmin;
+    private bool _isLoadingBranches;
+    private List<BranchDto> _branches = new();
+    private string _currentBranchName = string.Empty;
+
+    // TimePicker variables for MudBlazor TimeOnly binding
+    private TimeSpan? _startTime = TimeSpan.FromHours(8);
+    private TimeSpan? _endTime = TimeSpan.FromHours(16);
+
+    protected override async Task OnInitializedAsync()
+    {
+        _isEditMode = ShiftId.HasValue && ShiftId.Value != Guid.Empty;
+        _isAdmin = await UserBranchService.IsAdminAsync();
+        await CurrentBranchContext.InitializeAsync();
+
+        await LoadBranchesAsync();
+
+        if (_isEditMode)
+        {
+            var shift = await ShiftService.GetShiftByIdAsync(ShiftId.Value);
+            if (shift != null)
+            {
+                Model = new CreateShiftDto
+                {
+                    Id = shift.Id,
+                    Name = shift.Name,
+                    StartTime = shift.StartTime,
+                    EndTime = shift.EndTime,
+                    ManagerName = shift.ManagerName,
+                    BranchId = shift.BranchId
+                };
+                _startTime = shift.StartTime.ToTimeSpan();
+                _endTime = shift.EndTime.ToTimeSpan();
+                _currentBranchName = shift.BranchName ?? string.Empty;
+            }
+        }
+        else
+        {
+            if (!_isAdmin && CurrentBranchContext.BranchId.HasValue)
+            {
+                Model.BranchId = CurrentBranchContext.BranchId.Value;
+            }
+            else if (_branches.Any())
+            {
+                Model.BranchId = _branches.First().Id;
+            }
+        }
+    }
+
+    private async Task LoadBranchesAsync()
+    {
+        if (!_isAdmin) return;
+
+        _isLoadingBranches = true;
+        try
+        {
+            var result = await BranchService.GetAllBranchesAsync(null, 1, 100);
+            _branches = result.Items.ToList();
+
+            if (!_isEditMode && _branches.Any() && Model.BranchId == Guid.Empty)
+            {
+                Model.BranchId = _branches.First().Id;
+            }
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"هەڵە لە بارکردنی لقەکان: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _isLoadingBranches = false;
+        }
+    }
+
+    private void OnBranchChanged(Guid? branchId)
+    {
+        if (branchId.HasValue)
+        {
+            Model.BranchId = branchId.Value;
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_form != null)
+        {
+            await _form.ValidateAsync();
+            if (!_form.IsValid) return;
+        }
+
+        if (_startTime.HasValue)
+        {
+            Model.StartTime = TimeOnly.FromTimeSpan(_startTime.Value);
+        }
+
+        if (_endTime.HasValue)
+        {
+            Model.EndTime = TimeOnly.FromTimeSpan(_endTime.Value);
+        }
+
+        _isProcessing = true;
+
+        try
+        {
+            if (_isEditMode)
+            {
+                var updateDto = new UpdateShiftDto
+                {
+                    Id = Model.Id,
+                    Name = Model.Name,
+                    StartTime = Model.StartTime,
+                    EndTime = Model.EndTime,
+                    ManagerName = Model.ManagerName,
+                    BranchId = Model.BranchId
+                };
+                await ShiftService.UpdateShiftAsync(Model.Id, updateDto);
+                Snackbar.Add("شەفتەکە بە سەرکەوتوویی نوێکرایەوە.", Severity.Success);
+            }
+            else
+            {
+                await ShiftService.CreateShiftAsync(Model);
+                Snackbar.Add("شەفتەکە بە سەرکەوتوویی دروستکرا.", Severity.Success);
+            }
+
+            MudDialog.Close(DialogResult.Ok(true));
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add(ex.Message, Severity.Error);
+        }
+        finally
+        {
+            _isProcessing = false;
+        }
+    }
+
+    private void Close()
+    {
+        MudDialog.Cancel();
+    }
+}

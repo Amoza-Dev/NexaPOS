@@ -1,0 +1,563 @@
+﻿@using MudBlazor
+@using NexaPOS.Application.DTOs.Product
+
+@namespace NexaPOS.Web.Components.Pages.Products.Dialogs
+
+<MudRTLProvider RightToLeft="true">
+
+    <MudDialog>
+
+        <DialogContent>
+
+            <div class="nexa-info-dialog">
+
+                <!-- ================================================= -->
+                <!-- BASIC INFORMATION -->
+                <!-- ================================================= -->
+
+                <div class="nexa-info-card">
+
+                    <div class="nexa-info-header">
+
+                        <div class="nexa-info-icon">
+
+                            <MudIcon Icon="@Icons.Material.Filled.Inventory2"
+                                     Size="Size.Medium" />
+
+                        </div>
+
+                        <div>
+
+                            <MudText Typo="Typo.subtitle1"
+                                     Class="font-weight-bold">
+
+                                @Product.Name
+
+                            </MudText>
+
+                            <MudText Typo="Typo.caption"
+                                     Color="Color.Secondary">
+
+                                زانیارییەکانی بەرهەم
+
+                            </MudText>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="nexa-info-grid">
+
+                        <div class="nexa-info-item">
+
+                            <MudText Typo="Typo.caption"
+                                     Color="Color.Secondary">
+
+                                کۆدی دەستی / SKU
+
+                            </MudText>
+
+                            <MudText Typo="Typo.body2"
+                                     Class="font-weight-bold">
+
+                                @(string.IsNullOrWhiteSpace(Product.SKU)
+                                    ? "—"
+                                    : Product.SKU)
+
+                            </MudText>
+
+                        </div>
+
+
+                        <div class="nexa-info-item">
+
+                            <MudText Typo="Typo.caption"
+                                     Color="Color.Secondary">
+
+                                کەمترین ئاستی کۆگا
+
+                            </MudText>
+
+                            <MudText Typo="Typo.body2"
+                                     Class="font-weight-bold">
+
+                                @Product.MinimumStock.ToString("N0")
+
+                            </MudText>
+
+                        </div>
+
+
+                        <div class="nexa-info-item">
+
+                            <MudText Typo="Typo.caption"
+                                     Color="Color.Secondary">
+
+                                دۆخ
+
+                            </MudText>
+
+                            @if (Product.IsActive)
+                            {
+                                <MudChip T="string"
+                                         Size="Size.Small"
+                                         Color="Color.Success"
+                                         Variant="Variant.Text">
+
+                                    چالاک
+
+                                </MudChip>
+                            }
+                            else
+                            {
+                                <MudChip T="string"
+                                         Size="Size.Small"
+                                         Color="Color.Error"
+                                         Variant="Variant.Text">
+
+                                    ناچالاک
+
+                                </MudChip>
+                            }
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ================================================= -->
+                <!-- BARCODES -->
+                <!-- ================================================= -->
+
+                <div class="nexa-info-card">
+
+                    <div class="nexa-section-header">
+
+                        <MudIcon Icon="@Icons.Material.Filled.QrCode2"
+                                 Size="Size.Small"
+                                 Color="Color.Primary" />
+
+                        <MudText Typo="Typo.subtitle2"
+                                 Class="font-weight-bold">
+
+                            بارکۆدەکان
+
+                        </MudText>
+
+                    </div>
+
+
+                    @if (Product.Barcodes.Count == 0)
+                    {
+                        <MudText Typo="Typo.caption"
+                                 Color="Color.Secondary">
+
+                            هیچ بارکۆدێک تۆمار نەکراوە.
+
+                        </MudText>
+                    }
+                    else
+                    {
+                        <div class="nexa-barcode-info-list">
+
+                            @foreach (var barcode in Product.Barcodes)
+                            {
+                                <div class="nexa-barcode-info">
+
+                                    <div class="nexa-barcode-info-number">
+
+                                        @(
+                                            Product.Barcodes.IndexOf(barcode) + 1
+                                         )
+
+                                    </div>
+
+                                    <div class="nexa-barcode-info-content">
+
+                                        <MudText Typo="Typo.body2"
+                                                 Class="font-weight-bold">
+
+                                            @barcode.Name
+
+                                        </MudText>
+
+                                        <MudText Typo="Typo.caption"
+                                                 Color="Color.Secondary">
+
+                                            @barcode.Barcode
+
+                                        </MudText>
+
+                                    </div>
+
+                                </div>
+                            }
+
+                        </div>
+                    }
+
+                </div>
+
+
+                <!-- ================================================= -->
+                <!-- UNITS -->
+                <!-- ================================================= -->
+
+                <div class="nexa-info-card">
+
+                    <div class="nexa-section-header">
+
+                        <MudIcon Icon="@Icons.Material.Filled.Straighten"
+                                 Size="Size.Small"
+                                 Color="Color.Primary" />
+
+                        <MudText Typo="Typo.subtitle2"
+                                 Class="font-weight-bold">
+
+                            یەکە و نرخەکان
+
+                        </MudText>
+
+                    </div>
+
+
+                    @if (Product.Units.Count == 0)
+                    {
+                        <MudText Typo="Typo.caption"
+                                 Color="Color.Secondary">
+
+                            هیچ یەکەیەک تۆمار نەکراوە.
+
+                        </MudText>
+                    }
+                    else
+                    {
+                        <div class="nexa-unit-info-list">
+
+                            @foreach (var unit in Product.Units)
+                            {
+                                <div class="nexa-unit-info">
+
+                                    <div class="nexa-unit-info-main">
+
+                                        <div class="nexa-unit-info-icon">
+
+                                            <MudIcon Icon="@Icons.Material.Filled.Straighten"
+                                                     Size="Size.Small" />
+
+                                        </div>
+
+                                        <div>
+
+                                            <MudText Typo="Typo.body2"
+                                                     Class="font-weight-bold">
+
+                                                @(unit.IsBaseUnit
+                                                    ? "یەکەی بنەڕەتی"
+                                                    : "یەکەی لاوەکی")
+
+                                            </MudText>
+
+                                            <MudText Typo="Typo.caption"
+                                                     Color="Color.Secondary">
+
+                                                فاکتەری گۆڕین:
+                                                @unit.ConversionFactor.ToString("N4")
+
+                                            </MudText>
+
+                                        </div>
+
+                                    </div>
+
+
+                                    <div class="nexa-unit-prices">
+
+                                        <div>
+
+                                            <MudText Typo="Typo.caption"
+                                                     Color="Color.Secondary">
+
+                                                کڕین
+
+                                            </MudText>
+
+                                            <MudText Typo="Typo.body2"
+                                                     Class="font-weight-bold">
+
+                                                @unit.CostPrice.ToString("N2")
+
+                                            </MudText>
+
+                                        </div>
+
+
+                                        <div>
+
+                                            <MudText Typo="Typo.caption"
+                                                     Color="Color.Secondary">
+
+                                                فرۆشتن
+
+                                            </MudText>
+
+                                            <MudText Typo="Typo.body2"
+                                                     Class="font-weight-bold">
+
+                                                @unit.SellingPrice.ToString("N2")
+
+                                            </MudText>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+                            }
+
+                        </div>
+                    }
+
+                </div>
+
+
+                <!-- ================================================= -->
+                <!-- DESCRIPTION -->
+                <!-- ================================================= -->
+
+                @if (!string.IsNullOrWhiteSpace(Product.Description))
+                {
+                    <div class="nexa-info-card">
+
+                        <div class="nexa-section-header">
+
+                            <MudIcon Icon="@Icons.Material.Filled.Description"
+                                     Size="Size.Small"
+                                     Color="Color.Primary" />
+
+                            <MudText Typo="Typo.subtitle2"
+                                     Class="font-weight-bold">
+
+                                وەسف و تێبینی
+
+                            </MudText>
+
+                        </div>
+
+                        <MudText Typo="Typo.body2">
+
+                            @Product.Description
+
+                        </MudText>
+
+                    </div>
+                }
+
+            </div>
+
+        </DialogContent>
+
+
+        <DialogActions>
+
+            <div class="nexa-info-actions">
+
+                <MudButton Variant="Variant.Filled"
+                           Color="Color.Primary"
+                           Size="Size.Small"
+                           OnClick="Close">
+
+                    داخستن
+
+                </MudButton>
+
+            </div>
+
+        </DialogActions>
+
+    </MudDialog>
+
+</MudRTLProvider>
+
+
+<style>
+
+    .nexa-info-dialog {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .nexa-info-card {
+        border: 1px solid var(--mud-palette-lines-default);
+        border-radius: 10px;
+        padding: 11px;
+        background: var(--mud-palette-surface);
+    }
+
+    .nexa-info-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        direction: rtl;
+        text-align: right;
+    }
+
+    .nexa-info-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(108, 63, 212, .09);
+        color: var(--mud-palette-primary);
+        flex-shrink: 0;
+    }
+
+    .nexa-info-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin-top: 11px;
+    }
+
+    .nexa-info-item {
+        padding: 8px;
+        border-radius: 8px;
+        background: rgba(0, 0, 0, .018);
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        direction: rtl;
+        text-align: right;
+    }
+
+    .nexa-section-header {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        direction: rtl;
+        margin-bottom: 9px;
+    }
+
+    .nexa-barcode-info-list,
+    .nexa-unit-info-list {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+    }
+
+    .nexa-barcode-info {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 8px;
+        border: 1px solid var(--mud-palette-lines-default);
+        border-radius: 8px;
+        direction: rtl;
+    }
+
+    .nexa-barcode-info-number {
+        width: 25px;
+        height: 25px;
+        border-radius: 7px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(25, 118, 210, .09);
+        color: var(--mud-palette-secondary);
+        font-size: 11px;
+        font-weight: 700;
+        flex-shrink: 0;
+    }
+
+    .nexa-barcode-info-content {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+    }
+
+    .nexa-unit-info {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 9px;
+        border: 1px solid var(--mud-palette-lines-default);
+        border-radius: 8px;
+        direction: rtl;
+    }
+
+    .nexa-unit-info-main {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .nexa-unit-info-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(108, 63, 212, .08);
+        color: var(--mud-palette-primary);
+        flex-shrink: 0;
+    }
+
+    .nexa-unit-prices {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        text-align: right;
+    }
+
+    .nexa-info-actions {
+        width: 100%;
+        display: flex;
+        justify-content: flex-start;
+        padding: 0 10px;
+    }
+
+    @@media (max-width: 600px) {
+
+        .nexa-info-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .nexa-unit-info {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .nexa-unit-prices {
+            width: 100%;
+            justify-content: space-between;
+        }
+
+    }
+
+</style>
+
+
+@code {
+
+    [CascadingParameter]
+    private IMudDialogInstance MudDialog { get; set; } = default!;
+
+
+    [Parameter]
+    public ProductDto Product { get; set; } = default!;
+
+
+    private void Close()
+    {
+        MudDialog.Close();
+    }
+
+}

@@ -1,0 +1,992 @@
+@page "/storehouse"
+@page "/storehouse/{StorehouseId:guid}"
+
+@using Microsoft.AspNetCore.Authorization
+@using MudBlazor
+@using NexaPOS.Application.DTOs.Storehouse
+@using NexaPOS.Application.Interfaces
+@using NexaPOS.Web.Components.Pages.Storehouse.Dialogs
+
+@attribute [Authorize]
+@layout MainLayout
+
+@inject IStorehouseService StorehouseService
+@inject IDialogService DialogService
+
+<MudRTLProvider RightToLeft="true">
+
+    <MudContainer MaxWidth="MaxWidth.ExtraExtraLarge"
+                  Class="storehouse-page">
+
+        <!-- ============================================= -->
+        <!-- PAGE HEADER                                   -->
+        <!-- ============================================= -->
+
+        <MudPaper Class="storehouse-page-header"
+                  Elevation="0"
+                  Outlined="true">
+
+            <div class="storehouse-title-section">
+
+                <MudAvatar Color="Color.Primary"
+                           Size="Size.Large">
+
+                    <MudIcon Icon="@Icons.Material.Filled.Warehouse"
+                             Size="Size.Medium" />
+
+                </MudAvatar>
+
+                <div>
+
+                    <MudText Typo="Typo.h5"
+                             Class="font-weight-bold">
+
+                        کۆگاکان
+
+                    </MudText>
+
+                    <MudText Typo="Typo.body2"
+                             Color="Color.Secondary">
+
+                        بەڕێوەبردنی کۆگا و شوێنی هەڵگرتنی کاڵاکان
+
+                    </MudText>
+
+                </div>
+
+            </div>
+
+
+            <MudButton Color="Color.Primary"
+                       Variant="Variant.Filled"
+                       Size="Size.Medium"
+                       StartIcon="@Icons.Material.Filled.Add"
+                       OnClick="OpenAddStorehouseDialog">
+
+                زیادکردنی کۆگا
+
+            </MudButton>
+
+        </MudPaper>
+
+
+        <!-- ============================================= -->
+        <!-- ALERT                                         -->
+        <!-- ============================================= -->
+
+        @if (!string.IsNullOrWhiteSpace(_alertMessage))
+        {
+            <MudAlert Severity="@_alertSeverity"
+                      Variant="Variant.Outlined"
+                      ShowCloseIcon="true"
+                      CloseIconClicked="ClearAlert"
+                      Class="mt-4">
+
+                @_alertMessage
+
+            </MudAlert>
+        }
+
+
+        <!-- ============================================= -->
+        <!-- SEARCH / TOOLBAR                              -->
+        <!-- ============================================= -->
+
+        <MudPaper Class="storehouse-toolbar mt-4"
+                  Elevation="0"
+                  Outlined="true">
+
+            <div class="storehouse-search">
+
+                <MudTextField @bind-Value="searchText"
+                              Label="گەڕان"
+                              Placeholder="ناوی کۆگا یان بەڕێوەبەر..."
+                              Adornment="Adornment.Start"
+                              AdornmentIcon="@Icons.Material.Filled.Search"
+                              Variant="Variant.Outlined"
+                              Margin="Margin.Dense"
+                              Immediate="true"
+                              DebounceInterval="300"
+                              @bind-Value:after="OnSearchChanged"
+                              Clearable="true"/>
+
+            </div>
+
+<div class="storehouse-summary">
+
+    <MudChip T="string"
+             Size="Size.Medium"
+             Variant="Variant.Outlined"
+             Color="Color.Primary">
+
+        @totalRecords کۆگا
+
+    </MudChip>
+
+</div>
+
+        </MudPaper>
+
+
+        <!-- ============================================= -->
+        <!-- TABLE                                         -->
+        <!-- ============================================= -->
+
+        <MudPaper Class="storehouse-table-container mt-4"
+                  Elevation="0"
+                  Outlined="true">
+
+            <MudTable Items="@storehouses"
+                      Hover="true"
+                      Striped="true"
+                      Elevation="0"
+                      Breakpoint="Breakpoint.Sm"
+                      Loading="@_isLoading"
+                      Dense="true">
+
+                <!-- ========================= -->
+                <!-- HEADER -->
+                <!-- ========================= -->
+
+                <HeaderContent>
+
+                    <MudTh Style="width:60px; text-align:center;">
+                        #
+                    </MudTh>
+
+                    <MudTh>
+                        ناوی کۆگا
+                    </MudTh>
+
+                    <MudTh>
+                        بەڕێوەبەر
+                    </MudTh>
+
+                    <MudTh>
+                        لق
+                    </MudTh>
+
+                    <MudTh>
+                        دۆخ
+                    </MudTh>
+
+                    <MudTh Style="width:120px; text-align:center;">
+                        کردارەکان
+                    </MudTh>
+
+                </HeaderContent>
+
+
+                <!-- ========================= -->
+                <!-- LOADING -->
+                <!-- ========================= -->
+
+                <LoadingContent>
+
+                    @for (int i = 0; i < 6; i++)
+                    {
+                        <MudTr>
+
+                            <MudTd>
+
+                                <MudSkeleton Width="30px"
+                                             Animation="Animation.Wave" />
+
+                            </MudTd>
+
+                            <MudTd>
+
+                                <MudSkeleton Width="65%"
+                                             Animation="Animation.Wave" />
+
+                            </MudTd>
+
+                            <MudTd>
+
+                                <MudSkeleton Width="55%"
+                                             Animation="Animation.Wave" />
+
+                            </MudTd>
+
+                            <MudTd>
+
+                                <MudSkeleton Width="55%"
+                                             Animation="Animation.Wave" />
+
+                            </MudTd>
+
+                            <MudTd>
+
+                                <MudSkeleton Width="70px"
+                                             Animation="Animation.Wave" />
+
+                            </MudTd>
+
+                            <MudTd>
+
+                                <MudSkeleton Width="90px"
+                                             Animation="Animation.Wave" />
+
+                            </MudTd>
+
+                        </MudTr>
+                    }
+
+                </LoadingContent>
+
+
+                <!-- ========================= -->
+                <!-- ROW -->
+                <!-- ========================= -->
+
+                <RowTemplate>
+
+                    <!-- NUMBER -->
+
+                    <MudTd DataLabel="#"
+                           Style="text-align:center;">
+
+                        <MudText Typo="Typo.body2"
+                                 Color="Color.Secondary">
+
+                            @GetRowNumber(context)
+
+                        </MudText>
+
+                    </MudTd>
+
+
+                    <!-- NAME -->
+
+                    <MudTd DataLabel="ناوی کۆگا">
+
+                        <div class="storehouse-name">
+
+                            <MudAvatar Color="Color.Primary"
+                                       Size="Size.Small">
+
+                                <MudIcon Icon="@Icons.Material.Filled.Warehouse"
+                                         Size="Size.Small" />
+
+                            </MudAvatar>
+
+                            <div>
+
+                                <MudText Typo="Typo.body2"
+                                         Class="font-weight-bold">
+
+                                    @context.Name
+
+                                </MudText>
+
+                                @if (!string.IsNullOrWhiteSpace(context.Description))
+                                {
+                                    <MudText Typo="Typo.caption"
+                                             Color="Color.Secondary"
+                                             Class="storehouse-description">
+
+                                        @context.Description
+
+                                    </MudText>
+                                }
+
+                            </div>
+
+                        </div>
+
+                    </MudTd>
+
+
+                    <!-- MANAGER -->
+
+                    <MudTd DataLabel="بەڕێوەبەر">
+
+                        @if (!string.IsNullOrWhiteSpace(context.ManagerName))
+                        {
+                            <div class="storehouse-manager">
+
+                                <MudIcon Icon="@Icons.Material.Filled.Person"
+                                         Size="Size.Small"
+                                         Color="Color.Secondary" />
+
+                                <MudText Typo="Typo.body2">
+
+                                    @context.ManagerName
+
+                                </MudText>
+
+                            </div>
+                        }
+                        else
+                        {
+                            <MudText Typo="Typo.body2"
+                                     Color="Color.Secondary">
+
+                                -
+
+                            </MudText>
+                        }
+
+                    </MudTd>
+
+
+                    <!-- BRANCH -->
+
+                    <MudTd DataLabel="لق">
+
+                        @if (!string.IsNullOrWhiteSpace(context.BranchName))
+                        {
+                            <MudChip T="string"
+                                     Size="Size.Small"
+                                     Variant="Variant.Outlined"
+                                     Color="Color.Primary"
+                                     Icon="@Icons.Material.Filled.AccountTree">
+
+                                @context.BranchName
+
+                            </MudChip>
+                        }
+                        else
+                        {
+                            <MudText Typo="Typo.body2"
+                                     Color="Color.Secondary">
+
+                                -
+
+                            </MudText>
+                        }
+
+                    </MudTd>
+
+
+                    <!-- STATUS -->
+
+                    <MudTd DataLabel="دۆخ">
+
+                        @if (context.IsDefault)
+                        {
+                            <MudChip T="string"
+                                     Size="Size.Small"
+                                     Color="Color.Warning"
+                                     Variant="Variant.Filled"
+                                     Icon="@Icons.Material.Filled.Star">
+
+                                بنەڕەتی
+
+                            </MudChip>
+                        }
+                        else if (context.IsActive)
+                        {
+                            <MudChip T="string"
+                                     Size="Size.Small"
+                                     Color="Color.Success"
+                                     Variant="Variant.Filled"
+                                     Icon="@Icons.Material.Filled.CheckCircle">
+
+                                چالاک
+
+                            </MudChip>
+                        }
+                        else
+                        {
+                            <MudChip T="string"
+                                     Size="Size.Small"
+                                     Color="Color.Default"
+                                     Variant="Variant.Outlined"
+                                     Icon="@Icons.Material.Filled.Block">
+
+                                ناچالاک
+
+                            </MudChip>
+                        }
+
+                    </MudTd>
+
+
+                    <!-- ACTIONS -->
+
+                    <MudTd DataLabel="کردارەکان">
+
+                        <div class="storehouse-actions">
+
+                            <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                                           Color="Color.Primary"
+                                           Size="Size.Small"
+                                           Variant="Variant.Outlined"
+                                           Title="دەستکاری"
+                                           OnClick="@(() => OpenEditStorehouseDialog(context.Id))" />
+
+                            <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                                           Color="Color.Error"
+                                           Size="Size.Small"
+                                           Variant="Variant.Outlined"
+                                           Title="سڕینەوە"
+                                           OnClick="@(() => DeleteStorehouseAsync(context))" />
+
+                        </div>
+
+                    </MudTd>
+
+                </RowTemplate>
+
+
+                <!-- ========================= -->
+                <!-- EMPTY -->
+                <!-- ========================= -->
+
+                <NoRecordsContent>
+
+                    <div class="storehouse-empty">
+
+                        <MudAvatar Color="Color.Default"
+                                   Size="Size.Large">
+
+                            <MudIcon Icon="@Icons.Material.Filled.Warehouse"
+                                     Size="Size.Medium" />
+
+                        </MudAvatar>
+
+                        <MudText Typo="Typo.body1"
+                                 Class="font-weight-bold mt-3">
+
+                            هیچ کۆگایەک نەدۆزرایەوە
+
+                        </MudText>
+
+                        <MudText Typo="Typo.body2"
+                                 Color="Color.Secondary">
+
+                            کۆگایەک زیاد بکە یان وشەیەک بگەڕێ.
+
+                        </MudText>
+
+                    </div>
+
+                </NoRecordsContent>
+
+            </MudTable>
+
+        </MudPaper>
+
+
+        <!-- ============================================= -->
+        <!-- PAGINATION                                    -->
+        <!-- ============================================= -->
+
+@if (totalRecords > 0)
+{
+    <div class="storehouse-pagination">
+
+        <MudPagination Color="Color.Primary"
+                       Count="@totalPages"
+                       Selected="@currentPage"
+                       SelectedChanged="@PageChanged"
+                       Variant="Variant.Filled" />
+
+    </div>
+}
+
+    </MudContainer>
+
+</MudRTLProvider>
+
+
+<style>
+
+    /* ================================================= */
+    /* PAGE                                               */
+    /* ================================================= */
+
+    .storehouse-page {
+        padding-top: 20px;
+        padding-bottom: 24px;
+    }
+
+
+    /* ================================================= */
+    /* HEADER                                             */
+    /* ================================================= */
+
+    .storehouse-page-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+
+        padding: 18px 20px;
+
+        border-radius: 14px;
+
+        direction: rtl;
+    }
+
+    .storehouse-title-section {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+
+        direction: rtl;
+    }
+
+    .storehouse-page-header .mud-button-root {
+        min-height: 40px;
+        border-radius: 9px;
+    }
+
+
+    /* ================================================= */
+    /* TOOLBAR                                            */
+    /* ================================================= */
+
+    .storehouse-toolbar {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+
+        padding: 12px;
+
+        border-radius: 12px;
+
+        direction: rtl;
+    }
+
+.storehouse-search {
+    width: 360px;
+    max-width: 100%;
+}
+
+.storehouse-search-field {
+    width: 100%;
+}
+
+.storehouse-summary {
+    flex-shrink: 0;
+    margin-right: auto;
+}
+.storehouse-summary .mud-chip {
+    font-size: 14px;
+    font-weight: 600;
+    min-height: 36px;
+    padding: 0 14px;
+}
+
+    /* ================================================= */
+    /* TABLE                                              */
+    /* ================================================= */
+
+    .storehouse-table-container {
+        overflow: hidden;
+        border-radius: 14px;
+    }
+
+
+    /* ================================================= */
+    /* STOREHOUSE NAME                                    */
+    /* ================================================= */
+
+    .storehouse-name {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+
+        direction: rtl;
+    }
+
+    .storehouse-description {
+        display: block;
+        margin-top: 2px;
+    }
+
+
+    /* ================================================= */
+    /* MANAGER                                            */
+    /* ================================================= */
+
+    .storehouse-manager {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+
+        direction: rtl;
+    }
+
+
+    /* ================================================= */
+    /* ACTIONS                                            */
+    /* ================================================= */
+
+    .storehouse-actions {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        gap: 8px;
+    }
+
+
+    /* ================================================= */
+    /* EMPTY                                              */
+    /* ================================================= */
+
+    .storehouse-empty {
+        min-height: 220px;
+
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+
+        padding: 40px 20px;
+
+        text-align: center;
+    }
+
+
+    /* ================================================= */
+    /* PAGINATION                                         */
+    /* ================================================= */
+
+    .storehouse-pagination {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        gap: 20px;
+
+        padding: 14px 0;
+
+        margin-top: 12px;
+
+        direction: rtl;
+
+        background: var(--mud-palette-background);
+    }
+
+
+    /* ================================================= */
+    /* MOBILE                                             */
+    /* ================================================= */
+
+    @@media (max-width: 700px) {
+
+    .storehouse-search {
+        width: 100%;
+        }
+
+        .storehouse-page-header {
+            flex-direction: column;
+            align-items: stretch;
+
+            padding: 16px;
+        }
+
+        .storehouse-title-section {
+            justify-content: flex-start;
+        }
+
+        .storehouse-page-header .mud-button-root {
+            width: 100%;
+        }
+
+        .storehouse-toolbar {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .storehouse-summary {
+            display: flex;
+            justify-content: flex-start;
+        }
+
+        .storehouse-pagination {
+            flex-direction: column;
+            gap: 8px;
+        }
+
+    }
+
+</style>
+
+
+@code {
+
+    [Parameter]
+    public Guid? StorehouseId { get; set; }
+
+
+    private bool _isLoading = true;
+
+    private List<StorehouseDto> storehouses = new();
+
+    private string searchText = string.Empty;
+
+    private int currentPage = 1;
+
+    private int pageSize = 10;
+
+    private int totalRecords;
+
+    private int totalPages = 1;
+
+    private string? _alertMessage;
+
+    private Severity _alertSeverity = Severity.Info;
+
+
+    // =====================================================
+    // Initialization
+    // =====================================================
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadStorehousesAsync();
+    }
+
+
+    // =====================================================
+    // Alert
+    // =====================================================
+
+    private void ShowAlert(
+        string message,
+        Severity severity)
+    {
+        _alertMessage = message;
+        _alertSeverity = severity;
+    }
+
+
+    private void ClearAlert()
+    {
+        _alertMessage = null;
+    }
+
+
+    // =====================================================
+    // Load
+    // =====================================================
+
+    private async Task LoadStorehousesAsync()
+    {
+        _isLoading = true;
+
+        try
+        {
+            var result =
+                await StorehouseService.GetAllStorehousesAsync(
+                    searchTerm: searchText,
+                    pageNumber: currentPage,
+                    pageSize: pageSize);
+
+
+            storehouses =
+                result.Items;
+
+            totalRecords =
+                result.TotalCount;
+
+
+            totalPages =
+                (int)Math.Ceiling(
+                    totalRecords / (double)pageSize);
+
+
+            if (totalPages < 1)
+            {
+                totalPages = 1;
+            }
+
+
+            if (currentPage > totalPages)
+            {
+                currentPage = totalPages;
+
+                await LoadStorehousesAsync();
+
+                return;
+            }
+        }
+        catch (Exception ex)
+        {
+            ShowAlert(
+                ex.Message,
+                Severity.Error);
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+
+    // =====================================================
+    // Search
+    // =====================================================
+
+    private async Task OnSearchChanged()
+    {
+        currentPage = 1;
+
+        await LoadStorehousesAsync();
+    }
+
+
+    // =====================================================
+    // Pagination
+    // =====================================================
+
+    private async Task PageChanged(int page)
+    {
+        if (page == currentPage)
+        {
+            return;
+        }
+
+        currentPage = page;
+
+        await LoadStorehousesAsync();
+    }
+
+
+    // =====================================================
+    // Add
+    // =====================================================
+
+    private async Task OpenAddStorehouseDialog()
+    {
+        var options = new DialogOptions
+        {
+            CloseOnEscapeKey = true,
+            MaxWidth = MaxWidth.Medium,
+            FullWidth = true,
+            Position = DialogPosition.Center,
+            BackdropClick = false
+        };
+
+
+        var dialog =
+            await DialogService.ShowAsync<StorehouseDialog>(
+                "زیادکردنی کۆگا",
+                options);
+
+
+        var result =
+            await dialog.Result;
+
+
+        if (!result.Canceled)
+        {
+            await LoadStorehousesAsync();
+        }
+    }
+
+
+    // =====================================================
+    // Edit
+    // =====================================================
+
+    private async Task OpenEditStorehouseDialog(
+        Guid storehouseId)
+    {
+        var parameters =
+            new DialogParameters
+            {
+                ["StorehouseId"] = storehouseId
+            };
+
+
+        var options = new DialogOptions
+        {
+            CloseOnEscapeKey = true,
+            MaxWidth = MaxWidth.Medium,
+            FullWidth = true,
+            Position = DialogPosition.Center,
+            BackdropClick = false
+        };
+
+
+        var dialog =
+            await DialogService.ShowAsync<StorehouseDialog>(
+                "دەستکاریکردنی کۆگا",
+                parameters,
+                options);
+
+
+        var result =
+            await dialog.Result;
+
+
+        if (!result.Canceled)
+        {
+            await LoadStorehousesAsync();
+        }
+    }
+
+
+    // =====================================================
+    // Delete
+    // =====================================================
+
+    private async Task DeleteStorehouseAsync(
+        StorehouseDto storehouse)
+    {
+        var confirmed =
+            await DialogService.ShowMessageBoxAsync(
+                "سڕینەوەی کۆگا",
+                $"ئایا دڵنیایت لە سڕینەوەی «{storehouse.Name}»؟",
+                yesText: "بەڵێ، بیسڕەوە",
+                cancelText: "پاشگەزبوونەوە");
+
+
+        if (confirmed != true)
+        {
+            return;
+        }
+
+
+        try
+        {
+            _isLoading = true;
+
+
+            await StorehouseService.DeleteStorehouseAsync(
+                storehouse.Id);
+
+
+            ShowAlert(
+                "کۆگاکە بە سەرکەوتوویی سڕایەوە.",
+                Severity.Success);
+
+
+            await LoadStorehousesAsync();
+        }
+        catch (Exception ex)
+        {
+            ShowAlert(
+                ex.Message,
+                Severity.Error);
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+
+    // =====================================================
+    // Row Number
+    // =====================================================
+
+    private int GetRowNumber(
+        StorehouseDto storehouse)
+    {
+        var index =
+            storehouses.IndexOf(storehouse);
+
+
+        return ((currentPage - 1) * pageSize)
+            + index
+            + 1;
+    }
+
+}

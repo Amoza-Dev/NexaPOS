@@ -1,0 +1,939 @@
+@using MudBlazor
+@using NexaPOS.Application.DTOs.Branch
+@using NexaPOS.Application.DTOs.Storehouse
+@using NexaPOS.Application.Interfaces
+
+@inject IStorehouseService StorehouseService
+@inject IBranchService BranchService
+@inject IUserBranchService UserBranchService
+@inject ICurrentBranchContext CurrentBranchContext
+@inject ISnackbar Snackbar
+
+<MudRTLProvider RightToLeft="true">
+
+    <MudDialog>
+
+        <!-- ========================================================= -->
+        <!-- HEADER                                                    -->
+        <!-- ========================================================= -->
+
+        <TitleContent>
+
+            <div class="storehouse-dialog-title">
+
+                <MudText Typo="Typo.h6"
+                         Class="font-weight-bold">
+
+                    @(_isEditMode
+                        ? "دەستکاریکردنی کۆگا"
+                        : "زیادکردنی کۆگای نوێ")
+
+                </MudText>
+
+                <MudText Typo="Typo.caption"
+                         Color="Color.Secondary">
+
+                    @(_isEditMode
+                        ? "نوێکردنەوەی زانیارییەکانی کۆگا"
+                        : "دروستکردن و زیادکردنی کۆگایەکی نوێ بۆ سیستەم")
+
+                </MudText>
+
+            </div>
+
+        </TitleContent>
+
+
+        <!-- ========================================================= -->
+        <!-- CONTENT                                                    -->
+        <!-- ========================================================= -->
+
+        <DialogContent>
+
+            <MudPaper Class="storehouse-form"
+                      Elevation="0"
+                      Outlined="true">
+
+                <!-- ================================================= -->
+                <!-- Storehouse Name                                   -->
+                <!-- ================================================= -->
+
+                <MudTextField @bind-Value="model.Name"
+                              Label="ناوی کۆگا"
+                              Placeholder="بۆ نموونە: کۆگای سەرەکی"
+                              Variant="Variant.Outlined"
+                              Margin="Margin.Dense"
+                              Required="true"
+                              RequiredError="تکایە ناوی کۆگا بنووسە"
+                              Clearable="true"
+                              FullWidth="true"
+                              MaxLength="200"
+                              Disabled="@_isProcessing" />
+
+
+                <!-- ================================================= -->
+                <!-- Description                                       -->
+                <!-- ================================================= -->
+
+                <MudTextField @bind-Value="model.Description"
+                              Label="وەسف"
+                              Placeholder="وەسفی کۆگا..."
+                              Variant="Variant.Outlined"
+                              Margin="Margin.Dense"
+                              Clearable="true"
+                              FullWidth="true"
+                              MaxLength="1000"
+                              Lines="3"
+                              Disabled="@_isProcessing" />
+
+
+                <!-- ================================================= -->
+                <!-- Manager                                           -->
+                <!-- ================================================= -->
+
+                <MudTextField @bind-Value="model.ManagerName"
+                              Label="ناوی بەڕێوەبەر"
+                              Placeholder="بۆ نموونە: احمد ولی"
+                              Variant="Variant.Outlined"
+                              Margin="Margin.Dense"
+                              Clearable="true"
+                              FullWidth="true"
+                              MaxLength="200"
+                              Disabled="@_isProcessing" />
+
+
+                <!-- ================================================= -->
+                <!-- Branch -->
+                <!-- ================================================= -->
+                @if (!_isAdmin || branches.Count <= 1)
+                {
+                    <MudTextField Value="@(_isAdmin && branches.Count == 1 ? branches.First().Name : "لقی ئێستا")"
+                                  Label="لق"
+                                  Variant="Variant.Outlined"
+                                  Margin="Margin.Dense"
+                                  FullWidth="true"
+                                  ReadOnly="true"
+                                  Disabled="true" />
+                }
+                else
+                {
+                    <MudSelect T="Guid?"
+                               @bind-Value="model.BranchId"
+                               Label="لق"
+                               Placeholder="لقێک هەڵبژێرە"
+                               Variant="Variant.Outlined"
+                               Margin="Margin.Dense"
+                               FullWidth="true"
+                               Clearable="@(_isAdmin && CurrentBranchContext.IsAllBranches)"
+                               Disabled="@(_isProcessing || _isLoadingBranches)">
+
+                        @if (_isLoadingBranches)
+                        {
+                            <MudSelectItem T="Guid?" Value="@(null)" Disabled="true">
+                                بارکردنی لقەکان...
+                            </MudSelectItem>
+                        }
+                        else
+                        {
+                            @foreach (var branch in branches)
+                            {
+                                <MudSelectItem T="Guid?" Value="@((Guid?)branch.Id)">
+                                    @branch.Name
+                                </MudSelectItem>
+                            }
+                        }
+                    </MudSelect>
+                }
+
+
+                <!-- ================================================= -->
+                <!-- Branch Scope Information                          -->
+                <!-- ================================================= -->
+
+                @if (_isAdmin &&
+                    !CurrentBranchContext.IsAllBranches &&
+                    CurrentBranchContext.BranchId.HasValue)
+                {
+                    var currentBranch =
+                        branches.FirstOrDefault(x =>
+                            x.Id == CurrentBranchContext.BranchId.Value);
+
+                    <MudText Typo="Typo.caption"
+                             Color="Color.Secondary">
+
+                        کۆگاکە بە خۆکارانە بۆ
+                        <strong>
+                            @(currentBranch?.Name ?? "لقی ئێستا")
+                        </strong>
+                        تۆمار دەکرێت.
+
+                    </MudText>
+                }
+                else if (!_isAdmin &&
+                         model.BranchId.HasValue)
+                {
+                    <MudText Typo="Typo.caption"
+                             Color="Color.Secondary">
+
+                        تۆ تەنها دەتوانیت کۆگا لە لقێکی خۆت
+                        دروست و بەڕێوەببەیت.
+
+                    </MudText>
+                }
+
+
+                <!-- ================================================= -->
+                <!-- Active Status                                     -->
+                <!-- ================================================= -->
+
+                <MudPaper Class="storehouse-status-box"
+                          Elevation="0"
+                          Outlined="true">
+
+                    <div class="storehouse-status-content">
+
+                        <div>
+
+                            <MudText Typo="Typo.body2"
+                                     Class="font-weight-bold">
+
+                                دۆخی کۆگا
+
+                            </MudText>
+
+                            <MudText Typo="Typo.caption"
+                                     Color="Color.Secondary">
+
+                                @(model.IsActive
+                                    ? "کۆگا چالاکە"
+                                    : "کۆگا ناچالاکە")
+
+                            </MudText>
+
+                        </div>
+
+                        <MudSpacer />
+
+                        <MudSwitch @bind-Value="model.IsActive"
+                                   Color="Color.Success"
+                                   Size="Size.Small"
+                                   Disabled="@_isProcessing" />
+
+                    </div>
+
+                </MudPaper>
+
+
+                <!-- ================================================= -->
+                <!-- Default Storehouse                                -->
+                <!-- ================================================= -->
+
+                <MudPaper Class="storehouse-status-box"
+                          Elevation="0"
+                          Outlined="true">
+
+                    <div class="storehouse-status-content">
+
+                        <div>
+
+                            <MudText Typo="Typo.body2"
+                                     Class="font-weight-bold">
+
+                                کۆگای بنەڕەتی
+
+                            </MudText>
+
+                            <MudText Typo="Typo.caption"
+                                     Color="Color.Secondary">
+
+                                @(model.IsDefault
+                                    ? "ئەم کۆگایە کۆگای بنەڕەتییە"
+                                    : "ئەم کۆگایە بنەڕەتی نییە")
+
+                            </MudText>
+
+                        </div>
+
+                        <MudSpacer />
+
+                        <MudSwitch @bind-Value="model.IsDefault"
+                                   Color="Color.Warning"
+                                   Size="Size.Small"
+                                   Disabled="@_isProcessing" />
+
+                    </div>
+
+                </MudPaper>
+
+
+                <!-- ================================================= -->
+                <!-- Save                                               -->
+                <!-- ================================================= -->
+
+                <MudButton Color="Color.Primary"
+                           Variant="Variant.Filled"
+                           FullWidth="true"
+                           Disabled="@(_isProcessing ||
+                                      _isLoadingBranches ||
+                                      !model.BranchId.HasValue)"
+                           StartIcon="@(_isEditMode
+                               ? Icons.Material.Filled.Save
+                               : Icons.Material.Filled.Add)"
+                           OnClick="SaveStorehouse"
+                           Class="storehouse-save-button">
+
+                    @if (_isProcessing)
+                    {
+                        <MudProgressCircular Indeterminate="true"
+                                             Size="Size.Small"
+                                             Class="me-2" />
+
+                        <span>
+                            پاشەکەوتکردن...
+                        </span>
+                    }
+                    else
+                    {
+                        <span>
+                            @(_isEditMode
+                                ? "نوێکردنەوە"
+                                : "زیادکردن")
+                        </span>
+                    }
+
+                </MudButton>
+
+            </MudPaper>
+
+        </DialogContent>
+
+
+        <!-- ========================================================= -->
+        <!-- ACTIONS                                                    -->
+        <!-- ========================================================= -->
+
+        <DialogActions>
+
+            <MudButton Color="Color.Default"
+                       Variant="Variant.Text"
+                       Disabled="@_isProcessing"
+                       OnClick="Close">
+
+                داخستن
+
+            </MudButton>
+
+        </DialogActions>
+
+    </MudDialog>
+
+</MudRTLProvider>
+
+
+<style>
+
+    .storehouse-dialog-title {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+        direction: rtl;
+        text-align: right;
+    }
+
+    .storehouse-form {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        padding: 16px;
+        border-radius: 12px;
+    }
+
+    .storehouse-status-box {
+        padding: 12px 14px;
+        border-radius: 10px;
+    }
+
+    .storehouse-status-content {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        direction: rtl;
+    }
+
+    .storehouse-save-button {
+        min-height: 42px;
+        border-radius: 9px;
+        margin-top: 4px;
+    }
+
+</style>
+
+
+@code {
+
+    // =====================================================
+    // Dialog
+    // =====================================================
+
+    [CascadingParameter]
+    private IMudDialogInstance MudDialog { get; set; } = null!;
+
+
+    // =====================================================
+    // Parameters
+    // =====================================================
+
+    [Parameter]
+    public Guid? StorehouseId { get; set; }
+
+
+    // =====================================================
+    // State
+    // =====================================================
+
+    private bool _isProcessing;
+
+    private bool _isEditMode;
+
+    private bool _isLoadingBranches = true;
+
+    private bool _isAdmin;
+
+
+    private Guid? _currentUserBranchId;
+
+
+    private StorehouseModel model = new();
+
+    private List<BranchDto> branches = new();
+
+
+    // =====================================================
+    // Model
+    // =====================================================
+
+    private class StorehouseModel
+    {
+        public string Name { get; set; } = string.Empty;
+
+        public string? Description { get; set; }
+
+        public string? ManagerName { get; set; }
+
+        public bool IsActive { get; set; } = true;
+
+        public bool IsDefault { get; set; }
+
+        public Guid? BranchId { get; set; }
+    }
+
+
+    // =====================================================
+    // Initialization
+    // =====================================================
+
+    protected override async Task OnInitializedAsync()
+    {
+        _isEditMode =
+            StorehouseId.HasValue &&
+            StorehouseId.Value != Guid.Empty;
+
+        try
+        {
+            // =============================================
+            // Get User Scope
+            // =============================================
+
+            _isAdmin =
+                await UserBranchService.IsAdminAsync();
+
+            _currentUserBranchId =
+                await UserBranchService.GetBranchIdAsync();
+
+            await CurrentBranchContext.InitializeAsync();
+
+
+            // =============================================
+            // Validate Non-Admin Branch
+            // =============================================
+
+            if (!_isAdmin &&
+                !_currentUserBranchId.HasValue)
+            {
+                Snackbar.Add(
+                    "ئەم بەکارهێنەرە بە هیچ لقێکەوە پەیوەندی نییە.",
+                    Severity.Error);
+
+                MudDialog.Cancel();
+
+                return;
+            }
+
+
+            // =============================================
+            // Load Branches
+            // =============================================
+
+            await LoadBranchesAsync();
+
+
+            // =============================================
+            // Apply Current Branch
+            // =============================================
+
+            await ApplyCurrentBranchAsync();
+
+
+            // =============================================
+            // Load Storehouse
+            // =============================================
+
+            if (_isEditMode)
+            {
+                await LoadStorehouseAsync(
+                    StorehouseId!.Value);
+            }
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add(
+                $"هەڵە ڕوویدا: {ex.Message}",
+                Severity.Error);
+
+            MudDialog.Cancel();
+        }
+    }
+
+
+    // =====================================================
+    // Apply Current Branch
+    // =====================================================
+
+    private Task ApplyCurrentBranchAsync()
+    {
+        // =============================================
+        // Non-Admin
+        // =============================================
+
+        if (!_isAdmin)
+        {
+            model.BranchId =
+                _currentUserBranchId;
+
+            return Task.CompletedTask;
+        }
+
+
+        // =============================================
+        // Admin + Selected Branch
+        // =============================================
+
+        if (!CurrentBranchContext.IsAllBranches &&
+            CurrentBranchContext.BranchId.HasValue)
+        {
+            model.BranchId =
+                CurrentBranchContext.BranchId.Value;
+
+            return Task.CompletedTask;
+        }
+
+
+        // =============================================
+        // Admin + All Branches
+        // =============================================
+
+        if (!_isEditMode)
+        {
+            model.BranchId = null;
+        }
+
+        return Task.CompletedTask;
+    }
+
+
+    // =====================================================
+    // Load Branches
+    // =====================================================
+
+    // =====================================================
+    // Load Branches
+    // =====================================================
+
+    private async Task LoadBranchesAsync()
+    {
+        _isLoadingBranches = true;
+
+        try
+        {
+            // =============================================
+            // Non-Admin
+            // =============================================
+
+            if (!_isAdmin)
+            {
+                if (!_currentUserBranchId.HasValue)
+                {
+                    branches = new();
+                    return;
+                }
+
+                var branch =
+                    await BranchService.GetBranchByIdAsync(
+                        _currentUserBranchId.Value);
+
+                if (branch != null)
+                {
+                    branches = new List<BranchDto>
+                    {
+                        branch
+                    };
+                }
+                else
+                {
+                    branches = new();
+                }
+
+                return;
+            }
+
+
+            // =============================================
+            // Admin → All Branches
+            // =============================================
+
+            var result =
+                await BranchService.GetAllBranchesAsync(
+                    searchTerm: null,
+                    pageNumber: 1,
+                    pageSize: 100);
+
+            branches =
+                result.Items
+                    .OrderBy(x => x.Name)
+                    .ToList();
+        }
+        catch (Exception ex)
+        {
+            // ئەگەر هەڵەی دەسەڵاتیش ڕووددا، ڕێگری دەکەین لەوەی پڕۆگرامەکە بوەستێت
+            branches = new();
+        }
+        finally
+        {
+            _isLoadingBranches = false;
+        }
+    }
+
+    // =====================================================
+    // Load Storehouse
+    // =====================================================
+
+    private async Task LoadStorehouseAsync(Guid id)
+    {
+        _isProcessing = true;
+
+        try
+        {
+            var storehouse =
+                await StorehouseService.GetStorehouseByIdAsync(id);
+
+            if (storehouse == null)
+            {
+                Snackbar.Add(
+                    "کۆگاکە نەدۆزرایەوە یان دەستگەیشتنت پێی نییە.",
+                    Severity.Error);
+
+                MudDialog.Cancel();
+
+                return;
+            }
+
+
+            // =============================================
+            // Non-Admin Security
+            // =============================================
+
+            if (!_isAdmin &&
+                storehouse.BranchId != _currentUserBranchId)
+            {
+                Snackbar.Add(
+                    "ناتوانیت کۆگای لقێکی تر دەستکاری بکەیت.",
+                    Severity.Error);
+
+                MudDialog.Cancel();
+
+                return;
+            }
+
+
+            // =============================================
+            // Admin + Selected Branch Security
+            // =============================================
+
+            if (_isAdmin &&
+                !CurrentBranchContext.IsAllBranches &&
+                CurrentBranchContext.BranchId.HasValue &&
+                storehouse.BranchId !=
+                    CurrentBranchContext.BranchId.Value)
+            {
+                Snackbar.Add(
+                    "ئەم کۆگایە سەر بە لقی ئێستا نییە.",
+                    Severity.Error);
+
+                MudDialog.Cancel();
+
+                return;
+            }
+
+
+            // =============================================
+            // Fill Model
+            // =============================================
+
+            model = new StorehouseModel
+            {
+                Name =
+                    storehouse.Name,
+
+                Description =
+                    storehouse.Description,
+
+                ManagerName =
+                    storehouse.ManagerName,
+
+                IsActive =
+                    storehouse.IsActive,
+
+                IsDefault =
+                    storehouse.IsDefault,
+
+                BranchId =
+                    storehouse.BranchId
+            };
+
+
+            // =============================================
+            // Force Current Branch
+            // =============================================
+
+            await ApplyCurrentBranchAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add(
+                $"هەڵە ڕوویدا: {ex.Message}",
+                Severity.Error);
+
+            MudDialog.Cancel();
+        }
+        finally
+        {
+            _isProcessing = false;
+        }
+    }
+
+
+    // =====================================================
+    // Save
+    // =====================================================
+
+    private async Task SaveStorehouse()
+    {
+        if (_isProcessing)
+            return;
+
+
+        // =============================================
+        // Validate Name
+        // =============================================
+
+        if (string.IsNullOrWhiteSpace(model.Name))
+        {
+            Snackbar.Add(
+                "تکایە ناوی کۆگا بنووسە.",
+                Severity.Warning);
+
+            return;
+        }
+
+
+        // =============================================
+        // Admin + Selected Branch
+        // Force Current Branch
+        // =============================================
+
+        if (_isAdmin &&
+            !CurrentBranchContext.IsAllBranches &&
+            CurrentBranchContext.BranchId.HasValue)
+        {
+            model.BranchId =
+                CurrentBranchContext.BranchId.Value;
+        }
+
+
+        // =============================================
+        // Non-Admin → Force Own Branch
+        // =============================================
+
+        if (!_isAdmin)
+        {
+            if (!_currentUserBranchId.HasValue)
+            {
+                Snackbar.Add(
+                    "بەکارهێنەر بە هیچ لقێکەوە پەیوەندی نییە.",
+                    Severity.Error);
+
+                return;
+            }
+
+            model.BranchId =
+                _currentUserBranchId.Value;
+        }
+
+
+        // =============================================
+        // Branch Required
+        // =============================================
+
+        if (!model.BranchId.HasValue)
+        {
+            Snackbar.Add(
+                "تکایە لقێک هەڵبژێرە.",
+                Severity.Warning);
+
+            return;
+        }
+
+
+        _isProcessing = true;
+
+        try
+        {
+            // =============================================
+            // CREATE
+            // =============================================
+
+            if (!_isEditMode)
+            {
+                var request = new CreateStorehouseDto
+                {
+                    Name =
+                        model.Name.Trim(),
+
+                    Description =
+                        string.IsNullOrWhiteSpace(model.Description)
+                            ? null
+                            : model.Description.Trim(),
+
+                    ManagerName =
+                        string.IsNullOrWhiteSpace(model.ManagerName)
+                            ? null
+                            : model.ManagerName.Trim(),
+
+                    IsActive =
+                        model.IsActive,
+
+                    IsDefault =
+                        model.IsDefault,
+
+                    BranchId =
+                        model.BranchId
+                };
+
+                await StorehouseService.CreateStorehouseAsync(
+                    request);
+
+                Snackbar.Add(
+                    "کۆگاکە بە سەرکەوتوویی زیاد کرا.",
+                    Severity.Success);
+            }
+
+
+            // =============================================
+            // UPDATE
+            // =============================================
+
+            else
+            {
+                if (!StorehouseId.HasValue ||
+                    StorehouseId.Value == Guid.Empty)
+                {
+                    Snackbar.Add(
+                        "ناسنامەی کۆگا دروست نییە.",
+                        Severity.Error);
+
+                    return;
+                }
+
+
+                var request = new UpdateStorehouseDto
+                {
+                    Name =
+                        model.Name.Trim(),
+
+                    Description =
+                        string.IsNullOrWhiteSpace(model.Description)
+                            ? null
+                            : model.Description.Trim(),
+
+                    ManagerName =
+                        string.IsNullOrWhiteSpace(model.ManagerName)
+                            ? null
+                            : model.ManagerName.Trim(),
+
+                    IsActive =
+                        model.IsActive,
+
+                    IsDefault =
+                        model.IsDefault,
+
+                    BranchId =
+                        model.BranchId
+                };
+
+                await StorehouseService.UpdateStorehouseAsync(
+                    StorehouseId.Value,
+                    request);
+
+                Snackbar.Add(
+                    "کۆگاکە بە سەرکەوتوویی نوێ کرایەوە.",
+                    Severity.Success);
+            }
+
+
+            // =============================================
+            // Close Dialog
+            // =============================================
+
+            MudDialog.Close(
+                DialogResult.Ok(true));
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add(
+                $"هەڵە ڕوویدا: {ex.Message}",
+                Severity.Error);
+        }
+        finally
+        {
+            _isProcessing = false;
+        }
+    }
+
+
+    // =====================================================
+    // Close
+    // =====================================================
+
+    private void Close()
+    {
+        if (_isProcessing)
+            return;
+
+        MudDialog.Cancel();
+    }
+
+}
+
+

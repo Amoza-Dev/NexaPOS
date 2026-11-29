@@ -1,0 +1,672 @@
+﻿@page "/shifts"
+
+@using Microsoft.AspNetCore.Authorization
+@using MudBlazor
+@using NexaPOS.Application.DTOs.Shifts
+@using NexaPOS.Application.Interfaces
+@using NexaPOS.Web.Components.Pages.settings.Shifts.Dialogs
+ 
+@attribute [Authorize]
+@layout MainLayout
+
+@inject IShiftService ShiftService
+@inject IDialogService DialogService
+
+<MudRTLProvider RightToLeft="true">
+
+    <MudContainer MaxWidth="MaxWidth.ExtraExtraLarge"
+                  Class="shift-page">
+
+        <!-- ============================================= -->
+        <!-- PAGE HEADER                                   -->
+        <!-- ============================================= -->
+
+        <MudPaper Class="shift-page-header"
+                  Elevation="0"
+                  Outlined="true">
+
+            <div class="shift-title-section">
+
+                <MudAvatar Color="Color.Primary"
+                           Size="Size.Large">
+
+                    <MudIcon Icon="@Icons.Material.Filled.Schedule"
+                             Size="Size.Medium" />
+
+                </MudAvatar>
+
+                <div>
+
+                    <MudText Typo="Typo.h5"
+                             Class="font-weight-bold">
+
+                        شەفتەکان
+
+                    </MudText>
+
+                    <MudText Typo="Typo.body2"
+                             Color="Color.Secondary">
+
+                        بەڕێوەبردنی نۆبە و کاتی شیفتەکانی کارکردن
+
+                    </MudText>
+
+                </div>
+
+            </div>
+
+
+            <MudButton Color="Color.Primary"
+                       Variant="Variant.Filled"
+                       Size="Size.Medium"
+                       StartIcon="@Icons.Material.Filled.Add"
+                       OnClick="OpenAddShiftDialog">
+
+                زیادکردنی شەفت
+
+            </MudButton>
+
+        </MudPaper>
+
+
+        <!-- ============================================= -->
+        <!-- ALERT                                         -->
+        <!-- ============================================= -->
+        @if (!string.IsNullOrWhiteSpace(_alertMessage))
+        {
+            <MudAlert Severity="@_alertSeverity"
+                      Variant="Variant.Outlined"
+                      ShowCloseIcon="true"
+                      CloseIconClicked="ClearAlert"
+                      Class="mt-4">
+
+                @_alertMessage
+
+            </MudAlert>
+        }
+
+
+        <!-- ============================================= -->
+        <!-- SEARCH / TOOLBAR                              -->
+        <!-- ============================================= -->
+
+        <MudPaper Class="shift-toolbar mt-4"
+                  Elevation="0"
+                  Outlined="true">
+
+            <div class="shift-search">
+
+                <MudTextField @bind-Value="searchText"
+                              Label="گەڕان"
+                              Placeholder="ناوی شەفت یان بەڕێوەبەر..."
+                              Adornment="Adornment.Start"
+                              AdornmentIcon="@Icons.Material.Filled.Search"
+                              Variant="Variant.Outlined"
+                              Margin="Margin.Dense"
+                              Immediate="true"
+                              DebounceInterval="300"
+                              @bind-Value:after="OnSearchChanged"
+                              Clearable="true" />
+
+            </div>
+
+            <div class="shift-summary">
+
+                <MudChip T="string"
+                         Size="Size.Medium"
+                         Variant="Variant.Outlined"
+                         Color="Color.Primary">
+
+                    @totalRecords شەفت
+
+                </MudChip>
+
+            </div>
+
+        </MudPaper>
+
+
+        <!-- ============================================= -->
+        <!-- TABLE                                         -->
+        <!-- ============================================= -->
+
+        <MudPaper Class="shift-table-container mt-4"
+                  Elevation="0"
+                  Outlined="true">
+
+            <MudTable Items="@shifts"
+                      Hover="true"
+                      Striped="true"
+                      Elevation="0"
+                      Breakpoint="Breakpoint.Sm"
+                      Loading="@_isLoading"
+                      Dense="true">
+
+                <!-- ========================= -->
+                <!-- HEADER -->
+                <!-- ========================= -->
+
+                <HeaderContent>
+
+                    <MudTh Style="width:60px; text-align:center;">
+                        #
+                    </MudTh>
+
+                    <MudTh>
+                        ناوی شەفت
+                    </MudTh>
+
+                    <MudTh>
+                        کات (دەستپێک - کۆتایی)
+                    </MudTh>
+
+                    <MudTh>
+                        بەڕێوەبەر
+                    </MudTh>
+
+                    <MudTh>
+                        لق
+                    </MudTh>
+
+                    <MudTh Style="width:120px; text-align:center;">
+                        کردارەکان
+                    </MudTh>
+
+                </HeaderContent>
+
+
+                <!-- ========================= -->
+                <!-- LOADING -->
+                <!-- ========================= -->
+
+                <LoadingContent>
+
+                    @for (int i = 0; i < 6; i++)
+                    {
+                        <MudTr>
+                            <MudTd>
+                                <MudSkeleton Width="30px" Animation="Animation.Wave" />
+                            </MudTd>
+                            <MudTd>
+                                <MudSkeleton Width="65%" Animation="Animation.Wave" />
+                            </MudTd>
+                            <MudTd>
+                                <MudSkeleton Width="50%" Animation="Animation.Wave" />
+                            </MudTd>
+                            <MudTd>
+                                <MudSkeleton Width="55%" Animation="Animation.Wave" />
+                            </MudTd>
+                            <MudTd>
+                                <MudSkeleton Width="55%" Animation="Animation.Wave" />
+                            </MudTd>
+                            <MudTd>
+                                <MudSkeleton Width="90px" Animation="Animation.Wave" />
+                            </MudTd>
+                        </MudTr>
+                    }
+
+                </LoadingContent>
+
+
+                <!-- ========================= -->
+                <!-- ROW -->
+                <!-- ========================= -->
+
+                <RowTemplate>
+
+                    <!-- NUMBER -->
+
+                    <MudTd DataLabel="#" Style="text-align:center;">
+                        <MudText Typo="Typo.body2" Color="Color.Secondary">
+                            @GetRowNumber(context)
+                        </MudText>
+                    </MudTd>
+
+
+                    <!-- NAME -->
+
+                    <MudTd DataLabel="ناوی شەفت">
+                        <div class="shift-name">
+                            <MudAvatar Color="Color.Primary" Size="Size.Small">
+                                <MudIcon Icon="@Icons.Material.Filled.Schedule" Size="Size.Small" />
+                            </MudAvatar>
+                            <div>
+                                <MudText Typo="Typo.body2" Class="font-weight-bold">
+                                    @context.Name
+                                </MudText>
+                            </div>
+                        </div>
+                    </MudTd>
+
+
+                    <!-- TIME RANGE -->
+
+                    <MudTd DataLabel="کات">
+                        <div class="shift-time">
+                            <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Color="Color.Info">
+                                @context.StartTime.ToString("HH:mm") — @context.EndTime.ToString("HH:mm")
+                            </MudChip>
+                        </div>
+                    </MudTd>
+
+
+                    <!-- MANAGER -->
+
+                    <MudTd DataLabel="بەڕێوەبەر">
+                        @if (!string.IsNullOrWhiteSpace(context.ManagerName))
+                        {
+                            <div class="shift-manager">
+                                <MudIcon Icon="@Icons.Material.Filled.Person" Size="Size.Small" Color="Color.Secondary" />
+                                <MudText Typo="Typo.body2">
+                                    @context.ManagerName
+                                </MudText>
+                            </div>
+                        }
+                        else
+                        {
+                            <MudText Typo="Typo.body2" Color="Color.Secondary">-</MudText>
+                        }
+                    </MudTd>
+
+
+                    <!-- BRANCH -->
+
+                    <MudTd DataLabel="لق">
+                        @if (!string.IsNullOrWhiteSpace(context.BranchName))
+                        {
+                            <MudChip T="string"
+                                     Size="Size.Small"
+                                     Variant="Variant.Outlined"
+                                     Color="Color.Primary"
+                                     Icon="@Icons.Material.Filled.AccountTree">
+                                @context.BranchName
+                            </MudChip>
+                        }
+                        else
+                        {
+                            <MudText Typo="Typo.body2" Color="Color.Secondary">-</MudText>
+                        }
+                    </MudTd>
+
+
+                    <!-- ACTIONS -->
+
+                    <MudTd DataLabel="کردارەکان">
+                        <div class="shift-actions">
+                            <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                                           Color="Color.Primary"
+                                           Size="Size.Small"
+                                           Variant="Variant.Outlined"
+                                           Title="دەستکاری"
+                                           OnClick="@(() => OpenEditShiftDialog(context.Id))" />
+
+                            <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                                           Color="Color.Error"
+                                           Size="Size.Small"
+                                           Variant="Variant.Outlined"
+                                           Title="سڕینەوە"
+                                           OnClick="@(() => DeleteShiftAsync(context))" />
+                        </div>
+                    </MudTd>
+
+                </RowTemplate>
+
+
+                <!-- ========================= -->
+                <!-- EMPTY -->
+                <!-- ========================= -->
+
+                <NoRecordsContent>
+                    <div class="shift-empty">
+                        <MudAvatar Color="Color.Default" Size="Size.Large">
+                            <MudIcon Icon="@Icons.Material.Filled.Schedule" Size="Size.Medium" />
+                        </MudAvatar>
+                        <MudText Typo="Typo.body1" Class="font-weight-bold mt-3">
+                            هیچ شەفتێک نەدۆزرایەوە
+                        </MudText>
+                        <MudText Typo="Typo.body2" Color="Color.Secondary">
+                            شەفتێک زیاد بکە یان وشەیەک بگەڕێ.
+                        </MudText>
+                    </div>
+                </NoRecordsContent>
+
+            </MudTable>
+
+        </MudPaper>
+
+
+        <!-- ============================================= -->
+        <!-- PAGINATION                                    -->
+        <!-- ============================================= -->
+        @if (totalRecords > 0)
+        {
+            <div class="shift-pagination">
+                <MudPagination Color="Color.Primary"
+                               Count="@totalPages"
+                               Selected="@currentPage"
+                               SelectedChanged="@PageChanged"
+                               Variant="Variant.Filled" />
+            </div>
+        }
+
+    </MudContainer>
+
+</MudRTLProvider>
+
+
+<style>
+
+    .shift-page {
+        padding-top: 20px;
+        padding-bottom: 24px;
+    }
+
+    .shift-page-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 18px 20px;
+        border-radius: 14px;
+        direction: rtl;
+    }
+
+    .shift-title-section {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        direction: rtl;
+    }
+
+    .shift-page-header .mud-button-root {
+        min-height: 40px;
+        border-radius: 9px;
+    }
+
+    .shift-toolbar {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 12px;
+        border-radius: 12px;
+        direction: rtl;
+    }
+
+    .shift-search {
+        width: 360px;
+        max-width: 100%;
+    }
+
+    .shift-summary {
+        flex-shrink: 0;
+        margin-right: auto;
+    }
+
+        .shift-summary .mud-chip {
+            font-size: 14px;
+            font-weight: 600;
+            min-height: 36px;
+            padding: 0 14px;
+        }
+
+    .shift-table-container {
+        overflow: hidden;
+        border-radius: 14px;
+    }
+
+    .shift-name {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        direction: rtl;
+    }
+
+    .shift-manager {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        direction: rtl;
+    }
+
+    .shift-actions {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .shift-empty {
+        min-height: 220px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 20px;
+        text-align: center;
+    }
+
+    .shift-pagination {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+        padding: 14px 0;
+        margin-top: 12px;
+        direction: rtl;
+        background: var(--mud-palette-background);
+    }
+
+    @@media (max-width: 700px) {
+        .shift-search {
+            width: 100%;
+        }
+
+        .shift-page-header {
+            flex-direction: column;
+            align-items: stretch;
+            padding: 16px;
+        }
+
+        .shift-title-section {
+            justify-content: flex-start;
+        }
+
+        .shift-page-header .mud-button-root {
+            width: 100%;
+        }
+
+        .shift-toolbar {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .shift-summary {
+            display: flex;
+            justify-content: flex-start;
+        }
+
+        .shift-pagination {
+            flex-direction: column;
+            gap: 8px;
+        }
+    }
+
+</style>
+
+
+@code {
+
+    [Parameter]
+    public Guid? ShiftId { get; set; }
+
+    private bool _isLoading = true;
+    private List<ShiftsDto> shifts = new();
+    private string searchText = string.Empty;
+    private int currentPage = 1;
+    private int pageSize = 10;
+    private int totalRecords;
+    private int totalPages = 1;
+    private string? _alertMessage;
+    private Severity _alertSeverity = Severity.Info;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadShiftsAsync();
+    }
+
+    private void ShowAlert(string message, Severity severity)
+    {
+        _alertMessage = message;
+        _alertSeverity = severity;
+    }
+
+    private void ClearAlert()
+    {
+        _alertMessage = null;
+    }
+
+    private async Task LoadShiftsAsync()
+    {
+        _isLoading = true;
+
+        try
+        {
+            var result = await ShiftService.GetAllShiftsAsync(
+                searchTerm: searchText,
+                pageNumber: currentPage,
+                pageSize: pageSize);
+
+            shifts = result.Items;
+            totalRecords = result.TotalCount;
+
+            totalPages = (int)Math.Ceiling(totalRecords / (double)pageSize);
+
+            if (totalPages < 1)
+            {
+                totalPages = 1;
+            }
+
+            if (currentPage > totalPages)
+            {
+                currentPage = totalPages;
+                await LoadShiftsAsync();
+                return;
+            }
+        }
+        catch (Exception ex)
+        {
+            ShowAlert(ex.Message, Severity.Error);
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private async Task OnSearchChanged()
+    {
+        currentPage = 1;
+        await LoadShiftsAsync();
+    }
+
+    private async Task PageChanged(int page)
+    {
+        if (page == currentPage)
+        {
+            return;
+        }
+
+        currentPage = page;
+        await LoadShiftsAsync();
+    }
+
+    private async Task OpenAddShiftDialog()
+    {
+        var options = new DialogOptions
+        {
+            CloseOnEscapeKey = true,
+            MaxWidth = MaxWidth.Medium,
+            FullWidth = true,
+            Position = DialogPosition.Center,
+            BackdropClick = false
+        };
+
+        var dialog = await DialogService.ShowAsync<ShiftDialog>(
+            "زیادکردنی شەفت",
+            options);
+
+        var result = await dialog.Result;
+
+        if (result != null && !result.Canceled)
+        {
+            await LoadShiftsAsync();
+        }
+    }
+
+    private async Task OpenEditShiftDialog(Guid shiftId)
+    {
+        var parameters = new DialogParameters
+        {
+            ["ShiftId"] = shiftId
+        };
+
+        var options = new DialogOptions
+        {
+            CloseOnEscapeKey = true,
+            MaxWidth = MaxWidth.Medium,
+            FullWidth = true,
+            Position = DialogPosition.Center,
+            BackdropClick = false
+        };
+
+        var dialog = await DialogService.ShowAsync<ShiftDialog>(
+            "دەستکاریکردنی شەفت",
+            parameters,
+            options);
+
+        var result = await dialog.Result;
+
+        if (result != null && !result.Canceled)
+        {
+            await LoadShiftsAsync();
+        }
+    }
+
+    private async Task DeleteShiftAsync(ShiftsDto shift)
+    {
+        var confirmed = await DialogService.ShowMessageBoxAsync(
+            "سڕینەوەی شەفت",
+            $"ئایا دڵنیایت لە سڕینەوەی شەفتی «{shift.Name}»؟",
+            yesText: "بەڵێ، بیسڕەوە",
+            cancelText: "پاشگەزبوونەوە");
+
+        if (confirmed != true)
+        {
+            return;
+        }
+
+        try
+        {
+            _isLoading = true;
+            await ShiftService.DeleteShiftAsync(shift.Id);
+
+            ShowAlert("شەفتەکە بە سەرکەوتوویی سڕایەوە.", Severity.Success);
+            await LoadShiftsAsync();
+        }
+        catch (Exception ex)
+        {
+            ShowAlert(ex.Message, Severity.Error);
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private int GetRowNumber(ShiftsDto shift)
+    {
+        var index = shifts.IndexOf(shift);
+        return ((currentPage - 1) * pageSize) + index + 1;
+    }
+
+}

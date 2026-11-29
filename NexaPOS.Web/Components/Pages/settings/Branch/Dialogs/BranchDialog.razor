@@ -1,0 +1,484 @@
+﻿@using MudBlazor
+@using NexaPOS.Application.DTOs.Branch
+@using NexaPOS.Application.Interfaces
+
+@inject IBranchService BranchService
+@inject ISnackbar Snackbar
+
+<MudRTLProvider RightToLeft="true">
+
+    <MudDialog>
+
+        <!-- ================================================= -->
+        <!-- HEADER                                            -->
+        <!-- ================================================= -->
+
+        <TitleContent>
+
+            <div class="branch-dialog-title">
+
+                <MudText Typo="Typo.h6"
+                         Class="font-weight-bold">
+
+                    @(_isEditMode
+                        ? "دەستکاریکردنی لق"
+                        : "زیادکردنی لق")
+
+                </MudText>
+
+                <MudText Typo="Typo.caption"
+                         Color="Color.Secondary">
+
+                    @(_isEditMode
+                        ? "نوێکردنەوەی زانیارییەکانی لق"
+                        : "دروستکردنی لقێکی نوێ")
+
+                </MudText>
+
+            </div>
+
+        </TitleContent>
+
+
+        <!-- ================================================= -->
+        <!-- CONTENT                                           -->
+        <!-- ================================================= -->
+
+        <DialogContent>
+
+            <MudPaper Class="branch-form"
+                      Elevation="0"
+                      Outlined="true">
+
+                <!-- NAME -->
+
+                <MudTextField @bind-Value="_model.Name"
+                              Label="ناوی لق"
+                              Placeholder="بۆ نموونە: لقەی سەرەکی"
+                              Variant="Variant.Outlined"
+                              Margin="Margin.Dense"
+                              Required="true"
+                              RequiredError="تکایە ناوی لق بنووسە"
+                              Clearable="true"
+                              FullWidth="true"
+                              MaxLength="200"
+                              Disabled="@_isProcessing" />
+
+
+                <!-- ADDRESS -->
+
+                <MudTextField @bind-Value="_model.Address"
+                              Label="ناونیشان"
+                              Placeholder="ناونیشانی لق..."
+                              Variant="Variant.Outlined"
+                              Margin="Margin.Dense"
+                              Clearable="true"
+                              FullWidth="true"
+                              MaxLength="500"
+                              Lines="2"
+                              Disabled="@_isProcessing" />
+
+
+                <!-- PHONE -->
+
+                <MudTextField @bind-Value="_model.Phone"
+                              Label="تەلەفۆن"
+                              Placeholder="ژمارەی تەلەفۆن..."
+                              Variant="Variant.Outlined"
+                              Margin="Margin.Dense"
+                              Clearable="true"
+                              FullWidth="true"
+                              MaxLength="50"
+                              Disabled="@_isProcessing" />
+
+
+                <!-- STATUS -->
+
+                <MudPaper Class="branch-status-box"
+                          Elevation="0"
+                          Outlined="true">
+
+                    <div class="branch-status-content">
+
+                        <div>
+
+                            <MudText Typo="Typo.body2"
+                                     Class="font-weight-bold">
+
+                                دۆخی لق
+
+                            </MudText>
+
+                            <MudText Typo="Typo.caption"
+                                     Color="Color.Secondary">
+
+                                @(_model.IsActive
+                                    ? "لقەکە چالاکە"
+                                    : "لقەکە ناچالاکە")
+
+                            </MudText>
+
+                        </div>
+
+                        <MudSpacer />
+
+                        <MudSwitch @bind-Value="_model.IsActive"
+                                   Color="Color.Success"
+                                   Size="Size.Small"
+                                   Disabled="@_isProcessing" />
+
+                    </div>
+
+                </MudPaper>
+
+
+                <!-- SAVE -->
+
+                <MudButton Color="Color.Primary"
+                           Variant="Variant.Filled"
+                           FullWidth="true"
+                           Disabled="@_isProcessing"
+                           StartIcon="@(_isEditMode
+                               ? Icons.Material.Filled.Save
+                               : Icons.Material.Filled.Add)"
+                           OnClick="SaveBranch"
+                           Class="branch-save-button">
+
+                    @if (_isProcessing)
+                    {
+                        <MudProgressCircular Indeterminate="true"
+                                             Size="Size.Small"
+                                             Class="me-2" />
+
+                        <span>
+                            پاشەکەوتکردن...
+                        </span>
+                    }
+                    else
+                    {
+                        <span>
+                            @(_isEditMode
+                                ? "نوێکردنەوە"
+                                : "زیادکردن")
+                        </span>
+                    }
+
+                </MudButton>
+
+            </MudPaper>
+
+        </DialogContent>
+
+
+        <!-- ================================================= -->
+        <!-- ACTIONS                                           -->
+        <!-- ================================================= -->
+
+        <DialogActions>
+
+            <MudButton Color="Color.Default"
+                       Variant="Variant.Text"
+                       Disabled="@_isProcessing"
+                       OnClick="Close">
+
+                داخستن
+
+            </MudButton>
+
+        </DialogActions>
+
+    </MudDialog>
+
+</MudRTLProvider>
+
+
+<style>
+
+    .branch-dialog-title {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+        direction: rtl;
+        text-align: right;
+    }
+
+    .branch-form {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        padding: 16px;
+        border-radius: 12px;
+    }
+
+    .branch-status-box {
+        padding: 12px 14px;
+        border-radius: 10px;
+    }
+
+    .branch-status-content {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        direction: rtl;
+    }
+
+    .branch-save-button {
+        min-height: 42px;
+        border-radius: 9px;
+        margin-top: 4px;
+    }
+
+</style>
+
+
+@code {
+
+    [CascadingParameter]
+    private IMudDialogInstance MudDialog { get; set; } = null!;
+
+
+    [Parameter]
+    public Guid? BranchId { get; set; }
+
+
+    private bool _isProcessing;
+
+    private bool _isEditMode;
+
+
+    private BranchModel _model = new();
+
+
+    private class BranchModel
+    {
+        public string Name { get; set; } = string.Empty;
+
+        public string? Address { get; set; }
+
+        public string? Phone { get; set; }
+
+        public bool IsActive { get; set; } = true;
+    }
+
+
+    // =====================================================
+    // Initialization
+    // =====================================================
+
+    protected override async Task OnInitializedAsync()
+    {
+        _isEditMode =
+            BranchId.HasValue &&
+            BranchId.Value != Guid.Empty;
+
+        if (_isEditMode)
+        {
+            await LoadBranchAsync(
+                BranchId!.Value);
+        }
+    }
+
+
+    // =====================================================
+    // Load
+    // =====================================================
+
+    private async Task LoadBranchAsync(
+        Guid id)
+    {
+        _isProcessing = true;
+
+        try
+        {
+            var branch =
+                await BranchService.GetBranchByIdAsync(
+                    id);
+
+            if (branch == null)
+            {
+                Snackbar.Add(
+                    "لقەکە نەدۆزرایەوە.",
+                    Severity.Error);
+
+                MudDialog.Cancel();
+
+                return;
+            }
+
+            _model = new BranchModel
+            {
+                Name = branch.Name,
+
+                Address = branch.Address,
+
+                Phone = branch.Phone,
+
+                IsActive = branch.IsActive
+            };
+        }
+        catch (UnauthorizedAccessException)
+        {
+            Snackbar.Add(
+                "تەنها Admin دەتوانێت لقەکان بەڕێوەببات.",
+                Severity.Error);
+
+            MudDialog.Cancel();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add(
+                $"هەڵە ڕوویدا: {ex.Message}",
+                Severity.Error);
+
+            MudDialog.Cancel();
+        }
+        finally
+        {
+            _isProcessing = false;
+        }
+    }
+
+
+    // =====================================================
+    // Save
+    // =====================================================
+
+    private async Task SaveBranch()
+    {
+        if (_isProcessing)
+            return;
+
+        if (string.IsNullOrWhiteSpace(
+                _model.Name))
+        {
+            Snackbar.Add(
+                "تکایە ناوی لق بنووسە.",
+                Severity.Warning);
+
+            return;
+        }
+
+        _isProcessing = true;
+
+        try
+        {
+            // =================================================
+            // CREATE
+            // =================================================
+
+            if (!_isEditMode)
+            {
+                var request =
+                    new CreateBranchDto
+                    {
+                        Name =
+                            _model.Name.Trim(),
+
+                        Address =
+                            string.IsNullOrWhiteSpace(
+                                _model.Address)
+                                ? null
+                                : _model.Address.Trim(),
+
+                        Phone =
+                            string.IsNullOrWhiteSpace(
+                                _model.Phone)
+                                ? null
+                                : _model.Phone.Trim(),
+
+                        IsActive =
+                            _model.IsActive
+                    };
+
+                await BranchService.CreateBranchAsync(
+                    request);
+
+                Snackbar.Add(
+                    "لقەکە بە سەرکەوتوویی زیاد کرا.",
+                    Severity.Success);
+            }
+
+            // =================================================
+            // UPDATE
+            // =================================================
+
+            else
+            {
+                if (!BranchId.HasValue ||
+                    BranchId.Value == Guid.Empty)
+                {
+                    Snackbar.Add(
+                        "ناسنامەی لق دروست نییە.",
+                        Severity.Error);
+
+                    return;
+                }
+
+                var request =
+                    new UpdateBranchDto
+                    {
+                        Name =
+                            _model.Name.Trim(),
+
+                        Address =
+                            string.IsNullOrWhiteSpace(
+                                _model.Address)
+                                ? null
+                                : _model.Address.Trim(),
+
+                        Phone =
+                            string.IsNullOrWhiteSpace(
+                                _model.Phone)
+                                ? null
+                                : _model.Phone.Trim(),
+
+                        IsActive =
+                            _model.IsActive
+                    };
+
+                await BranchService.UpdateBranchAsync(
+                    BranchId.Value,
+                    request);
+
+                Snackbar.Add(
+                    "لقەکە بە سەرکەوتوویی نوێ کرایەوە.",
+                    Severity.Success);
+            }
+
+            MudDialog.Close(
+                DialogResult.Ok(true));
+        }
+        catch (UnauthorizedAccessException)
+        {
+            Snackbar.Add(
+                "تەنها Admin دەتوانێت لقەکان بەڕێوەببات.",
+                Severity.Error);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add(
+                $"هەڵە ڕوویدا: {ex.Message}",
+                Severity.Error);
+        }
+        finally
+        {
+            _isProcessing = false;
+        }
+    }
+
+
+    // =====================================================
+    // Close
+    // =====================================================
+
+    private void Close()
+    {
+        if (_isProcessing)
+            return;
+
+        MudDialog.Cancel();
+    }
+
+}

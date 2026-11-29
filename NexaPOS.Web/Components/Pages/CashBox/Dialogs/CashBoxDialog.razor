@@ -1,0 +1,997 @@
+﻿@using NexaPOS.Application.DTOs.CashBox
+@using NexaPOS.Application.DTOs.Branch
+@using NexaPOS.Application.DTOs.Currency
+@using NexaPOS.Application.Interfaces
+
+@inject ICashBoxService CashBoxService
+@inject ICurrencyService CurrencyService
+@inject IUserBranchService UserBranchService
+@inject IBranchService BranchService
+@inject ICurrentBranchContext CurrentBranchContext
+@inject ISnackbar Snackbar
+
+<MudRTLProvider RightToLeft="true">
+
+    <MudDialog>
+
+        <TitleContent>
+            <div class="cashbox-dialog-header">
+                <MudAvatar Color="Color.Primary"
+                           Variant="Variant.Filled"
+                           Size="Size.Large">
+                    <MudIcon Icon="@Icons.Material.Filled.PointOfSale"
+                             Size="Size.Medium" />
+                </MudAvatar>
+
+                <div class="cashbox-dialog-heading">
+                    <MudText Typo="Typo.h6" Class="cashbox-dialog-title">
+                        @(_isEditMode ? "دەستکاریکردنی خەزێنە" : "زیادکردنی خەزێنە")
+                    </MudText>
+
+                    <MudText Typo="Typo.caption" Color="Color.Secondary">
+                        @(_isEditMode
+                            ? "زانیاری خەزێنەکە دەستکاری بکە"
+                            : "زانیاری خەزێنە نوێیەکە پڕبکەرەوە")
+                    </MudText>
+                </div>
+            </div>
+        </TitleContent>
+
+        <DialogContent>
+
+            <MudPaper Class="cashbox-dialog-form"
+                      Elevation="0"
+                      Outlined="true">
+
+                <MudForm @ref="_form">
+
+                    @* BASIC INFORMATION *@
+
+                    <div class="form-section">
+
+                        <div class="section-heading">
+                            <MudIcon Icon="@Icons.Material.Filled.AccountBalanceWallet"
+                                     Color="Color.Primary"
+                                     Size="Size.Small" />
+
+                            <MudText Typo="Typo.subtitle2">
+                                زانیارییە سەرەکییەکان
+                            </MudText>
+                        </div>
+
+                        <MudGrid Spacing="2">
+
+                            <MudItem xs="12">
+                                <MudTextField T="string"
+                                              @bind-Value="Model.Name"
+                                              Label="ناوی خەزێنە"
+                                              Placeholder="ناوی خەزێنە بنووسە"
+                                              Variant="Variant.Outlined"
+                                              Margin="Margin.Dense"
+                                              FullWidth="@true"
+                                              Required="true"
+                                              RequiredError="ناوی خەزێنە پێویستە"
+                                              MaxLength="200"
+                                              Disabled="@_isProcessing" />
+                            </MudItem>
+
+                            <MudItem xs="12">
+                                <MudTextField T="string"
+                                              @bind-Value="Model.Description"
+                                              Label="تێبینی"
+                                              Placeholder="تێبینییەکان..."
+                                              Variant="Variant.Outlined"
+                                              Margin="Margin.Dense"
+                                              FullWidth="@true"
+                                              Lines="2"
+                                              MaxLength="500"
+                                              Disabled="@_isProcessing" />
+                            </MudItem>
+
+                        </MudGrid>
+                    </div>
+
+                    <MudDivider Class="section-divider" />
+
+                    @* BRANCH AND CURRENCY *@
+
+                    <div class="form-section">
+
+                        <div class="section-heading">
+                            <MudIcon Icon="@Icons.Material.Filled.Business"
+                                     Color="Color.Primary"
+                                     Size="Size.Small" />
+
+                            <MudText Typo="Typo.subtitle2">
+                                لق و دراوی خەزێنە
+                            </MudText>
+                        </div>
+
+                        <MudGrid Spacing="2">
+
+                            @* BRANCH *@
+
+                            <MudItem xs="12">
+
+                                @if (_isEditMode && CashBox is not null)
+                                {
+                                    <MudTextField T="string"
+                                                  Value="@CashBox.BranchName"
+                                                  Label="لق"
+                                                  Variant="Variant.Outlined"
+                                                  Margin="Margin.Dense"
+                                                  FullWidth="@true"
+                                                  ReadOnly="true"
+                                                  Disabled="true"
+                                                  Adornment="Adornment.Start"
+                                                  AdornmentIcon="@Icons.Material.Filled.Business" />
+                                }
+                                else if (_isAdmin &&
+                                         !CurrentBranchContext.IsAllBranches &&
+                                         CurrentBranchContext.BranchId.HasValue)
+                                {
+                                    <MudAlert Severity="Severity.Info"
+                                              Variant="Variant.Outlined"
+                                              Dense="true">
+
+                                        خەزێنەکە بە خۆکارانە بۆ
+                                        <strong>@GetCurrentBranchName()</strong>
+                                        تۆمار دەکرێت.
+
+                                    </MudAlert>
+                                }
+                                else if (!_isAdmin)
+                                {
+                                    <MudAlert Severity="Severity.Info"
+                                              Variant="Variant.Outlined"
+                                              Dense="true">
+
+                                        خەزێنەکە بە شێوەی خۆکارانە بۆ
+                                        لقی بەکارهێنەرەکە تۆمار دەکرێت.
+
+                                    </MudAlert>
+                                }
+                                else
+                                {
+                                    <MudSelect T="Guid?"
+                                               @bind-Value="Model.BranchId"
+                                               Label="لق"
+                                               Placeholder="لق هەڵبژێرە"
+                                               Variant="Variant.Outlined"
+                                               Margin="Margin.Dense"
+                                               FullWidth="@true"
+                                               Required="true"
+                                               RequiredError="لق پێویستە"
+                                               Disabled="@(_isProcessing || _isLoadingBranches)">
+
+                                        @foreach (var branch in _branches)
+                                        {
+                                            <MudSelectItem T="Guid?"
+                                                           Value="@((Guid?)branch.Id)">
+                                                @branch.Name
+                                            </MudSelectItem>
+                                        }
+
+                                    </MudSelect>
+                                }
+
+                            </MudItem>
+
+                            @* CURRENCY *@
+
+                            <MudItem xs="12">
+
+                                @if (_isEditMode)
+                                {
+                                    <MudTextField T="string"
+                                                  Value="@GetCurrencyDisplay()"
+                                                  Label="دراوی بنەڕەتی خەزێنە"
+                                                  Variant="Variant.Outlined"
+                                                  Margin="Margin.Dense"
+                                                  FullWidth="@true"
+                                                  ReadOnly="true"
+                                                  Disabled="true"
+                                                  Adornment="Adornment.Start"
+                                                  AdornmentIcon="@Icons.Material.Filled.CurrencyExchange" />
+
+                                    @if (CashBox is not null && CashBox.CurrencyId == Guid.Empty)
+                                    {
+                                        <MudAlert Severity="Severity.Error"
+                                                  Variant="Variant.Outlined"
+                                                  Dense="true"
+                                                  Class="currency-information">
+
+                                            ناسنامەی دراوی بنەڕەتی ئەم خەزێنەیە لە داتابەیسدا بەتاڵە.
+                                            پێویستە CashBoxService و داتای خەزێنەکە بپشکنرێن.
+
+                                        </MudAlert>
+                                    }
+                                    else if (!_isLoadingCurrencies && IsCurrencyMissing())
+                                    {
+                                        <MudAlert Severity="Severity.Warning"
+                                                  Variant="Variant.Outlined"
+                                                  Dense="true"
+                                                  Class="currency-information">
+
+                                            زانیاری دراوی ئەم خەزێنەیە لە لیستی دراوەکاندا نەدۆزرایەوە.
+
+                                        </MudAlert>
+                                    }
+                                }
+                                else
+                                {
+                                    <MudSelect T="Guid?"
+                                               Value="@GetSelectedCurrencyId()"
+                                               ValueChanged="OnCurrencyChanged"
+                                               Label="جۆری دراو هەڵبژێرە"
+                                               Placeholder="جۆری دراو هەڵبژێرە"
+                                               Variant="Variant.Outlined"
+                                               Margin="Margin.Dense"
+                                               FullWidth="@true"
+                                               Required="true"
+                                               RequiredError="تکایە جۆری دراو هەڵبژێرە"
+                                               Disabled="@(_isProcessing || _isLoadingCurrencies || _currencies.Count == 0)">
+
+                                        @foreach (var currency in _currencies)
+                                        {
+                                            <MudSelectItem T="Guid?"
+                                                           Value="@((Guid?)currency.Id)"
+                                                           @key="currency.Id">
+
+                                                <strong>@currency.Code</strong>
+                                                - @currency.Name
+
+                                            </MudSelectItem>
+                                        }
+
+                                    </MudSelect>
+
+                                    @if (!_isLoadingCurrencies && _currencies.Count == 0)
+                                    {
+                                        <MudAlert Severity="Severity.Warning"
+                                                  Variant="Variant.Outlined"
+                                                  Dense="true"
+                                                  Class="currency-information">
+
+                                            هیچ دراوێک نەدۆزرایەوە.
+                                            تکایە سەرەتا دراوێک لە بەشی دراوەکان زیاد بکە.
+
+                                        </MudAlert>
+                                    }
+                                }
+
+                            </MudItem>
+
+                        </MudGrid>
+
+                        @if (!_isEditMode && _currencies.Count > 0)
+                        {
+                            <MudAlert Severity="Severity.Info"
+                                      Variant="Variant.Outlined"
+                                      Dense="true"
+                                      Class="currency-information">
+
+                                ئەم دراوەیە دراوی بنەڕەتی خەزێنەکەیە و دوای دروستکردن ناگۆڕدرێت.
+
+                            </MudAlert>
+                        }
+
+                    </div>
+
+                    @* OPENING BALANCE *@
+
+                    @if (!_isEditMode)
+                    {
+                        <MudDivider Class="section-divider" />
+
+                        <div class="opening-balance-section">
+
+                            <div class="section-heading">
+
+                                <MudIcon Icon="@Icons.Material.Filled.AccountBalance"
+                                         Color="Color.Primary"
+                                         Size="Size.Small" />
+
+                                <div>
+                                    <MudText Typo="Typo.subtitle2">
+                                        باڵانسی سەرەتایی
+                                    </MudText>
+
+                                    <MudText Typo="Typo.caption"
+                                             Color="Color.Secondary">
+                                        بڕ و بەرواری کردنەوەی خەزێنە دیاری بکە
+                                    </MudText>
+                                </div>
+
+                            </div>
+
+                            <MudGrid Spacing="2">
+
+                                <MudItem xs="12" sm="6">
+                                    <MudNumericField T="decimal"
+                                                     @bind-Value="Model.OpeningBalance"
+                                                     Label="بڕی سەرەتایی"
+                                                     Placeholder="0"
+                                                     Variant="Variant.Outlined"
+                                                     Margin="Margin.Dense"
+                                                     FullWidth="@true"
+                                                     Min="0m"
+                                                     Step="0.01m"
+                                                     Disabled="@_isProcessing" />
+                                </MudItem>
+
+                                <MudItem xs="12" sm="6">
+                                    <MudDatePicker @bind-Date="_openingBalanceDate"
+                                                   Label="بەرواری کردنەوە"
+                                                   Variant="Variant.Outlined"
+                                                   Margin="Margin.Dense"
+                                                   FullWidth="@true"
+                                                   DateFormat="yyyy/MM/dd"
+                                                   Editable="true"
+                                                   Disabled="@_isProcessing" />
+                                </MudItem>
+
+                            </MudGrid>
+
+                            <MudAlert Severity="Severity.Info"
+                                      Variant="Variant.Text"
+                                      Dense="true"
+                                      Class="opening-balance-note">
+
+                                مامەڵەی باڵانسی سەرەتایی بە خۆکارانە لە بەشی مامەڵەکانی خەزێنە تۆمار دەکرێت، تەنانەت ئەگەر بڕەکە سفر بێت.
+
+                            </MudAlert>
+
+                        </div>
+                    }
+                    else if (CashBox is not null)
+                    {
+                        <MudDivider Class="section-divider" />
+
+                        <div class="opening-balance-section">
+
+                            <div class="section-heading">
+                                <MudIcon Icon="@Icons.Material.Filled.AccountBalance"
+                                         Color="Color.Primary"
+                                         Size="Size.Small" />
+
+                                <MudText Typo="Typo.subtitle2">
+                                    باڵانسی سەرەتایی
+                                </MudText>
+                            </div>
+
+                            <MudGrid Spacing="2">
+
+                                <MudItem xs="12" sm="6">
+                                    <MudTextField T="string"
+                                                  Value="@CashBox.OpeningBalance.ToString("N2")"
+                                                  Label="بڕی سەرەتایی"
+                                                  Variant="Variant.Outlined"
+                                                  Margin="Margin.Dense"
+                                                  FullWidth="@true"
+                                                  ReadOnly="true"
+                                                  Disabled="true" />
+                                </MudItem>
+
+                                <MudItem xs="12" sm="6">
+                                    <MudTextField T="string"
+                                                  Value="@CashBox.OpeningBalanceDate.ToString("yyyy/MM/dd")"
+                                                  Label="بەرواری کردنەوە"
+                                                  Variant="Variant.Outlined"
+                                                  Margin="Margin.Dense"
+                                                  FullWidth="@true"
+                                                  ReadOnly="true"
+                                                  Disabled="true" />
+                                </MudItem>
+
+                            </MudGrid>
+
+                            <MudAlert Severity="Severity.Warning"
+                                      Variant="Variant.Text"
+                                      Dense="true"
+                                      Class="opening-balance-note">
+
+                                باڵانسی سەرەتایی دوای دروستکردنی خەزێنە دەستکاری ناکرێت.
+
+                            </MudAlert>
+
+                        </div>
+                    }
+
+                    <MudDivider Class="section-divider" />
+
+                    @* STATUS *@
+
+                    <div class="cashbox-status-section">
+
+                        <div class="status-information">
+
+                            <MudIcon Icon="@Icons.Material.Filled.ToggleOn"
+                                     Color="Color.Success"
+                                     Size="Size.Medium" />
+
+                            <div>
+                                <MudText Typo="Typo.body2"
+                                         Class="status-title">
+                                    دۆخی خەزێنە
+                                </MudText>
+
+                                <MudText Typo="Typo.caption"
+                                         Color="Color.Secondary">
+                                    خەزێنەکە چالاک بێت
+                                </MudText>
+                            </div>
+
+                        </div>
+
+                        <MudSwitch T="bool"
+                                   @bind-Value="Model.IsActive"
+                                   Color="Color.Success"
+                                   Disabled="@_isProcessing" />
+
+                    </div>
+
+                    @* SAVE *@
+
+                    <MudButton Variant="Variant.Filled"
+                               Color="Color.Primary"
+                               FullWidth="@true"
+                               Size="Size.Large"
+                               Class="cashbox-save-button"
+                               Disabled="@(_isProcessing || _isLoadingBranches || _isLoadingCurrencies)"
+                               OnClick="SaveAsync">
+
+                        @if (_isProcessing)
+                        {
+                            <MudProgressCircular Indeterminate="true"
+                                                 Size="Size.Small"
+                                                 Class="me-2" />
+                            <span>چاوەڕێ بکە...</span>
+                        }
+                        else
+                        {
+                            <MudIcon Icon="@Icons.Material.Filled.Save"
+                                     Size="Size.Small"
+                                     Class="me-2" />
+
+                            <span>
+                                @(_isEditMode
+                                    ? "پاشەکەوتکردنی گۆڕانکاری"
+                                    : "پاشەکەوتکردنی خەزێنە")
+                            </span>
+                        }
+
+                    </MudButton>
+
+                </MudForm>
+
+            </MudPaper>
+
+        </DialogContent>
+
+        <DialogActions>
+            <MudButton Variant="Variant.Text"
+                       Color="Color.Default"
+                       Disabled="@_isProcessing"
+                       OnClick="Close">
+                داخستن
+            </MudButton>
+        </DialogActions>
+
+    </MudDialog>
+
+</MudRTLProvider>
+
+<style>
+
+    .cashbox-dialog-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        direction: rtl;
+        width: 100%;
+        padding: 4px 2px;
+    }
+
+    .cashbox-dialog-heading {
+        flex: 1;
+        text-align: right;
+        min-width: 0;
+    }
+
+    .cashbox-dialog-title {
+        font-weight: 700;
+        line-height: 1.5;
+    }
+
+    .cashbox-dialog-form {
+        padding: 16px;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .form-section {
+        width: 100%;
+    }
+
+    .section-heading {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        direction: rtl;
+        margin-bottom: 12px;
+    }
+
+    .section-divider {
+        margin: 16px 0;
+        opacity: .65;
+    }
+
+    .currency-information {
+        margin-top: 8px;
+    }
+
+    .opening-balance-section {
+        padding: 12px;
+        border: 1px solid var(--mud-palette-lines-default);
+        border-radius: 10px;
+        background: rgba(25, 118, 210, .025);
+    }
+
+    .opening-balance-note {
+        margin-top: 8px;
+    }
+
+    .cashbox-status-section {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        direction: rtl;
+        min-height: 58px;
+        padding: 8px 12px;
+        border: 1px solid var(--mud-palette-lines-default);
+        border-radius: 10px;
+        background: rgba(76, 175, 80, .025);
+    }
+
+    .status-information {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .status-title {
+        font-weight: 600;
+    }
+
+    .cashbox-save-button {
+        margin-top: 16px;
+        min-height: 44px;
+        border-radius: 9px;
+        font-weight: 600;
+    }
+
+    .cashbox-dialog-form .mud-input-control {
+        margin-bottom: 2px;
+    }
+
+    @@media (max-width: 600px) {
+
+        .cashbox-dialog-form {
+            padding: 10px;
+        }
+
+        .opening-balance-section {
+            padding: 10px;
+        }
+
+        .cashbox-save-button {
+            min-height: 46px;
+        }
+    }
+
+</style>
+
+@code {
+
+    // DIALOG
+
+    [CascadingParameter]
+    private IMudDialogInstance MudDialog { get; set; } = null!;
+
+
+    // PARAMETERS
+
+    [Parameter]
+    public CashBoxDto? CashBox { get; set; }
+
+
+    // MODEL
+
+    private CreateCashBoxDto Model { get; set; } = new();
+
+
+    // STATE
+
+    private MudForm? _form;
+
+    private bool _isProcessing;
+    private bool _isEditMode;
+    private bool _isAdmin;
+
+    private bool _isLoadingBranches;
+    private bool _isLoadingCurrencies;
+
+    private DateTime? _openingBalanceDate = DateTime.Today;
+
+    private Guid? _effectiveBranchId;
+
+
+    // DATA
+
+    private List<BranchDto> _branches = new();
+    private List<CurrencyDto> _currencies = new();
+
+
+    // INITIALIZATION
+
+    protected override async Task OnInitializedAsync()
+    {
+        _isEditMode = CashBox is not null;
+
+        _isAdmin = await UserBranchService.IsAdminAsync();
+
+        await CurrentBranchContext.InitializeAsync();
+
+        if (CashBox is not null)
+        {
+            Model = new CreateCashBoxDto
+            {
+                Name = CashBox.Name,
+                Description = CashBox.Description,
+                BranchId = CashBox.BranchId,
+                CurrencyId = CashBox.CurrencyId,
+                OpeningBalance = CashBox.OpeningBalance,
+                OpeningBalanceDate = CashBox.OpeningBalanceDate,
+                IsActive = CashBox.IsActive
+            };
+
+            _openingBalanceDate = CashBox.OpeningBalanceDate;
+        }
+
+        await LoadBranchesAsync();
+
+        ApplyCurrentBranch();
+
+        await LoadCurrenciesAsync();
+    }
+
+
+    // BRANCH
+
+    private void ApplyCurrentBranch()
+    {
+        if (_isEditMode)
+            return;
+
+        if (!_isAdmin)
+        {
+            Model.BranchId = _effectiveBranchId;
+            return;
+        }
+
+        if (!CurrentBranchContext.IsAllBranches &&
+            CurrentBranchContext.BranchId.HasValue)
+        {
+            _effectiveBranchId = CurrentBranchContext.BranchId.Value;
+            Model.BranchId = _effectiveBranchId;
+            return;
+        }
+
+        _effectiveBranchId = null;
+        Model.BranchId = null;
+    }
+
+
+    private async Task LoadBranchesAsync()
+    {
+        try
+        {
+            _isLoadingBranches = true;
+
+            if (_isAdmin)
+            {
+                var result = await BranchService.GetAllBranchesAsync(
+                    searchTerm: null,
+                    pageNumber: 1,
+                    pageSize: 100);
+
+                _branches = result.Items
+                    .OrderBy(x => x.BranchCode)
+                    .ThenBy(x => x.Id)
+                    .ToList();
+
+                return;
+            }
+
+            var branchId = CurrentBranchContext.BranchId;
+
+            if (!branchId.HasValue)
+                branchId = await UserBranchService.GetBranchIdAsync();
+
+            if (!branchId.HasValue)
+            {
+                _branches = new();
+                _effectiveBranchId = null;
+                return;
+            }
+
+            _effectiveBranchId = branchId.Value;
+
+            _branches = new List<BranchDto>
+            {
+                new()
+                {
+                    Id = branchId.Value,
+                    Name = GetCurrentBranchNameForNonAdmin()
+                }
+            };
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add(
+                $"هەڵە لە بارکردنی لقەکان: {ex.Message}",
+                Severity.Error);
+        }
+        finally
+        {
+            _isLoadingBranches = false;
+        }
+    }
+
+
+    private string GetCurrentBranchNameForNonAdmin()
+    {
+        if (CashBox is not null &&
+            !string.IsNullOrWhiteSpace(CashBox.BranchName))
+        {
+            return CashBox.BranchName;
+        }
+
+        return "لقی من";
+    }
+
+
+    private string GetCurrentBranchName()
+    {
+        if (CurrentBranchContext.BranchId.HasValue)
+        {
+            var branch = _branches.FirstOrDefault(
+                x => x.Id == CurrentBranchContext.BranchId.Value);
+
+            if (branch is not null)
+                return branch.Name;
+        }
+
+        return "لقی دیارینەکراو";
+    }
+
+
+    // CURRENCIES
+
+    private async Task LoadCurrenciesAsync()
+    {
+        try
+        {
+            _isLoadingCurrencies = true;
+
+            var result = await CurrencyService.GetAllAsync();
+
+            _currencies = result
+                .Where(x => x.Id != Guid.Empty)
+                .GroupBy(x => x.Id)
+                .Select(x => x.First())
+                .OrderBy(x => x.Code)
+                .ToList();
+
+            if (!_isEditMode)
+            {
+                // تەنها ئەگەر یەک دراو هەبێت، خۆکارانە هەڵیبژێرە.
+                // ئەگەر زیاتر لە یەک دراو هەبێت، بەکارهێنەر خۆی هەڵیبژێرێت.
+                Model.CurrencyId = _currencies.Count == 1
+                    ? _currencies[0].Id
+                    : Guid.Empty;
+            }
+        }
+        catch (Exception ex)
+        {
+            _currencies = new();
+
+            Snackbar.Add(
+                $"هەڵە لە بارکردنی دراوەکان: {ex.Message}",
+                Severity.Error);
+        }
+        finally
+        {
+            _isLoadingCurrencies = false;
+        }
+    }
+
+
+    private Guid? GetSelectedCurrencyId()
+    {
+        return Model.CurrencyId == Guid.Empty
+            ? null
+            : Model.CurrencyId;
+    }
+
+
+    private void OnCurrencyChanged(Guid? currencyId)
+    {
+        Model.CurrencyId = currencyId ?? Guid.Empty;
+    }
+
+
+    private string GetCurrencyDisplay()
+    {
+        if (CashBox is null)
+            return string.Empty;
+
+        if (CashBox.CurrencyId == Guid.Empty)
+            return "ناسنامەی دراو بەتاڵە";
+
+        var currency = _currencies.FirstOrDefault(
+            x => x.Id == CashBox.CurrencyId);
+
+        if (currency is not null)
+            return $"{currency.Code} - {currency.Name}";
+
+        if (!string.IsNullOrWhiteSpace(CashBox.CurrencyCode) &&
+            !Guid.TryParse(CashBox.CurrencyCode, out _))
+        {
+            return CashBox.CurrencyCode;
+        }
+
+        return "دراو لە لیستەکەدا نەدۆزرایەوە";
+    }
+
+
+    private bool IsCurrencyMissing()
+    {
+        if (CashBox is null || CashBox.CurrencyId == Guid.Empty)
+            return true;
+
+        return !_currencies.Any(x => x.Id == CashBox.CurrencyId);
+    }
+
+
+    // SAVE
+
+    private async Task SaveAsync()
+    {
+        if (_isProcessing)
+            return;
+
+        try
+        {
+            _isProcessing = true;
+
+            if (_form is not null)
+            {
+                await _form.Validate();
+
+                if (!_form.IsValid)
+                    return;
+            }
+
+            // CREATE
+
+            if (!_isEditMode)
+            {
+                if (!_isAdmin)
+                {
+                    if (!_effectiveBranchId.HasValue)
+                    {
+                        Snackbar.Add(
+                            "بەکارهێنەر بە هیچ لقێکەوە پەیوەندی نییە.",
+                            Severity.Error);
+
+                        return;
+                    }
+
+                    Model.BranchId = _effectiveBranchId.Value;
+                }
+                else if (!CurrentBranchContext.IsAllBranches &&
+                         CurrentBranchContext.BranchId.HasValue)
+                {
+                    Model.BranchId = CurrentBranchContext.BranchId.Value;
+                }
+                else if (!Model.BranchId.HasValue)
+                {
+                    Snackbar.Add(
+                        "تکایە لقێک دیاری بکە.",
+                        Severity.Warning);
+
+                    return;
+                }
+
+                // پشکنینی دراوی هەڵبژێردراو
+
+                if (!Model.CurrencyId.Equals(Guid.Empty) &&
+                    _currencies.Any(x => x.Id == Model.CurrencyId))
+                {
+                    // دراوەکە دروستە.
+                }
+                else
+                {
+                    Snackbar.Add(
+                        "تکایە جۆری دراوێکی دروست هەڵبژێرە.",
+                        Severity.Warning);
+
+                    return;
+                }
+
+                if (Model.OpeningBalance < 0)
+                {
+                    Snackbar.Add(
+                        "بڕی سەرەتایی نابێت لە سفر کەمتر بێت.",
+                        Severity.Warning);
+
+                    return;
+                }
+
+                Model.OpeningBalanceDate =
+                    _openingBalanceDate ?? DateTime.Today;
+
+                await CashBoxService.CreateAsync(Model);
+
+                Snackbar.Add(
+                    "خەزێنە بە سەرکەوتوویی دروستکرا.",
+                    Severity.Success);
+            }
+
+            // UPDATE
+
+            else if (CashBox is not null)
+            {
+                var updateModel = new UpdateCashBoxDto
+                {
+                    Id = CashBox.Id,
+                    Name = Model.Name,
+                    Description = Model.Description,
+                    BranchId = CashBox.BranchId,
+                    CurrencyId = CashBox.CurrencyId,
+                    IsActive = Model.IsActive
+                };
+
+                await CashBoxService.UpdateAsync(updateModel);
+
+                Snackbar.Add(
+                    "خەزێنە بە سەرکەوتوویی نوێکرایەوە.",
+                    Severity.Success);
+            }
+
+            MudDialog.Close(DialogResult.Ok(true));
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add(ex.Message, Severity.Error);
+        }
+        finally
+        {
+            _isProcessing = false;
+        }
+    }
+
+
+    // CLOSE
+
+    private void Close()
+    {
+        if (_isProcessing)
+            return;
+
+        MudDialog.Cancel();
+    }
+
+}

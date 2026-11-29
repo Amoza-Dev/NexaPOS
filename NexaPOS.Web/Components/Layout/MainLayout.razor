@@ -1,0 +1,735 @@
+﻿@using System.Security.Claims
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.JSInterop
+@using MudBlazor
+@using NexaPOS.Application.Interfaces
+@using NexaPOS.Application.DTOs.Branch
+@using NexaPOS.Web.Theme
+
+@inherits LayoutComponentBase
+@implements IDisposable
+
+@inject ICurrencyService CurrencyService
+@inject ICurrencyState CurrencyState
+@inject IBranchService BranchService
+@inject IUserBranchService UserBranchService
+@inject ICurrentBranchContext CurrentBranchContext
+@inject IJSRuntime JS
+@inject NexaThemeState ThemeState
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+<MudLayout Class="nexa-layout">
+
+    @* ============ APP BAR ============ *@
+    <MudAppBar Elevation="0"
+               Dense="true"
+               Color="Color.Surface"
+               Class="nexa-appbar">
+
+        <MudIconButton Icon="@Icons.Material.Filled.Menu"
+                       Color="Color.Inherit"
+                       Edge="Edge.Start"
+                       Size="Size.Medium"
+                       OnClick="ToggleDrawer" />
+
+        <MudSpacer />
+
+        @* Current branch *@
+        <MudChip T="string"
+                 Variant="Variant.Outlined"
+                 Size="Size.Medium"
+                 Icon="@Icons.Material.Filled.AccountTree"
+                 Class="base-currency-chip">
+            <span class="base-currency-label">لق:</span>
+            <span class="base-currency-code">@CurrentBranchName</span>
+        </MudChip>
+
+        @* Base currency *@
+        <MudChip T="string"
+                 Variant="Variant.Outlined"
+                 Size="Size.Medium"
+                 Icon="@Icons.Material.Filled.CurrencyExchange"
+                 Class="base-currency-chip">
+            <span class="base-currency-label">دراوی سەرەکی:</span>
+            <span class="base-currency-code">@BaseCurrencyCode</span>
+        </MudChip>
+
+        @* Dark mode *@
+        <MudTooltip Text="@(ThemeState.IsDarkMode ? "ڕووناک" : "تاریک")">
+            <MudIconButton Icon="@(ThemeState.IsDarkMode
+                                        ? Icons.Material.Filled.LightMode
+                                    : Icons.Material.Filled.DarkMode)"
+                           Color="Color.Inherit"
+                           Size="Size.Medium"
+                           OnClick="ToggleDarkMode" />
+        </MudTooltip>
+
+        @* Notifications *@
+        <MudMenu Dense="true"
+                 Color="Color.Inherit"
+                 AnchorOrigin="Origin.BottomRight"
+                 TransformOrigin="Origin.TopRight">
+
+            <ActivatorContent>
+                <div class="nexa-notification">
+                    <MudIconButton Icon="@Icons.Material.Filled.Notifications"
+                                   Color="Color.Inherit"
+                                   Size="Size.Medium" />
+                    <span class="nexa-notification-badge">3</span>
+                </div>
+            </ActivatorContent>
+
+            <ChildContent>
+                @* Notifications *@
+            </ChildContent>
+
+        </MudMenu>
+
+        @* User *@
+        <UserMenu UserName="@CurrentUserName"
+                  UserRole="@CurrentUserRole"
+                  UserInitials="@UserInitials" />
+
+    </MudAppBar>
+
+    @* ============ DRAWER ============ *@
+    <MudDrawer @bind-Open="_drawerOpen"
+               Variant="DrawerVariant.Responsive"
+               ClipMode="DrawerClipMode.Always"
+               Elevation="0"
+               Class="nexa-drawer">
+
+        <div class="nexa-navigation-container">
+
+            @* Store header *@
+            <div class="nexa-store-header">
+
+                <div class="nexa-store-logo">
+                    <MudAvatar Color="Color.Primary" Size="Size.Large">
+                        <MudIcon Icon="@Icons.Material.Filled.Storefront" Size="Size.Medium" />
+                    </MudAvatar>
+                </div>
+
+                <MudText Typo="Typo.subtitle1" Class="nexa-store-title">
+                    فرۆشگای نێکسا
+                </MudText>
+
+                <MudText Typo="Typo.caption" Class="nexa-store-subtitle">
+                    سیستەمی بەڕێوەبردنی فرۆشتن
+                </MudText>
+
+                @* Branch selector *@
+                <div class="nexa-drawer-branch-container">
+
+                    @if (IsAdmin)
+                    {
+                        <MudSelect T="Guid?"
+                                   Value="@SelectedBranchId"
+                                   ValueChanged="OnBranchChanged"
+                                   Variant="Variant.Outlined"
+                                   Dense="true"
+                                   Margin="Margin.Dense"
+                                   Size="Size.Small"
+                                   Placeholder="هەموو لقەکان"
+                                   Icon="@Icons.Material.Filled.AccountTree"
+                                   Class="nexa-branch-selector-drawer"
+                                   PopoverClass="nexa-branch-selector-popover">
+
+                            <MudSelectItem T="Guid?" Value="@((Guid?)null)">
+                                هەموو لقەکان
+                            </MudSelectItem>
+
+                            @foreach (var branch in Branches)
+                            {
+                                <MudSelectItem T="Guid?" Value="@((Guid?)branch.Id)">
+                                    @branch.Name
+                                </MudSelectItem>
+                            }
+
+                        </MudSelect>
+                    }
+
+                </div>
+
+            </div>
+
+            @* Navigation *@
+            <NavMenu />
+
+            @* Drawer footer *@
+            <div class="nexa-drawer-footer">
+
+                <div class="nexa-version">
+                    <MudIcon Icon="@Icons.Material.Filled.Verified"
+                             Size="Size.Small"
+                             Color="Color.Primary" />
+                    <MudText Typo="Typo.caption">NexaPOS v1.0</MudText>
+                </div>
+
+                <MudText Typo="Typo.caption" Class="mud-text-secondary">
+                    © D-Soft
+                </MudText>
+
+            </div>
+
+        </div>
+
+    </MudDrawer>
+
+    @* ============ MAIN CONTENT ============ *@
+    <MudMainContent Class="nexa-main-content">
+
+        <MudContainer MaxWidth="MaxWidth.ExtraExtraLarge" Class="nexa-container">
+            @Body
+        </MudContainer>
+
+    </MudMainContent>
+
+</MudLayout>
+
+@* Rules that must be global (popovers render outside the layout, so scoped CSS cannot reach them) *@
+<style>
+    .nexa-branch-selector-popover .mud-list-item {
+        min-height: 36px;
+        padding: 6px 12px;
+        font-size: 13px;
+    }
+
+    .nexa-branch-selector-popover .mud-list-item-content {
+        font-size: 13px;
+        font-weight: 500;
+    }
+</style>
+
+@code {
+
+
+    // =========================================================
+    // STORAGE
+    // =========================================================
+
+    private const string CurrentBranchStorageKey =
+        "nexapos_current_branch";
+
+
+    // =========================================================
+    // BRANCH
+    // =========================================================
+
+    private List<BranchDto> Branches = new();
+
+    private Guid? SelectedBranchId;
+
+    private bool IsAdmin;
+
+    private string CurrentBranchName =
+        "لق دیاری نەکراوە";
+
+
+    // =========================================================
+    // CURRENCY
+    // =========================================================
+
+    private string BaseCurrencyCode = "";
+
+
+    // =========================================================
+    // LAYOUT
+    // =========================================================
+
+    private bool _drawerOpen = true;
+
+
+    // =========================================================
+    // CURRENT USER
+    // =========================================================
+
+    private string CurrentUserName =
+        "بەکارهێنەر";
+
+    private string CurrentUserRole =
+        "بەکارهێنەر";
+
+    private string UserInitials =
+        "NX";
+
+
+    // =========================================================
+    // INITIALIZATION
+    // =========================================================
+
+    protected override async Task OnInitializedAsync()
+    {
+        CurrencyState.OnChange += OnCurrencyStateChanged;
+
+        ThemeState.OnChange += OnThemeChanged;
+
+
+        await LoadBaseCurrencyAsync();
+
+        await LoadCurrentUserAsync();
+
+
+        // -----------------------------------------------------
+        // Check Admin
+        // -----------------------------------------------------
+
+        IsAdmin =
+            await UserBranchService.IsAdminAsync();
+
+
+        // -----------------------------------------------------
+        // Initialize Current Branch
+        // -----------------------------------------------------
+
+        await CurrentBranchContext.InitializeAsync();
+
+
+        // -----------------------------------------------------
+        // Non Admin
+        // -----------------------------------------------------
+
+        if (!IsAdmin)
+        {
+            await LoadCurrentBranchAsync();
+        }
+    }
+
+
+    // =========================================================
+    // AFTER FIRST RENDER
+    // =========================================================
+
+    protected override async Task OnAfterRenderAsync(
+        bool firstRender)
+    {
+        if (!firstRender)
+            return;
+
+
+        if (IsAdmin)
+        {
+            await LoadBranchesAsync();
+
+            await LoadAdminBranchFromStorageAsync();
+
+            await InvokeAsync(
+                StateHasChanged);
+        }
+    }
+
+
+    // =========================================================
+    // LOAD ADMIN BRANCH FROM LOCAL STORAGE
+    // =========================================================
+
+    private async Task LoadAdminBranchFromStorageAsync()
+    {
+        try
+        {
+            var storedBranchId =
+                await JS.InvokeAsync<string?>(
+                    "localStorage.getItem",
+                    CurrentBranchStorageKey);
+
+
+            // -------------------------------------------------
+            // No Stored Branch
+            // -------------------------------------------------
+
+            if (string.IsNullOrWhiteSpace(
+                    storedBranchId))
+            {
+                SelectedBranchId = null;
+
+                CurrentBranchContext.ClearBranch();
+
+                CurrentBranchName =
+                    "هەموو لقەکان";
+
+                return;
+            }
+
+
+            // -------------------------------------------------
+            // Parse Branch Id
+            // -------------------------------------------------
+
+            if (!Guid.TryParse(
+                    storedBranchId,
+                    out var branchId))
+            {
+                await ClearStoredBranchAsync();
+
+                SelectedBranchId = null;
+
+                CurrentBranchContext.ClearBranch();
+
+                CurrentBranchName =
+                    "هەموو لقەکان";
+
+                return;
+            }
+
+
+            // -------------------------------------------------
+            // Check Branch Exists
+            // -------------------------------------------------
+
+            var branch =
+                Branches.FirstOrDefault(
+                    x => x.Id == branchId);
+
+
+            if (branch is null)
+            {
+                await ClearStoredBranchAsync();
+
+                SelectedBranchId = null;
+
+                CurrentBranchContext.ClearBranch();
+
+                CurrentBranchName =
+                    "هەموو لقەکان";
+
+                return;
+            }
+
+
+            // -------------------------------------------------
+            // Restore Branch
+            // -------------------------------------------------
+
+            SelectedBranchId =
+                branchId;
+
+            CurrentBranchContext.SetBranch(
+                branchId);
+
+            CurrentBranchName =
+                branch.Name;
+        }
+        catch
+        {
+            SelectedBranchId = null;
+
+            CurrentBranchContext.ClearBranch();
+
+            CurrentBranchName =
+                "هەموو لقەکان";
+        }
+    }
+
+
+    // =========================================================
+    // BASE CURRENCY
+    // =========================================================
+
+    private async Task LoadBaseCurrencyAsync()
+    {
+        var currencies =
+            await CurrencyService.GetAllAsync();
+
+
+        var baseCurrency =
+            currencies.FirstOrDefault(
+                x => x.IsBaseCurrency);
+
+
+        BaseCurrencyCode =
+            baseCurrency is not null
+                ? $"{baseCurrency.Code} {baseCurrency.Symbol}"
+                : "دراوی سەرەکی دیاری نەکراوە";
+    }
+
+
+    // =========================================================
+    // CURRENT USER
+    // =========================================================
+
+    private async Task LoadCurrentUserAsync()
+    {
+        var authState =
+            await AuthenticationStateProvider
+                .GetAuthenticationStateAsync();
+
+
+        var principal =
+            authState.User;
+
+
+        if (principal.Identity?.IsAuthenticated != true)
+        {
+            CurrentUserName =
+                "بەکارهێنەر";
+
+            CurrentUserRole =
+                "بەکارهێنەر";
+
+            UserInitials =
+                "NX";
+
+            return;
+        }
+
+
+        CurrentUserName =
+            principal.FindFirstValue(
+                ClaimTypes.GivenName)
+            ?? principal.Identity?.Name
+            ?? "بەکارهێنەر";
+
+
+        CurrentUserRole =
+            principal.FindFirstValue(
+                ClaimTypes.Role)
+            ?? "بەکارهێنەر";
+
+
+        UserInitials =
+            GetInitials(
+                CurrentUserName);
+    }
+
+
+    // =========================================================
+    // LOAD BRANCHES
+    // =========================================================
+
+    private async Task LoadBranchesAsync()
+    {
+        try
+        {
+            var result =
+                await BranchService.GetAllBranchesAsync(
+                    searchTerm: null,
+                    pageNumber: 1,
+                    pageSize: 100);
+
+
+            Branches =
+                result.Items;
+        }
+        catch
+        {
+            Branches = new();
+        }
+    }
+
+
+    // =========================================================
+    // CURRENT BRANCH - NON ADMIN
+    // =========================================================
+
+    private async Task LoadCurrentBranchAsync()
+    {
+        try
+        {
+            var branchName =
+                await UserBranchService
+                    .GetBranchNameAsync();
+
+            CurrentBranchName =
+                branchName
+                ?? "لق دیاری نەکراوە";
+        }
+        catch
+        {
+            CurrentBranchName =
+                "لق نەدۆزرایەوە";
+        }
+    }
+
+
+    // =========================================================
+    // BRANCH SELECTION
+    // =========================================================
+
+    private async Task OnBranchChanged(
+        Guid? branchId)
+    {
+        if (!IsAdmin)
+            return;
+
+
+        SelectedBranchId =
+            branchId;
+
+
+        // -----------------------------------------------------
+        // Specific Branch
+        // -----------------------------------------------------
+
+        if (branchId.HasValue)
+        {
+            CurrentBranchContext.SetBranch(
+                branchId.Value);
+
+
+            await JS.InvokeVoidAsync(
+                "localStorage.setItem",
+                CurrentBranchStorageKey,
+                branchId.Value.ToString());
+        }
+        else
+        {
+            // -------------------------------------------------
+            // All Branches
+            // -------------------------------------------------
+
+            CurrentBranchContext.ClearBranch();
+
+
+            await JS.InvokeVoidAsync(
+                "localStorage.removeItem",
+                CurrentBranchStorageKey);
+        }
+
+
+        await UpdateAdminBranchNameAsync();
+
+
+        await InvokeAsync(
+            StateHasChanged);
+    }
+
+
+    // =========================================================
+    // ADMIN BRANCH NAME
+    // =========================================================
+
+    private async Task UpdateAdminBranchNameAsync()
+    {
+        if (!IsAdmin)
+            return;
+
+
+        if (!SelectedBranchId.HasValue)
+        {
+            CurrentBranchName =
+                "هەموو لقەکان";
+
+            return;
+        }
+
+
+        var branch =
+            await BranchService.GetBranchByIdAsync(
+                SelectedBranchId.Value);
+
+
+        CurrentBranchName =
+            branch?.Name
+            ?? "لق نەدۆزرایەوە";
+    }
+
+
+    // =========================================================
+    // CLEAR STORED BRANCH
+    // =========================================================
+
+    private async Task ClearStoredBranchAsync()
+    {
+        await JS.InvokeVoidAsync(
+            "localStorage.removeItem",
+            CurrentBranchStorageKey);
+    }
+
+
+    // =========================================================
+    // INITIALS
+    // =========================================================
+
+    private static string GetInitials(
+        string name)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+            return "NX";
+
+
+        var parts =
+            name.Split(
+                ' ',
+                StringSplitOptions.RemoveEmptyEntries);
+
+
+        if (parts.Length == 1)
+        {
+            var value =
+                parts[0].Trim();
+
+
+            return value.Substring(
+                    0,
+                    Math.Min(2, value.Length))
+                .ToUpperInvariant();
+        }
+
+
+        return string.Concat(
+                parts[0].First(),
+                parts[^1].First())
+            .ToUpperInvariant();
+    }
+
+
+    // =========================================================
+    // THEME
+    // =========================================================
+
+    private void OnThemeChanged()
+    {
+        InvokeAsync(
+            StateHasChanged);
+    }
+
+
+    // =========================================================
+    // CURRENCY
+    // =========================================================
+
+    private void OnCurrencyStateChanged()
+    {
+        BaseCurrencyCode =
+            CurrencyState.BaseCurrencyCode;
+
+
+        InvokeAsync(
+            StateHasChanged);
+    }
+
+
+    // =========================================================
+    // DARK MODE
+    // =========================================================
+
+    private async Task ToggleDarkMode()
+    {
+        await ThemeState.ToggleAsync(JS);
+    }
+
+
+    // =========================================================
+    // DRAWER
+    // =========================================================
+
+    private void ToggleDrawer()
+    {
+        _drawerOpen =
+            !_drawerOpen;
+    }
+
+
+    // =========================================================
+    // DISPOSE
+    // =========================================================
+
+    public void Dispose()
+    {
+        CurrencyState.OnChange -=
+            OnCurrencyStateChanged;
+
+        ThemeState.OnChange -=
+            OnThemeChanged;
+    }
+}

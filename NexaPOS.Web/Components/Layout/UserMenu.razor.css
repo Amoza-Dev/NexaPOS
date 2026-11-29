@@ -1,0 +1,50 @@
+﻿/* ========================================================= */
+/* USER HEADER                                                 */
+/* ========================================================= */
+
+.nexa-user-menu-header {
+    min-width: 220px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 2px;
+    direction: rtl;
+}
+
+.nexa-user-info {
+    display: flex;
+    flex-direction: column;
+    text-align: right;
+}
+
+    .nexa-user-info .mud-typography-caption {
+        opacity: 0.6;
+    }
+
+
+/* ========================================================= */
+/* MENU ITEM                                                   */
+/* ========================================================= */
+
+.menu-item {
+    width: 100%;
+    min-width: 190px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    direction: rtl;
+    text-align: right;
+}
+
+    .menu-item .mud-icon-root {
+        flex-shrink: 0;
+    }
+
+    .menu-item span {
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .menu-item:hover .mud-icon-root {
+        color: var(--mud-palette-primary);
+    }

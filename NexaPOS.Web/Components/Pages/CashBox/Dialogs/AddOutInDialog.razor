@@ -1,0 +1,652 @@
+﻿@using MudBlazor
+@using NexaPOS.Application.Interfaces
+@using NexaPOS.Application.DTOs.CashBox
+@using NexaPOS.Application.DTOs.CashBoxOutIn
+@using NexaPOS.Domain.Enums
+
+@inject ICashBoxOutInService CashBoxOutInService
+@inject ICashBoxService CashBoxService
+@inject ISnackbar Snackbar
+
+<MudRTLProvider RightToLeft="true">
+
+    <MudDialog>
+
+        @* TITLE *@
+        <TitleContent>
+            <div class="outin-dialog-header">
+
+                <MudAvatar Color="Color.Primary" Size="Size.Large">
+                    <MudIcon Icon="@Icons.Material.Filled.SwapVert"
+                             Size="Size.Medium" />
+                </MudAvatar>
+
+                <div>
+                    <MudText Typo="Typo.h6" Class="font-weight-bold">
+                        @(_isEdit ? "دەستکاریکردنی مامەڵە" : "زیادکردنی مامەڵەی نوێ")
+                    </MudText>
+
+                    <MudText Typo="Typo.body2" Color="Color.Secondary">
+                        @(_isEdit
+                            ? "نوێکردنەوەی زانیارییەکانی مامەڵە"
+                            : "تۆمارکردنی هاتن یان چوونی پارە لە خەزێنە")
+                    </MudText>
+                </div>
+
+            </div>
+        </TitleContent>
+
+        @* CONTENT *@
+        <DialogContent>
+
+            <MudPaper Class="outin-dialog-form" Elevation="0">
+
+                <MudForm @ref="_form">
+
+                    @* BASIC INFORMATION *@
+                    <div class="form-section">
+
+                        <div class="section-heading">
+                            <MudIcon Icon="@Icons.Material.Filled.Info"
+                                     Color="Color.Primary"
+                                     Size="Size.Small" />
+
+                            <MudText Typo="Typo.subtitle1"
+                                     Class="font-weight-bold">
+                                زانیارییە سەرەکییەکان
+                            </MudText>
+                        </div>
+
+                        <MudDivider Class="section-divider" />
+
+                        <MudGrid Spacing="3">
+
+                            @* TRANSACTION TYPE *@
+                            <MudItem xs="12" sm="6">
+
+                                <MudSelect T="CashBoxTransactionType"
+                                           Label="جۆری مامەڵە"
+                                           Value="_type"
+                                           ValueChanged="OnTypeChanged"
+                                           Variant="Variant.Outlined"
+                                           Required="true"
+                                           RequiredError="جۆری مامەڵە دیاری بکە"
+                                           Disabled="_isSaving">
+
+                                    <MudSelectItem Value="@CashBoxTransactionType.CashIn">
+                                        هاتنی پارە
+                                    </MudSelectItem>
+
+                                    <MudSelectItem Value="@CashBoxTransactionType.CashOut">
+                                        چوونی پارە
+                                    </MudSelectItem>
+
+                                </MudSelect>
+
+                            </MudItem>
+
+                            @* CASHBOX *@
+                            <MudItem xs="12" sm="6">
+
+                                <MudSelect T="Guid?"
+                                           Label="خەزێنە"
+                                           Placeholder="خەزێنە هەڵبژێرە"
+                                           Value="_cashBoxId"
+                                           ValueChanged="OnCashBoxChanged"
+                                           Variant="Variant.Outlined"
+                                           Required="true"
+                                           RequiredError="تکایە خەزێنە هەڵبژێرە"
+                                           Disabled="_isSaving || _isLoading">
+
+                                    @foreach (var cashBox in _cashBoxes)
+                                    {
+                                        <MudSelectItem T="Guid?"
+                                                       Value="@((Guid?)cashBox.Id)">
+                                            @cashBox.Name
+                                        </MudSelectItem>
+                                    }
+
+                                </MudSelect>
+
+                                @* CASHBOX CURRENCY *@
+                                @if (SelectedCashBox is not null)
+                                {
+                                    <MudPaper Class="cashbox-currency-info"
+                                              Outlined="true"
+                                              Elevation="0">
+
+                                        <MudAvatar Size="Size.Small"
+                                                   Color="Color.Primary"
+                                                   Variant="Variant.Outlined">
+                                            <MudIcon Icon="@Icons.Material.Filled.CurrencyExchange"
+                                                     Size="Size.Small" />
+                                        </MudAvatar>
+
+                                        <div class="currency-info-text">
+                                            <MudText Typo="Typo.caption"
+                                                     Color="Color.Secondary">
+                                                دراوی ئەم خەزێنە
+                                            </MudText>
+
+                                            <MudText Typo="Typo.body2"
+                                                     Class="font-weight-bold">
+                                                @SelectedCashBox.CurrencyCode
+                                            </MudText>
+                                        </div>
+
+                                        <MudSpacer />
+
+                                        <MudChip T="string"
+                                                 Size="Size.Small"
+                                                 Color="Color.Primary"
+                                                 Variant="Variant.Outlined">
+                                            دراوی خەزێنە
+                                        </MudChip>
+
+                                    </MudPaper>
+                                }
+
+                            </MudItem>
+
+                        </MudGrid>
+
+                    </div>
+
+                    @* AMOUNT AND DATE *@
+                    <div class="form-section">
+
+                        <div class="section-heading">
+                            <MudIcon Icon="@Icons.Material.Filled.Payments"
+                                     Color="Color.Primary"
+                                     Size="Size.Small" />
+
+                            <MudText Typo="Typo.subtitle1"
+                                     Class="font-weight-bold">
+                                بڕی پارە و بەروار
+                            </MudText>
+                        </div>
+
+                        <MudDivider Class="section-divider" />
+
+                        <MudGrid Spacing="3">
+
+                            @* AMOUNT *@
+                            <MudItem xs="12" sm="6">
+
+                                <MudNumericField T="decimal"
+                                                 Label="بڕی پارە"
+                                                 Value="_amount"
+                                                 ValueChanged="OnAmountChanged"
+                                                 Variant="Variant.Outlined"
+                                                 Min="0.01m"
+                                                 Required="true"
+                                                 RequiredError="بڕی پارە بنووسە"
+                                                 Disabled="_isSaving"
+                                                 Format="N2" />
+
+                            </MudItem>
+
+                            @* DATE *@
+                            <MudItem xs="12" sm="6">
+
+                                <MudDatePicker Label="بەرواری مامەڵە"
+                                               Date="_transactionDate"
+                                               DateChanged="OnDateChanged"
+                                               Variant="Variant.Outlined"
+                                               Required="true"
+                                               Disabled="_isSaving"
+                                               Editable="true"
+                                               DateFormat="yyyy/MM/dd" />
+
+                            </MudItem>
+
+                        </MudGrid>
+
+                    </div>
+
+                    @* NOTE *@
+                    <div class="form-section">
+
+                        <div class="section-heading">
+                            <MudIcon Icon="@Icons.Material.Filled.Notes"
+                                     Color="Color.Primary"
+                                     Size="Size.Small" />
+
+                            <MudText Typo="Typo.subtitle1"
+                                     Class="font-weight-bold">
+                                تێبینی
+                            </MudText>
+                        </div>
+
+                        <MudDivider Class="section-divider" />
+
+                        <MudTextField T="string"
+                                      Label="تێبینی مامەڵە"
+                                      Value="_note"
+                                      ValueChanged="OnNoteChanged"
+                                      Variant="Variant.Outlined"
+                                      Lines="3"
+                                      MaxLength="500"
+                                      Counter="500"
+                                      Placeholder="تێبینییەک بنووسە..."
+                                      Disabled="_isSaving" />
+
+                    </div>
+
+                    @* TRANSACTION TYPE INFORMATION *@
+                    <MudAlert Severity="@(_type == CashBoxTransactionType.CashIn
+                                          ? Severity.Success
+                                          : Severity.Warning)"
+                              Variant="Variant.Outlined"
+                              Dense="true"
+                              Class="mt-3">
+
+                        @if (_type == CashBoxTransactionType.CashIn)
+                        {
+                            <MudText Typo="Typo.body2">
+                                ئەم مامەڵەیە وەک هاتنی پارە بۆ خەزێنە تۆمار دەکرێت.
+                            </MudText>
+                        }
+                        else
+                        {
+                            <MudText Typo="Typo.body2">
+                                ئەم مامەڵەیە وەک چوونی پارە لە خەزێنە تۆمار دەکرێت.
+                            </MudText>
+                        }
+
+                    </MudAlert>
+
+                    @* SAVE BUTTON *@
+                    <MudButton Color="Color.Primary"
+                               Variant="Variant.Filled"
+                               FullWidth="true"
+                               Size="Size.Large"
+                               Class="outin-save-button"
+                               StartIcon="@Icons.Material.Filled.Save"
+                               OnClick="SaveAsync"
+                               Disabled="_isSaving || _isLoading">
+
+                        @if (_isSaving)
+                        {
+                            <MudProgressCircular Size="Size.Small"
+                                                 Indeterminate="true"
+                                                 Class="me-2" />
+
+                            <span>تکایە چاوەڕێ بکە...</span>
+                        }
+                        else
+                        {
+                            <span>
+                                @(_isEdit
+                                    ? "پاشەکەوتکردنی گۆڕانکارییەکان"
+                                    : "پاشەکەوتکردنی مامەڵە")
+                            </span>
+                        }
+
+                    </MudButton>
+
+                </MudForm>
+
+            </MudPaper>
+
+        </DialogContent>
+
+        @* ACTIONS *@
+        <DialogActions>
+
+            <MudButton Color="Color.Default"
+                       Variant="Variant.Text"
+                       StartIcon="@Icons.Material.Filled.Close"
+                       OnClick="Cancel"
+                       Disabled="_isSaving">
+
+                پاشگەزبوونەوە
+
+            </MudButton>
+
+        </DialogActions>
+
+    </MudDialog>
+
+</MudRTLProvider>
+
+<style>
+
+    /* DIALOG HEADER */
+    .outin-dialog-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 8px 4px;
+        direction: rtl;
+    }
+
+    /* FORM */
+    .outin-dialog-form {
+        padding: 8px 4px;
+        border-radius: 12px;
+        direction: rtl;
+    }
+
+    /* SECTIONS */
+    .form-section {
+        margin-bottom: 22px;
+    }
+
+    .section-heading {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin-bottom: 12px;
+    }
+
+    .section-divider {
+        margin-bottom: 16px;
+    }
+
+    /* CASHBOX CURRENCY */
+    .cashbox-currency-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 12px;
+        margin-top: 10px;
+        border-radius: 9px;
+        direction: rtl;
+        background-color: var(--mud-palette-background-grey);
+    }
+
+    .currency-info-text {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+    }
+
+    /* SAVE BUTTON */
+    .outin-save-button {
+        margin-top: 18px;
+        min-height: 44px;
+        border-radius: 9px;
+        font-weight: 700;
+    }
+
+    /* RESPONSIVE */
+    @@media (max-width: 600px) {
+
+        .outin-dialog-form {
+            padding: 4px 0;
+        }
+
+        .form-section {
+            margin-bottom: 18px;
+        }
+
+        .outin-dialog-header {
+            gap: 9px;
+        }
+
+        .cashbox-currency-info {
+            padding: 8px;
+        }
+    }
+
+</style>
+
+@code {
+
+    // DIALOG PARAMETERS
+    [CascadingParameter]
+    private IMudDialogInstance MudDialog { get; set; } = default!;
+
+    [Parameter]
+    public CashBoxOutInDto? Transaction { get; set; }
+
+    // FORM
+    private MudForm? _form;
+
+    // DATA
+    private List<CashBoxDto> _cashBoxes = new();
+
+    private CashBoxDto? SelectedCashBox =>
+        _cashBoxId.HasValue
+            ? _cashBoxes.FirstOrDefault(x => x.Id == _cashBoxId.Value)
+            : null;
+
+    // STATE
+    private bool _isLoading;
+    private bool _isSaving;
+    private bool _isEdit;
+
+    // FORM VALUES
+    private Guid? _cashBoxId = null;
+
+    private CashBoxTransactionType _type =
+        CashBoxTransactionType.CashIn;
+
+    private decimal _amount;
+
+    private DateTime? _transactionDate = DateTime.Today;
+
+    private string? _note;
+
+    // INITIALIZATION
+    protected override async Task OnInitializedAsync()
+    {
+        _isEdit = Transaction is not null;
+
+        if (_isEdit)
+        {
+            LoadTransactionData();
+        }
+
+        await LoadCashBoxesAsync();
+    }
+
+    // LOAD EXISTING TRANSACTION
+    private void LoadTransactionData()
+    {
+        if (Transaction is null)
+            return;
+
+        _cashBoxId = Transaction.CashBoxId;
+        _type = Transaction.Type;
+        _amount = Transaction.Amount;
+
+        _transactionDate =
+            Transaction.TransactionDate.ToDateTime(TimeOnly.MinValue);
+
+        _note = Transaction.Note;
+    }
+
+    // LOAD CASHBOXES
+    private async Task LoadCashBoxesAsync()
+    {
+        try
+        {
+            _isLoading = true;
+
+            var result = await CashBoxService.GetAllAsync();
+
+            _cashBoxes = result
+                .Where(x => x.IsActive)
+                .OrderBy(x => x.Name)
+                .ToList();
+
+            // Keep the previous cashbox available during editing,
+            // even if it is inactive.
+            if (_isEdit &&
+                Transaction is not null &&
+                _cashBoxes.All(x => x.Id != Transaction.CashBoxId))
+            {
+                var existingCashBox = result
+                    .FirstOrDefault(x => x.Id == Transaction.CashBoxId);
+
+                if (existingCashBox is not null)
+                {
+                    _cashBoxes.Add(existingCashBox);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add(
+                $"نەتوانرا لیستی خەزێنەکان باربکرێت: {ex.Message}",
+                Severity.Error);
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    // TYPE CHANGE
+    private Task OnTypeChanged(CashBoxTransactionType value)
+    {
+        _type = value;
+        return Task.CompletedTask;
+    }
+
+    // CASHBOX CHANGE
+    private Task OnCashBoxChanged(Guid? value)
+    {
+        _cashBoxId = value;
+        return Task.CompletedTask;
+    }
+
+    // AMOUNT CHANGE
+    private Task OnAmountChanged(decimal value)
+    {
+        _amount = value;
+        return Task.CompletedTask;
+    }
+
+    // DATE CHANGE
+    private Task OnDateChanged(DateTime? value)
+    {
+        _transactionDate = value;
+        return Task.CompletedTask;
+    }
+
+    // NOTE CHANGE
+    private Task OnNoteChanged(string? value)
+    {
+        _note = value;
+        return Task.CompletedTask;
+    }
+
+    // SAVE
+    private async Task SaveAsync()
+    {
+        if (_form is null)
+            return;
+
+        await _form.Validate();
+
+        if (!_form.IsValid)
+            return;
+
+        if (!_cashBoxId.HasValue ||
+            _cashBoxId.Value == Guid.Empty)
+        {
+            Snackbar.Add(
+                "تکایە خەزێنە هەڵبژێرە.",
+                Severity.Warning);
+
+            return;
+        }
+
+        if (_type != CashBoxTransactionType.CashIn &&
+            _type != CashBoxTransactionType.CashOut)
+        {
+            Snackbar.Add(
+                "جۆری مامەڵە هەڵەیە.",
+                Severity.Warning);
+
+            return;
+        }
+
+        if (_amount <= 0)
+        {
+            Snackbar.Add(
+                "بڕی پارە دەبێت لە سفر زیاتر بێت.",
+                Severity.Warning);
+
+            return;
+        }
+
+        if (_transactionDate is null)
+        {
+            Snackbar.Add(
+                "تکایە بەرواری مامەڵە دیاری بکە.",
+                Severity.Warning);
+
+            return;
+        }
+
+        try
+        {
+            _isSaving = true;
+
+            var date = DateOnly.FromDateTime(
+                _transactionDate.Value);
+
+            if (_isEdit && Transaction is not null)
+            {
+                var dto = new UpdateCashBoxOutInDto
+                {
+                    Id = Transaction.Id,
+                    CashBoxId = _cashBoxId.Value,
+                    Type = _type,
+                    Amount = _amount,
+                    TransactionDate = date,
+                    Note = _note
+                };
+
+                await CashBoxOutInService.UpdateAsync(dto);
+
+                Snackbar.Add(
+                    "مامەڵەکە بە سەرکەوتوویی نوێکرایەوە.",
+                    Severity.Success);
+            }
+            else
+            {
+                var dto = new CreateCashBoxOutInDto
+                {
+                    CashBoxId = _cashBoxId.Value,
+                    Type = _type,
+                    Amount = _amount,
+                    TransactionDate = date,
+                    Note = _note
+                };
+
+                await CashBoxOutInService.CreateAsync(dto);
+
+                Snackbar.Add(
+                    "مامەڵەکە بە سەرکەوتوویی زیادکرا.",
+                    Severity.Success);
+            }
+
+            MudDialog.Close(DialogResult.Ok(true));
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add(
+                $"هەڵە لە پاشەکەوتکردنی مامەڵە: {ex.Message}",
+                Severity.Error);
+        }
+        finally
+        {
+            _isSaving = false;
+        }
+    }
+
+    // CANCEL
+    private void Cancel()
+    {
+        if (_isSaving)
+            return;
+
+        MudDialog.Cancel();
+    }
+
+}

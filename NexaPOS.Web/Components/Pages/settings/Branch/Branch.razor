@@ -1,0 +1,962 @@
+﻿@page "/branches"
+
+@using Microsoft.AspNetCore.Authorization
+@using MudBlazor
+@using NexaPOS.Application.DTOs.Branch
+@using NexaPOS.Application.Interfaces
+@using NexaPOS.Web.Components.Pages.settings.Branch.Dialogs
+
+@attribute [Authorize(Roles = "Admin")]
+@layout MainLayout
+
+@inject IBranchService BranchService
+@inject IDialogService DialogService
+
+<MudRTLProvider RightToLeft="true">
+
+    <MudContainer MaxWidth="MaxWidth.ExtraExtraLarge"
+                  Class="branch-page">
+
+        <!-- ================================================= -->
+        <!-- HEADER                                            -->
+        <!-- ================================================= -->
+
+        <MudPaper Class="branch-page-header"
+                  Elevation="0"
+                  Outlined="true">
+
+            <div class="branch-title-section">
+
+                <MudAvatar Color="Color.Primary"
+                           Size="Size.Large">
+
+                    <MudIcon Icon="@Icons.Material.Filled.AccountTree"
+                             Size="Size.Medium" />
+
+                </MudAvatar>
+
+                <div>
+
+                    <MudText Typo="Typo.h5"
+                             Class="font-weight-bold">
+
+                        لقەکان
+
+                    </MudText>
+
+                    <MudText Typo="Typo.body2"
+                             Color="Color.Secondary">
+
+                        بەڕێوەبردنی لق و زانیارییەکانیان
+
+                    </MudText>
+
+                </div>
+
+            </div>
+
+            <MudButton Color="Color.Primary"
+                       Variant="Variant.Filled"
+                       Size="Size.Medium"
+                       StartIcon="@Icons.Material.Filled.Add"
+                       OnClick="OpenAddBranchDialog">
+
+                زیادکردنی لق
+
+            </MudButton>
+
+        </MudPaper>
+
+
+        <!-- ================================================= -->
+        <!-- ALERT                                             -->
+        <!-- ================================================= -->
+
+        @if (!string.IsNullOrWhiteSpace(_alertMessage))
+        {
+            <MudAlert Severity="@_alertSeverity"
+                      Variant="Variant.Outlined"
+                      ShowCloseIcon="true"
+                      CloseIconClicked="ClearAlert"
+                      Class="mt-4">
+
+                @_alertMessage
+
+            </MudAlert>
+        }
+
+
+        <!-- ================================================= -->
+        <!-- TOOLBAR                                           -->
+        <!-- ================================================= -->
+
+        <MudPaper Class="branch-toolbar mt-4"
+                  Elevation="0"
+                  Outlined="true">
+
+            <div class="branch-search">
+
+                <MudTextField @bind-Value="_searchText"
+                              Label="گەڕان"
+                              Placeholder="ناوی لق، ناونیشان یان تەلەفۆن..."
+                              Adornment="Adornment.Start"
+                              AdornmentIcon="@Icons.Material.Filled.Search"
+                              Variant="Variant.Outlined"
+                              Margin="Margin.Dense"
+                              Immediate="true"
+                              DebounceInterval="300"
+                              @bind-Value:after="OnSearchChanged"
+                              Clearable="true"
+                              Class="branch-search-field" />
+
+            </div>
+
+            <div class="branch-summary">
+
+                <MudChip T="string"
+                         Size="Size.Medium"
+                         Variant="Variant.Outlined"
+                         Color="Color.Primary">
+
+                    @_totalRecords لق
+
+                </MudChip>
+
+            </div>
+
+        </MudPaper>
+
+
+        <!-- ================================================= -->
+        <!-- TABLE                                             -->
+        <!-- ================================================= -->
+
+        <MudPaper Class="branch-table-container mt-4"
+                  Elevation="0"
+                  Outlined="true">
+
+            <MudTable Items="@_branches"
+                      Hover="true"
+                      Striped="true"
+                      Elevation="0"
+                      Breakpoint="Breakpoint.Sm"
+                      Loading="@_isLoading"
+                      Dense="true">
+
+                <HeaderContent>
+
+                    <MudTh Style="width:60px; text-align:center;">
+                        #
+                    </MudTh>
+
+                    <MudTh>
+                        کۆدی لق
+                    </MudTh>
+
+                    <MudTh>
+                        ناوی لق
+                    </MudTh>
+
+                    <MudTh>
+                        ناونیشان
+                    </MudTh>
+
+                    <MudTh>
+                        تەلەفۆن
+                    </MudTh>
+
+                    <MudTh>
+                        دۆخ
+                    </MudTh>
+
+                    <MudTh Style="width:120px; text-align:center;">
+                        کردارەکان
+                    </MudTh>
+
+                </HeaderContent>
+
+
+                <!-- ================================================= -->
+                <!-- LOADING                                              -->
+                <!-- ================================================= -->
+
+                <LoadingContent>
+
+                    @for (var i = 0; i < 6; i++)
+                    {
+                        <MudTr>
+
+                            <MudTd>
+
+                                <MudSkeleton Width="30px"
+                                             Animation="Animation.Wave" />
+
+                            </MudTd>
+
+                            <MudTd>
+
+                                <MudSkeleton Width="65%"
+                                             Animation="Animation.Wave" />
+
+                            </MudTd>
+
+                            <MudTd>
+
+                                <MudSkeleton Width="60%"
+                                             Animation="Animation.Wave" />
+
+                            </MudTd>
+
+                            <MudTd>
+
+                                <MudSkeleton Width="55%"
+                                             Animation="Animation.Wave" />
+
+                            </MudTd>
+
+                            <MudTd>
+
+                                <MudSkeleton Width="70px"
+                                             Animation="Animation.Wave" />
+
+                            </MudTd>
+
+                            <MudTd>
+
+                                <MudSkeleton Width="90px"
+                                             Animation="Animation.Wave" />
+
+                            </MudTd>
+
+                        </MudTr>
+                    }
+
+                </LoadingContent>
+
+
+                <!-- ================================================= -->
+                <!-- ROW                                                   -->
+                <!-- ================================================= -->
+
+                <RowTemplate>
+
+                    <!-- NUMBER -->
+
+                    <MudTd DataLabel="#"
+                           Style="text-align:center;">
+
+                        <MudText Typo="Typo.body2"
+                                 Color="Color.Secondary">
+
+                            @GetRowNumber(context)
+
+                        </MudText>
+
+                    </MudTd>
+
+
+                    <!-- Branch code -->
+
+                    <MudTd DataLabel="کۆدی لق">
+
+                        <div class="branch-name">
+
+                            <MudText Typo="Typo.body2"
+                                     Class="font-weight-bold">
+
+                                @context.BranchCode.ToString("D2")
+
+                            </MudText>
+
+                        </div>
+
+                    </MudTd>
+
+                    <!-- NAME -->
+
+                    <MudTd DataLabel="ناوی لق">
+
+                        <div class="branch-name">
+
+                            <MudAvatar Color="Color.Primary"
+                                       Size="Size.Small">
+
+                                <MudIcon Icon="@Icons.Material.Filled.AccountTree"
+                                         Size="Size.Small" />
+
+                            </MudAvatar>
+
+                            <MudText Typo="Typo.body2"
+                                     Class="font-weight-bold">
+
+                                @context.Name
+
+                            </MudText>
+
+                        </div>
+
+                    </MudTd>
+
+
+                    <!-- ADDRESS -->
+
+                    <MudTd DataLabel="ناونیشان">
+
+                        @if (!string.IsNullOrWhiteSpace(context.Address))
+                        {
+                            <div class="branch-info">
+
+                                <MudIcon Icon="@Icons.Material.Filled.LocationOn"
+                                         Size="Size.Small"
+                                         Color="Color.Secondary" />
+
+                                <MudText Typo="Typo.body2">
+
+                                    @context.Address
+
+                                </MudText>
+
+                            </div>
+                        }
+                        else
+                        {
+                            <MudText Typo="Typo.body2"
+                                     Color="Color.Secondary">
+
+                                -
+
+                            </MudText>
+                        }
+
+                    </MudTd>
+
+
+                    <!-- PHONE -->
+
+                    <MudTd DataLabel="تەلەفۆن">
+
+                        @if (!string.IsNullOrWhiteSpace(context.Phone))
+                        {
+                            <div class="branch-info">
+
+                                <MudIcon Icon="@Icons.Material.Filled.Phone"
+                                         Size="Size.Small"
+                                         Color="Color.Secondary" />
+
+                                <MudText Typo="Typo.body2">
+
+                                    @context.Phone
+
+                                </MudText>
+
+                            </div>
+                        }
+                        else
+                        {
+                            <MudText Typo="Typo.body2"
+                                     Color="Color.Secondary">
+
+                                -
+
+                            </MudText>
+                        }
+
+                    </MudTd>
+
+
+                    <!-- STATUS -->
+
+                    <MudTd DataLabel="دۆخ">
+
+                        @if (context.IsActive)
+                        {
+                            <MudChip T="string"
+                                     Size="Size.Small"
+                                     Color="Color.Success"
+                                     Variant="Variant.Filled"
+                                     Icon="@Icons.Material.Filled.CheckCircle">
+
+                                چالاک
+
+                            </MudChip>
+                        }
+                        else
+                        {
+                            <MudChip T="string"
+                                     Size="Size.Small"
+                                     Color="Color.Default"
+                                     Variant="Variant.Outlined"
+                                     Icon="@Icons.Material.Filled.Block">
+
+                                ناچالاک
+
+                            </MudChip>
+                        }
+
+                    </MudTd>
+
+
+                    <!-- ACTIONS -->
+
+                    <MudTd DataLabel="کردارەکان">
+
+                        <div class="branch-actions">
+
+                            <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                                           Color="Color.Primary"
+                                           Size="Size.Small"
+                                           Variant="Variant.Outlined"
+                                           Title="دەستکاری"
+                                           OnClick="@(() => OpenEditBranchDialog(context.Id))" />
+
+                            <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                                           Color="Color.Error"
+                                           Size="Size.Small"
+                                           Variant="Variant.Outlined"
+                                           Title="سڕینەوە"
+                                           OnClick="@(() => DeleteBranchAsync(context))" />
+
+                        </div>
+
+                    </MudTd>
+
+                </RowTemplate>
+
+
+                <!-- ================================================= -->
+                <!-- EMPTY                                               -->
+                <!-- ================================================= -->
+
+                <NoRecordsContent>
+
+                    <div class="branch-empty">
+
+                        <MudAvatar Color="Color.Default"
+                                   Size="Size.Large">
+
+                            <MudIcon Icon="@Icons.Material.Filled.AccountTree"
+                                     Size="Size.Medium" />
+
+                        </MudAvatar>
+
+                        <MudText Typo="Typo.body1"
+                                 Class="font-weight-bold mt-3">
+
+                            هیچ لقێک نەدۆزرایەوە
+
+                        </MudText>
+
+                        <MudText Typo="Typo.body2"
+                                 Color="Color.Secondary">
+
+                            لقێک زیاد بکە یان وشەیەک بگەڕێ.
+
+                        </MudText>
+
+                    </div>
+
+                </NoRecordsContent>
+
+            </MudTable>
+
+        </MudPaper>
+
+
+        <!-- ================================================= -->
+        <!-- PAGINATION                                        -->
+        <!-- ================================================= -->
+
+        @if (_totalRecords > 0)
+        {
+            <div class="branch-pagination">
+
+                <MudPagination Color="Color.Primary"
+                               Count="@_totalPages"
+                               Selected="@_currentPage"
+                               SelectedChanged="@PageChanged"
+                               Variant="Variant.Filled" />
+
+            </div>
+        }
+
+    </MudContainer>
+
+</MudRTLProvider>
+
+
+<style>
+
+    /* ================================================= */
+    /* PAGE                                               */
+    /* ================================================= */
+
+    .branch-page {
+        padding-top: 20px;
+        padding-bottom: 24px;
+    }
+
+
+    /* ================================================= */
+    /* HEADER                                             */
+    /* ================================================= */
+
+    .branch-page-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 18px 20px;
+        border-radius: 14px;
+        direction: rtl;
+    }
+
+    .branch-title-section {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        direction: rtl;
+    }
+
+    .branch-page-header .mud-button-root {
+        min-height: 40px;
+        border-radius: 9px;
+    }
+
+
+    /* ================================================= */
+    /* TOOLBAR                                            */
+    /* ================================================= */
+
+    .branch-toolbar {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 12px;
+        border-radius: 12px;
+        direction: rtl;
+    }
+
+    .branch-search {
+        width: 360px;
+        max-width: 100%;
+    }
+
+    .branch-search-field {
+        width: 100%;
+    }
+
+    .branch-summary {
+        flex-shrink: 0;
+        margin-right: auto;
+    }
+
+    .branch-summary .mud-chip {
+        min-height: 36px;
+        padding: 0 14px;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+
+    /* ================================================= */
+    /* TABLE                                              */
+    /* ================================================= */
+
+    .branch-table-container {
+        overflow: hidden;
+        border-radius: 14px;
+    }
+
+
+    /* ================================================= */
+    /* NAME                                               */
+    /* ================================================= */
+
+    .branch-name {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        direction: rtl;
+    }
+
+
+    /* ================================================= */
+    /* INFO                                               */
+    /* ================================================= */
+
+    .branch-info {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        direction: rtl;
+    }
+
+
+    /* ================================================= */
+    /* ACTIONS                                            */
+    /* ================================================= */
+
+    .branch-actions {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+
+    /* ================================================= */
+    /* EMPTY                                              */
+    /* ================================================= */
+
+    .branch-empty {
+        min-height: 220px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 20px;
+        text-align: center;
+    }
+
+
+    /* ================================================= */
+    /* PAGINATION                                         */
+    /* ================================================= */
+
+    .branch-pagination {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 14px 0;
+        margin-top: 12px;
+        direction: rtl;
+        background: var(--mud-palette-background);
+    }
+
+
+    /* ================================================= */
+    /* MOBILE                                             */
+    /* ================================================= */
+
+    @@media (max-width: 700px) {
+
+        .branch-page {
+            padding-top: 12px;
+        }
+
+        .branch-page-header {
+            flex-direction: column;
+            align-items: stretch;
+            padding: 16px;
+        }
+
+        .branch-title-section {
+            justify-content: flex-start;
+        }
+
+        .branch-page-header .mud-button-root {
+            width: 100%;
+        }
+
+        .branch-toolbar {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .branch-search {
+            width: 100%;
+        }
+
+        .branch-summary {
+            display: flex;
+            justify-content: flex-start;
+            margin-right: 0;
+        }
+
+        .branch-pagination {
+            padding-top: 12px;
+            padding-bottom: 12px;
+        }
+
+    }
+
+</style>
+
+
+@code {
+
+    private bool _isLoading = true;
+
+    private List<BranchDto> _branches = new();
+
+    private string _searchText = string.Empty;
+
+    private int _currentPage = 1;
+
+    private int _pageSize = 10;
+
+    private int _totalRecords;
+
+    private int _totalPages = 1;
+
+    private string? _alertMessage;
+
+    private Severity _alertSeverity = Severity.Info;
+
+
+    // =====================================================
+    // Initialization
+    // =====================================================
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadBranchesAsync();
+    }
+
+
+    // =====================================================
+    // Alert
+    // =====================================================
+
+    private void ShowAlert(
+        string message,
+        Severity severity)
+    {
+        _alertMessage = message;
+        _alertSeverity = severity;
+    }
+
+
+    private void ClearAlert()
+    {
+        _alertMessage = null;
+    }
+
+
+    // =====================================================
+    // Load
+    // =====================================================
+
+    private async Task LoadBranchesAsync()
+    {
+        _isLoading = true;
+
+        try
+        {
+            var result =
+                await BranchService.GetAllBranchesAsync(
+                    searchTerm: _searchText,
+                    pageNumber: _currentPage,
+                    pageSize: _pageSize);
+
+            _branches =
+                result.Items;
+
+            _totalRecords =
+                result.TotalCount;
+
+            _totalPages =
+                (int)Math.Ceiling(
+                    _totalRecords /
+                    (double)_pageSize);
+
+            if (_totalPages < 1)
+            {
+                _totalPages = 1;
+            }
+
+            if (_currentPage > _totalPages)
+            {
+                _currentPage = _totalPages;
+
+                await LoadBranchesAsync();
+
+                return;
+            }
+        }
+        catch (UnauthorizedAccessException)
+        {
+            ShowAlert(
+                "تەنها Admin دەتوانێت بەشی لقەکان بەڕێوەببات.",
+                Severity.Error);
+        }
+        catch (Exception ex)
+        {
+            ShowAlert(
+                ex.Message,
+                Severity.Error);
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+
+    // =====================================================
+    // Search
+    // =====================================================
+
+    private async Task OnSearchChanged()
+    {
+        _currentPage = 1;
+
+        await LoadBranchesAsync();
+    }
+
+
+    // =====================================================
+    // Pagination
+    // =====================================================
+
+    private async Task PageChanged(int page)
+    {
+        if (page == _currentPage)
+        {
+            return;
+        }
+
+        _currentPage = page;
+
+        await LoadBranchesAsync();
+    }
+
+
+    // =====================================================
+    // Add
+    // =====================================================
+
+    private async Task OpenAddBranchDialog()
+    {
+        var options =
+            new DialogOptions
+            {
+                CloseOnEscapeKey = true,
+                MaxWidth = MaxWidth.Medium,
+                FullWidth = true,
+                Position = DialogPosition.Center,
+                BackdropClick = false
+            };
+
+        var dialog =
+            await DialogService.ShowAsync<BranchDialog>(
+                "زیادکردنی لق",
+                options);
+
+        var result =
+            await dialog.Result;
+
+        if (!result.Canceled)
+        {
+            await LoadBranchesAsync();
+        }
+    }
+
+
+    // =====================================================
+    // Edit
+    // =====================================================
+
+    private async Task OpenEditBranchDialog(
+        Guid branchId)
+    {
+        var parameters =
+            new DialogParameters
+            {
+                ["BranchId"] = branchId
+            };
+
+        var options =
+            new DialogOptions
+            {
+                CloseOnEscapeKey = true,
+                MaxWidth = MaxWidth.Medium,
+                FullWidth = true,
+                Position = DialogPosition.Center,
+                BackdropClick = false
+            };
+
+        var dialog =
+            await DialogService.ShowAsync<BranchDialog>(
+                "دەستکاریکردنی لق",
+                parameters,
+                options);
+
+        var result =
+            await dialog.Result;
+
+        if (!result.Canceled)
+        {
+            await LoadBranchesAsync();
+        }
+    }
+
+
+    // =====================================================
+    // Delete
+    // =====================================================
+
+    private async Task DeleteBranchAsync(
+        BranchDto branch)
+    {
+        var confirmed =
+            await DialogService.ShowMessageBoxAsync(
+                "سڕینەوەی لق",
+                $"ئایا دڵنیایت لە سڕینەوەی «{branch.Name}»؟",
+                yesText: "بەڵێ، بیسڕەوە",
+                cancelText: "پاشگەزبوونەوە");
+
+        if (confirmed != true)
+        {
+            return;
+        }
+
+        try
+        {
+            _isLoading = true;
+
+            await BranchService.DeleteBranchAsync(
+                branch.Id);
+
+            ShowAlert(
+                "لقەکە بە سەرکەوتوویی سڕایەوە.",
+                Severity.Success);
+
+            await LoadBranchesAsync();
+        }
+        catch (UnauthorizedAccessException)
+        {
+            ShowAlert(
+                "تەنها Admin دەتوانێت لق بسڕێتەوە.",
+                Severity.Error);
+        }
+        catch (Exception ex)
+        {
+            ShowAlert(
+                ex.Message,
+                Severity.Error);
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+
+    // =====================================================
+    // Row Number
+    // =====================================================
+
+    private int GetRowNumber(
+        BranchDto branch)
+    {
+        var index =
+            _branches.IndexOf(branch);
+
+        return ((_currentPage - 1) *
+                _pageSize)
+               + index
+               + 1;
+    }
+
+}

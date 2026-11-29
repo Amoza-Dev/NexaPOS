@@ -1,0 +1,378 @@
+﻿@using MudBlazor
+@using NexaPOS.Domain.Enums
+
+@inject ISnackbar Snackbar
+
+<MudRTLProvider RightToLeft="true">
+
+    <MudDialog>
+
+        <!-- ========================================================= -->
+        <!-- HEADER                                                    -->
+        <!-- ========================================================= -->
+
+        <TitleContent>
+
+            <div class="account-statement-filter-header">
+
+                <MudAvatar Color="Color.Primary"
+                           Variant="Variant.Filled"
+                           Size="Size.Medium">
+
+                    <MudIcon Icon="@Icons.Material.Filled.FilterAlt"
+                             Size="Size.Small" />
+
+                </MudAvatar>
+
+                <div class="account-statement-filter-title">
+
+                    <MudText Typo="Typo.subtitle1"
+                             Class="font-weight-bold">
+                        فلتەری کەشفی حیساب
+                    </MudText>
+
+                    <MudText Typo="Typo.caption"
+                             Color="Color.Secondary">
+                        فلتەرکردنی مامەڵە داراییەکان
+                    </MudText>
+
+                </div>
+
+            </div>
+
+        </TitleContent>
+
+
+        <!-- ========================================================= -->
+        <!-- CONTENT                                                   -->
+        <!-- ========================================================= -->
+
+        <DialogContent>
+
+            <div class="filter-dialog-content">
+
+                <MudStack Spacing="3">
+
+                    <!-- ================================================= -->
+                    <!-- DATE RANGE                                        -->
+                    <!-- ================================================= -->
+
+                    <MudGrid Spacing="2">
+
+                        <MudItem xs="12"
+                                 sm="6">
+
+                            <MudDatePicker Label="لە بەرواری"
+                                           Variant="Variant.Outlined"
+                                           Margin="Margin.Dense"
+                                           DateFormat="yyyy/MM/dd"
+                                           @bind-Date="_fromDate"
+                                           Clearable="true"
+                                           Adornment="Adornment.Start"
+                                           AdornmentIcon="@Icons.Material.Filled.Event" />
+
+                        </MudItem>
+
+
+                        <MudItem xs="12"
+                                 sm="6">
+
+                            <MudDatePicker Label="تا بەرواری"
+                                           Variant="Variant.Outlined"
+                                           Margin="Margin.Dense"
+                                           DateFormat="yyyy/MM/dd"
+                                           @bind-Date="_toDate"
+                                           Clearable="true"
+                                           Adornment="Adornment.Start"
+                                           AdornmentIcon="@Icons.Material.Filled.Event" />
+
+                        </MudItem>
+
+                    </MudGrid>
+
+
+                    <!-- ================================================= -->
+                    <!-- TRANSACTION TYPE                                  -->
+                    <!-- ================================================= -->
+
+                    <MudSelect T="FinancialTransactionType?"
+                               Label="جۆری مامەڵە"
+                               Variant="Variant.Outlined"
+                               Margin="Margin.Dense"
+                               Dense="true"
+                               @bind-Value="_transactionType"
+                               Adornment="Adornment.Start"
+                               AdornmentIcon="@Icons.Material.Filled.SwapHoriz"
+                               AnchorOrigin="Origin.BottomCenter"
+                               Clearable="true">
+
+                        <MudSelectItem T="FinancialTransactionType?"
+                                       Value="@((FinancialTransactionType?)null)">
+                            هەموو جۆرەکان
+                        </MudSelectItem>
+
+                        <MudSelectItem T="FinancialTransactionType?"
+                                       Value="@FinancialTransactionType.OpeningBalance">
+                            بڕی سەرەتایی
+                        </MudSelectItem>
+
+                        <MudSelectItem T="FinancialTransactionType?"
+                                       Value="@FinancialTransactionType.Purchase">
+                            کڕین
+                        </MudSelectItem>
+
+                        <MudSelectItem T="FinancialTransactionType?"
+                                       Value="@FinancialTransactionType.PurchaseDiscount">
+                            داشکاندنی کڕین
+                        </MudSelectItem>
+
+                        <MudSelectItem T="FinancialTransactionType?"
+                                       Value="@FinancialTransactionType.Sale">
+                            فرۆشتن
+                        </MudSelectItem>
+
+                        <MudSelectItem T="FinancialTransactionType?"
+                                       Value="@FinancialTransactionType.SaleDiscount">
+                            داشکاندنی فرۆشتن
+                        </MudSelectItem>
+
+                        <MudSelectItem T="FinancialTransactionType?"
+                                       Value="@FinancialTransactionType.Payment">
+                            پارەدان
+                        </MudSelectItem>
+
+                        <MudSelectItem T="FinancialTransactionType?"
+                                       Value="@FinancialTransactionType.PaymentDiscount">
+                            داشکاندنی پارەدان
+                        </MudSelectItem>
+
+                        <MudSelectItem T="FinancialTransactionType?"
+                                       Value="@FinancialTransactionType.Receipt">
+                            وەرگرتنی پارە
+                        </MudSelectItem>
+
+                        <MudSelectItem T="FinancialTransactionType?"
+                                       Value="@FinancialTransactionType.ReceiptDiscount">
+                            داشکاندنی وەرگرتن
+                        </MudSelectItem>
+
+                        <MudSelectItem T="FinancialTransactionType?"
+                                       Value="@FinancialTransactionType.Return">
+                            گەڕاندنەوە
+                        </MudSelectItem>
+
+                        <MudSelectItem T="FinancialTransactionType?"
+                                       Value="@FinancialTransactionType.DamageAdjustment">
+                            ڕێکخستنی زیان
+                        </MudSelectItem>
+
+                        <MudSelectItem T="FinancialTransactionType?"
+                                       Value="@FinancialTransactionType.Adjustment">
+                            ڕێکخستن
+                        </MudSelectItem>
+
+                        <MudSelectItem T="FinancialTransactionType?"
+                                       Value="@FinancialTransactionType.Other">
+                            جۆری تر
+                        </MudSelectItem>
+
+                    </MudSelect>
+
+                </MudStack>
+
+            </div>
+
+        </DialogContent>
+
+
+        <!-- ========================================================= -->
+        <!-- ACTIONS                                                   -->
+        <!-- ========================================================= -->
+
+        <DialogActions>
+
+            <div class="filter-dialog-actions">
+
+                <MudButton Variant="Variant.Text"
+                           Color="Color.Default"
+                           Size="Size.Small"
+                           OnClick="Cancel">
+                    داخستن
+                </MudButton>
+
+                <MudSpacer />
+
+                <MudButton Variant="Variant.Outlined"
+                           Color="Color.Error"
+                           Size="Size.Small"
+                           StartIcon="@Icons.Material.Filled.Clear"
+                           OnClick="ClearFilters">
+                    پاککردنەوە
+                </MudButton>
+
+                <MudButton Variant="Variant.Filled"
+                           Color="Color.Primary"
+                           Size="Size.Small"
+                           StartIcon="@Icons.Material.Filled.FilterAlt"
+                           OnClick="ApplyFilters">
+                    پیشاندان
+                </MudButton>
+
+            </div>
+
+        </DialogActions>
+
+    </MudDialog>
+
+</MudRTLProvider>
+
+
+<style>
+
+    .account-statement-filter-header {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        direction: rtl;
+        padding: 2px 0;
+    }
+
+    .account-statement-filter-title {
+        flex: 1;
+        min-width: 0;
+        text-align: right;
+    }
+
+    .filter-dialog-content {
+        padding: 8px 0 4px;
+        direction: rtl;
+    }
+
+    .filter-dialog-actions {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 8px;
+        direction: rtl;
+    }
+
+</style>
+
+
+@code {
+
+    // =========================================================
+    // PARAMETERS
+    // =========================================================
+
+    [CascadingParameter]
+    private IMudDialogInstance MudDialog { get; set; } = default!;
+
+    [Parameter]
+    public DateTime? FromDate { get; set; }
+
+    [Parameter]
+    public DateTime? ToDate { get; set; }
+
+    [Parameter]
+    public FinancialTransactionType? TransactionType { get; set; }
+
+
+    // =========================================================
+    // FILTER VALUES
+    // =========================================================
+
+    private DateTime? _fromDate;
+
+    private DateTime? _toDate;
+
+    private FinancialTransactionType? _transactionType;
+
+
+    // =========================================================
+    // INITIALIZE
+    // =========================================================
+
+    protected override void OnInitialized()
+    {
+        _fromDate = FromDate;
+        _toDate = ToDate;
+        _transactionType = TransactionType;
+    }
+
+
+    // =========================================================
+    // APPLY FILTERS
+    // =========================================================
+
+    private void ApplyFilters()
+    {
+        if (_fromDate.HasValue &&
+            _toDate.HasValue &&
+            _fromDate.Value.Date > _toDate.Value.Date)
+        {
+            Snackbar.Add(
+                "بەرواری دەستپێک نابێت لە بەرواری کۆتایی گەورەتر بێت.",
+                Severity.Warning);
+
+            return;
+        }
+
+        MudDialog.Close(
+            DialogResult.Ok(
+                new AccountStatementFilterResult
+                {
+                    FromDate = _fromDate,
+                    ToDate = _toDate,
+                    TransactionType = _transactionType
+                }));
+    }
+
+
+    // =========================================================
+    // CLEAR FILTERS
+    // =========================================================
+
+    private void ClearFilters()
+    {
+        _fromDate = null;
+        _toDate = null;
+        _transactionType = null;
+
+        MudDialog.Close(
+            DialogResult.Ok(
+                new AccountStatementFilterResult
+                {
+                    FromDate = null,
+                    ToDate = null,
+                    TransactionType = null
+                }));
+    }
+
+
+    // =========================================================
+    // CANCEL
+    // =========================================================
+
+    private void Cancel()
+    {
+        MudDialog.Cancel();
+    }
+
+
+    // =========================================================
+    // FILTER RESULT
+    // =========================================================
+
+    public sealed class AccountStatementFilterResult
+    {
+        public DateTime? FromDate { get; set; }
+
+        public DateTime? ToDate { get; set; }
+
+        public FinancialTransactionType? TransactionType { get; set; }
+    }
+
+}

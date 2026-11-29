@@ -1,0 +1,389 @@
+﻿@using NexaPOS.Application.DTOs.Currency
+@using NexaPOS.Application.Interfaces
+
+@inject ICurrencyService CurrencyService
+@inject ICurrencyState CurrencyState
+@inject ISnackbar Snackbar
+
+<MudRTLProvider RightToLeft="true">
+
+    <MudDialog>
+
+        <!-- ========================= -->
+        <!-- HEADER -->
+        <!-- ========================= -->
+
+        <TitleContent>
+
+            <div style="
+                width:100%;
+                display:flex;
+                align-items:center;
+                justify-content:flex-start;
+                direction:rtl;
+                gap:12px;">
+
+                <MudAvatar Color="Color.Primary"
+                           Size="Size.Medium">
+
+                    <MudIcon Icon="@Icons.Material.Filled.CurrencyExchange"
+                             Size="Size.Small" />
+
+                </MudAvatar>
+
+                <div style="text-align:right;">
+
+                    <MudText Typo="Typo.h6"
+                             Class="font-weight-bold">
+
+                        دیاریکردنی دراوی سەرەکی
+
+                    </MudText>
+
+                    <MudText Typo="Typo.caption"
+                             Color="Color.Secondary">
+
+                        دراوی سەرەکی سیستەم هەڵبژێرە
+
+                    </MudText>
+
+                </div>
+
+            </div>
+
+        </TitleContent>
+
+
+        <!-- ========================= -->
+        <!-- CONTENT -->
+        <!-- ========================= -->
+
+        <DialogContent>
+
+            @if (currencies is null)
+            {
+                <div class="d-flex flex-column align-center justify-center pa-6">
+
+                    <MudProgressCircular Indeterminate="true"
+                                         Color="Color.Primary"
+                                         Size="Size.Medium" />
+
+                    <MudText Typo="Typo.body2"
+                             Class="mt-3">
+
+                        چاوەڕێ بکە...
+
+                    </MudText>
+
+                </div>
+            }
+            else if (!currencies.Any())
+            {
+                <MudAlert Severity="Severity.Warning"
+                          Variant="Variant.Outlined"
+                          Dense="true">
+
+                    هیچ دراوێکی چالاک لە سیستەمدا تۆمار نەکراوە.
+
+                </MudAlert>
+            }
+            else
+            {
+                <MudPaper Class="pa-4"
+                          Elevation="0"
+                          Outlined="true">
+
+                    <!-- Current Base Currency -->
+
+                    @if (CurrentBaseCurrency is not null)
+                    {
+                        <MudPaper Class="pa-3 mb-3"
+                                  Elevation="0"
+                                  Outlined="true">
+
+                            <div style="
+                                display:flex;
+                                align-items:center;
+                                justify-content:space-between;
+                                direction:rtl;">
+
+                                <div style="
+                                    display:flex;
+                                    align-items:center;
+                                    gap:10px;">
+
+                                    <MudIcon Icon="@Icons.Material.Filled.AccountBalanceWallet"
+                                             Color="Color.Primary"
+                                             Size="Size.Small" />
+
+                                    <div>
+
+                                        <MudText Typo="Typo.caption"
+                                                 Color="Color.Secondary">
+
+                                            دراوی سەرەکی ئێستا
+
+                                        </MudText>
+
+                                        <MudText Typo="Typo.body2"
+                                                 Class="font-weight-bold">
+
+                                            @CurrentBaseCurrency.Name
+
+                                            <span style="opacity:.6;">
+                                                (@CurrentBaseCurrency.Code)
+                                            </span>
+
+                                        </MudText>
+
+                                    </div>
+
+                                </div>
+
+                                <MudChip T="string"
+                                         Color="Color.Success"
+                                         Variant="Variant.Outlined"
+                                         Size="Size.Small">
+
+                                    سەرەکی
+
+                                </MudChip>
+
+                            </div>
+
+                        </MudPaper>
+                    }
+
+
+                    <!-- Select -->
+
+                    <MudSelect T="Guid"
+                               @bind-Value="selectedCurrencyId"
+                               Label="دراوی سەرەکی هەڵبژێرە"
+                               Variant="Variant.Outlined"
+                               Margin="Margin.Dense"
+                               FullWidth="true"
+                               Disabled="@isSaving"
+                               AnchorOrigin="Origin.BottomRight"
+                               TransformOrigin="Origin.TopRight"
+                               ToStringFunc="GetCurrencyText">
+
+                        @foreach (var currency in currencies)
+                        {
+                            <MudSelectItem T="Guid"
+                                           Value="@currency.Id">
+
+                                @currency.Name
+                                —
+                                @currency.Code
+
+                            </MudSelectItem>
+                        }
+
+                    </MudSelect>
+
+
+                    <!-- Info -->
+
+                    <MudText Typo="Typo.caption"
+                             Color="Color.Secondary"
+                             Class="mt-2">
+
+                        دراوی هەڵبژێردراو دەبێتە دراوی سەرەکی سیستەم.
+
+                    </MudText>
+
+                </MudPaper>
+            }
+
+        </DialogContent>
+
+
+        <!-- ========================= -->
+        <!-- ACTIONS -->
+        <!-- ========================= -->
+
+        <DialogActions>
+
+            <MudButton Variant="Variant.Text"
+                       Color="Color.Default"
+                       Disabled="@isSaving"
+                       OnClick="Cancel">
+
+                داخستن
+
+            </MudButton>
+
+            <MudButton Color="Color.Primary"
+                       Variant="Variant.Filled"
+                       StartIcon="@Icons.Material.Filled.Save"
+                       Disabled="@(isSaving || selectedCurrencyId == Guid.Empty)"
+                       OnClick="Save">
+
+                @if (isSaving)
+                {
+                    <MudProgressCircular Indeterminate="true"
+                                         Size="Size.Small"
+                                         Class="mr-2" />
+
+                    <span>پاشەکەوتکردن...</span>
+                }
+                else
+                {
+                    <span>پاشەکەوتکردن</span>
+                }
+
+            </MudButton>
+
+        </DialogActions>
+
+    </MudDialog>
+
+</MudRTLProvider>
+
+
+@code {
+
+    [CascadingParameter]
+    private IMudDialogInstance MudDialog { get; set; } = null!;
+
+
+    private List<CurrencyDto>? currencies;
+
+    private Guid selectedCurrencyId;
+
+    private bool isSaving;
+
+
+    // =========================
+    // CURRENT BASE CURRENCY
+    // =========================
+
+    private CurrencyDto? CurrentBaseCurrency =>
+        currencies?.FirstOrDefault(
+            c => c.IsBaseCurrency);
+
+
+    // =========================
+    // CURRENCY TEXT
+    // =========================
+
+    private string GetCurrencyText(Guid id)
+    {
+        var currency =
+            currencies?.FirstOrDefault(
+                c => c.Id == id);
+
+        return currency is null
+            ? string.Empty
+            : $"{currency.Name} ({currency.Code} - {currency.Symbol})";
+    }
+
+
+    // =========================
+    // INITIALIZE
+    // =========================
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            currencies =
+                (await CurrencyService.GetAllAsync())
+                .Where(c => c.IsActive)
+                .OrderBy(c => c.Code)
+                .ToList();
+
+            var currentBase =
+                currencies.FirstOrDefault(
+                    c => c.IsBaseCurrency);
+
+            if (currentBase is not null)
+            {
+                selectedCurrencyId =
+                    currentBase.Id;
+            }
+        }
+        catch (Exception ex)
+        {
+            currencies = new();
+
+            Snackbar.Add(
+                $"هەڵە لە وەرگرتنی دراوەکان: {ex.Message}",
+                Severity.Error);
+        }
+    }
+
+
+    // =========================
+    // CANCEL
+    // =========================
+
+    private void Cancel()
+    {
+        if (isSaving)
+            return;
+
+        MudDialog.Cancel();
+    }
+
+
+    // =========================
+    // SAVE
+    // =========================
+
+    private async Task Save()
+    {
+        if (isSaving)
+            return;
+
+        if (selectedCurrencyId == Guid.Empty)
+        {
+            Snackbar.Add(
+                "تکایە دراوێک هەڵبژێرە.",
+                Severity.Warning);
+
+            return;
+        }
+
+        isSaving = true;
+
+        try
+        {
+            await CurrencyService.SetBaseCurrencyAsync(
+                selectedCurrencyId);
+
+
+            var selectedCurrency =
+                currencies?.FirstOrDefault(
+                    c => c.Id == selectedCurrencyId);
+
+
+            if (selectedCurrency is not null)
+            {
+                CurrencyState.SetBaseCurrency(
+                    $"{selectedCurrency.Code} {selectedCurrency.Symbol}");
+            }
+
+
+            Snackbar.Add(
+                "دراوی سەرەکی بە سەرکەوتوویی نوێکرایەوە.",
+                Severity.Success);
+
+
+            MudDialog.Close(
+                DialogResult.Ok(true));
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add(
+                $"هەڵە ڕوویدا: {ex.Message}",
+                Severity.Error);
+        }
+        finally
+        {
+            isSaving = false;
+        }
+    }
+
+}

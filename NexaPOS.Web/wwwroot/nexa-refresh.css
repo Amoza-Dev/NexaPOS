@@ -1,0 +1,385 @@
+/* =========================================================
+   NEXA POS - VISUAL REFRESH
+   Pure styling layer on top of MudBlazor.
+   No markup / logic is touched: colors, spacing, typography,
+   radius and shadows only. Loaded after MudBlazor.min.css.
+   ========================================================= */
+
+:root {
+    --nexa-radius-sm: 8px;
+    --nexa-radius-md: 12px;
+    --nexa-radius-lg: 16px;
+
+    --nexa-shadow-xs: 0 1px 2px rgba(16, 24, 40, .05);
+    --nexa-shadow-sm: 0 1px 3px rgba(16, 24, 40, .08), 0 1px 2px rgba(16, 24, 40, .04);
+    --nexa-shadow-md: 0 6px 16px -4px rgba(16, 24, 40, .10), 0 2px 6px -2px rgba(16, 24, 40, .05);
+    --nexa-shadow-lg: 0 20px 40px -12px rgba(16, 24, 40, .18), 0 6px 14px -6px rgba(16, 24, 40, .08);
+
+    --nexa-primary-soft: color-mix(in srgb, var(--mud-palette-primary) 10%, transparent);
+    --nexa-primary-softer: color-mix(in srgb, var(--mud-palette-primary) 6%, transparent);
+    --nexa-focus-ring: 0 0 0 3px color-mix(in srgb, var(--mud-palette-primary) 22%, transparent);
+    --nexa-ease: cubic-bezier(.2, .7, .2, 1);
+}
+
+.mud-theme-dark,
+.mud-theme-provider.mud-theme-dark,
+html[data-theme="dark"] {
+    --nexa-shadow-xs: 0 1px 2px rgba(0, 0, 0, .35);
+    --nexa-shadow-sm: 0 1px 3px rgba(0, 0, 0, .45);
+    --nexa-shadow-md: 0 8px 20px -6px rgba(0, 0, 0, .55);
+    --nexa-shadow-lg: 0 24px 48px -12px rgba(0, 0, 0, .65);
+}
+
+/* ---------- Base ---------- */
+
+html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+}
+
+body {
+    font-family: 'Vazirmatn', 'Noto Sans Arabic', sans-serif;
+    background: var(--mud-palette-background);
+    color: var(--mud-palette-text-primary);
+}
+
+::selection {
+    background: color-mix(in srgb, var(--mud-palette-primary) 28%, transparent);
+}
+
+* {
+    scrollbar-width: thin;
+    scrollbar-color: var(--mud-palette-lines-inputs) transparent;
+}
+
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb {
+    background: var(--mud-palette-lines-inputs);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+}
+*::-webkit-scrollbar-thumb:hover { background: var(--mud-palette-text-disabled); background-clip: padding-box; }
+
+/* ---------- Typography ---------- */
+
+.mud-typography-h1, .mud-typography-h2, .mud-typography-h3,
+.mud-typography-h4, .mud-typography-h5, .mud-typography-h6 {
+    font-weight: 700;
+    letter-spacing: -.01em;
+    line-height: 1.35;
+}
+
+.mud-typography-subtitle1, .mud-typography-subtitle2 { font-weight: 600; }
+.mud-typography-body2 { line-height: 1.7; }
+.mud-typography-caption { letter-spacing: 0; }
+
+/* ---------- Surfaces: Paper / Card ---------- */
+
+.mud-paper {
+    transition: box-shadow .2s var(--nexa-ease), border-color .2s var(--nexa-ease), background-color .2s var(--nexa-ease);
+}
+
+.mud-paper.mud-paper-outlined {
+    border: 1px solid var(--mud-palette-lines-default);
+}
+
+.mud-paper.mud-elevation-1,
+.mud-paper.mud-elevation-2,
+.mud-paper.mud-elevation-3,
+.mud-card.mud-elevation-1,
+.mud-card.mud-elevation-2 {
+    box-shadow: var(--nexa-shadow-sm);
+}
+
+.mud-paper.mud-elevation-4,
+.mud-paper.mud-elevation-5,
+.mud-paper.mud-elevation-6,
+.mud-paper.mud-elevation-8 {
+    box-shadow: var(--nexa-shadow-md);
+}
+
+.mud-card {
+    border-radius: var(--nexa-radius-md);
+    border: 1px solid var(--mud-palette-lines-default);
+}
+
+.mud-card-header { padding: 16px 18px 8px; }
+.mud-card-content { padding: 12px 18px; }
+.mud-card-actions { padding: 8px 14px 14px; }
+
+/* ---------- App bar & Drawer ---------- */
+
+.mud-appbar {
+    backdrop-filter: saturate(160%) blur(10px);
+    box-shadow: var(--nexa-shadow-xs);
+}
+
+.nexa-appbar {
+    border-bottom: 1px solid var(--mud-palette-lines-default);
+}
+
+.mud-drawer {
+    box-shadow: none;
+}
+
+.mud-nav-link {
+    border-radius: var(--nexa-radius-sm);
+}
+
+/* ---------- Buttons ---------- */
+
+.mud-button-root {
+    font-family: inherit;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    border-radius: var(--nexa-radius-sm);
+    transition: background-color .18s var(--nexa-ease), box-shadow .18s var(--nexa-ease),
+                transform .12s var(--nexa-ease), border-color .18s var(--nexa-ease);
+}
+
+.mud-button-root:not(.mud-icon-button):active { transform: translateY(1px); }
+
+.mud-button-filled {
+    box-shadow: var(--nexa-shadow-xs);
+}
+
+.mud-button-filled:hover {
+    box-shadow: var(--nexa-shadow-md);
+}
+
+.mud-button-outlined {
+    border-width: 1px;
+}
+
+.mud-button-root:focus-visible,
+.mud-icon-button:focus-visible {
+    outline: none;
+    box-shadow: var(--nexa-focus-ring);
+}
+
+.mud-icon-button {
+    border-radius: var(--nexa-radius-sm);
+    transition: background-color .18s var(--nexa-ease);
+}
+
+.mud-fab {
+    box-shadow: var(--nexa-shadow-md);
+}
+
+/* ---------- Inputs ---------- */
+
+.mud-input-control { margin-top: 0; }
+
+.mud-input.mud-input-outlined .mud-input-outlined-border {
+    border-radius: var(--nexa-radius-sm);
+    border-color: var(--mud-palette-lines-inputs);
+    transition: border-color .18s var(--nexa-ease), box-shadow .18s var(--nexa-ease);
+}
+
+.mud-input.mud-input-outlined:hover .mud-input-outlined-border {
+    border-color: color-mix(in srgb, var(--mud-palette-primary) 55%, var(--mud-palette-lines-inputs));
+}
+
+.mud-input.mud-input-outlined.mud-focused .mud-input-outlined-border {
+    border-width: 1.5px;
+    border-color: var(--mud-palette-primary);
+    box-shadow: var(--nexa-focus-ring);
+}
+
+.mud-input.mud-input-filled {
+    border-radius: var(--nexa-radius-sm) var(--nexa-radius-sm) 0 0;
+}
+
+.mud-input > input.mud-input-root,
+.mud-input > textarea.mud-input-root,
+.mud-input-slot {
+    font-family: inherit;
+}
+
+.mud-input-label { font-weight: 500; }
+
+.mud-input-helper-text,
+.mud-input-error { font-size: .75rem; }
+
+.mud-checkbox .mud-button-root,
+.mud-radio .mud-button-root,
+.mud-switch .mud-button-root { box-shadow: none; }
+
+/* ---------- Tables ---------- */
+
+.mud-table {
+    border-radius: var(--nexa-radius-md);
+}
+
+.mud-table-container {
+    border-radius: inherit;
+}
+
+.mud-table-head .mud-table-cell {
+    background: color-mix(in srgb, var(--mud-palette-text-primary) 3.5%, var(--mud-palette-surface));
+    color: var(--mud-palette-text-secondary);
+    font-size: .78rem;
+    font-weight: 700;
+    letter-spacing: .02em;
+    border-bottom: 1px solid var(--mud-palette-table-lines);
+    padding-top: 12px;
+    padding-bottom: 12px;
+}
+
+.mud-table-body .mud-table-cell {
+    border-bottom: 1px solid var(--mud-palette-table-lines);
+    padding-top: 11px;
+    padding-bottom: 11px;
+}
+
+.mud-table-body .mud-table-row:last-child .mud-table-cell { border-bottom: none; }
+
+.mud-table-hover .mud-table-body .mud-table-row {
+    transition: background-color .15s var(--nexa-ease);
+}
+
+.mud-table-pagination {
+    border-top: 1px solid var(--mud-palette-table-lines);
+    font-size: .8rem;
+}
+
+/* ---------- Chips, Badges, Avatars ---------- */
+
+.mud-chip {
+    font-weight: 600;
+    border-radius: 999px;
+}
+
+.mud-chip.mud-chip-size-small { font-size: .72rem; }
+
+.mud-chip-text.mud-chip-color-primary { background: var(--nexa-primary-soft); }
+
+.mud-badge { font-weight: 700; box-shadow: 0 0 0 2px var(--mud-palette-surface); }
+
+.mud-avatar { font-weight: 700; }
+
+/* ---------- Dialogs ---------- */
+
+.mud-dialog {
+    border-radius: var(--nexa-radius-lg);
+    box-shadow: var(--nexa-shadow-lg);
+    border: 1px solid var(--mud-palette-lines-default);
+}
+
+.mud-dialog-title {
+    padding: 18px 24px 14px;
+    border-bottom: 1px solid var(--mud-palette-lines-default);
+}
+
+.mud-dialog-content { padding-top: 18px; }
+
+.mud-dialog-actions {
+    padding: 12px 20px 16px;
+    border-top: 1px solid var(--mud-palette-lines-default);
+    gap: 8px;
+}
+
+.mud-overlay-dialog,
+.mud-overlay.mud-overlay-dialog {
+    backdrop-filter: blur(3px);
+}
+
+/* ---------- Popovers, Menus, Lists, Tooltips ---------- */
+
+.mud-popover {
+    border-radius: var(--nexa-radius-md);
+    box-shadow: var(--nexa-shadow-lg);
+    border: 1px solid var(--mud-palette-lines-default);
+}
+
+.mud-popover-open { animation-timing-function: var(--nexa-ease); }
+
+.mud-list-item {
+    border-radius: var(--nexa-radius-sm);
+    margin: 1px 4px;
+    transition: background-color .15s var(--nexa-ease);
+}
+
+.mud-list-item.mud-selected-item {
+    background: var(--nexa-primary-soft);
+    color: var(--mud-palette-primary);
+    font-weight: 600;
+}
+
+.mud-menu-list { padding: 4px 0; }
+
+.mud-tooltip {
+    border-radius: 8px;
+    font-size: .75rem;
+    font-weight: 500;
+    padding: 6px 10px;
+    box-shadow: var(--nexa-shadow-md);
+}
+
+/* ---------- Alerts, Snackbars ---------- */
+
+.mud-alert {
+    border-radius: var(--nexa-radius-md);
+    font-weight: 500;
+}
+
+.mud-snackbar {
+    border-radius: var(--nexa-radius-md);
+    box-shadow: var(--nexa-shadow-lg);
+    font-family: inherit;
+}
+
+/* ---------- Tabs, Expansion panels, Dividers ---------- */
+
+.mud-tabs-tabbar { border-bottom: 1px solid var(--mud-palette-lines-default); }
+
+.mud-tab {
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: 0;
+    border-radius: var(--nexa-radius-sm) var(--nexa-radius-sm) 0 0;
+    transition: background-color .18s var(--nexa-ease), color .18s var(--nexa-ease);
+}
+
+.mud-tab:hover { background: var(--nexa-primary-softer); }
+
+.mud-expand-panel {
+    border-radius: var(--nexa-radius-md);
+    border: 1px solid var(--mud-palette-lines-default);
+    box-shadow: none;
+    margin-bottom: 8px;
+}
+
+.mud-divider { border-color: var(--mud-palette-lines-default); }
+
+/* ---------- Progress & Skeleton ---------- */
+
+.mud-progress-linear { border-radius: 999px; overflow: hidden; }
+
+.mud-skeleton { border-radius: var(--nexa-radius-sm); }
+
+/* ---------- Validation (replaces default blazor outlines) ---------- */
+
+.valid.modified:not([type=checkbox]) { outline: none; }
+.invalid { outline: none; }
+
+/* ---------- Motion preferences ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
+}
+
+/* ---------- Print: keep reports clean ---------- */
+
+@media print {
+    .mud-paper, .mud-card, .mud-table { box-shadow: none !important; }
+    .mud-appbar, .mud-drawer { display: none !important; }
+}

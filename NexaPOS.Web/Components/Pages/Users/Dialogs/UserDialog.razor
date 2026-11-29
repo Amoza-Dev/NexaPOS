@@ -1,0 +1,1002 @@
+﻿@using NexaPOS.Application.DTOs.Branch
+@using NexaPOS.Application.DTOs.User
+@using NexaPOS.Application.Interfaces
+
+@inject IUserService UserService
+@inject IBranchService BranchService
+@inject IUserBranchService UserBranchService
+@inject ISnackbar Snackbar
+
+<MudRTLProvider RightToLeft="true">
+
+    <MudDialog>
+
+        <!-- ========================================================= -->
+        <!-- HEADER                                                    -->
+        <!-- ========================================================= -->
+
+        <TitleContent>
+
+            <div class="user-dialog-header">
+
+                <MudAvatar Color="Color.Primary"
+                           Variant="Variant.Filled"
+                           Size="Size.Medium">
+
+                    <MudIcon Icon="@Icons.Material.Filled.Person"
+                             Size="Size.Small" />
+
+                </MudAvatar>
+
+                <div class="user-dialog-title">
+
+                    <MudText Typo="Typo.h6"
+                             Class="user-title">
+
+                        @(_isEditMode
+                            ? "دەستکاریکردنی بەکارهێنەر"
+                            : "زیادکردنی بەکارهێنەر")
+
+                    </MudText>
+
+                    <MudText Typo="Typo.caption"
+                             Color="Color.Secondary">
+
+                        @(_isEditMode
+                            ? "زانیاری بەکارهێنەرەکە دەستکاری بکە"
+                            : "زانیاری بەکارهێنەرەکە پڕبکەرەوە")
+
+                    </MudText>
+
+                </div>
+
+            </div>
+
+        </TitleContent>
+
+
+        <!-- ========================================================= -->
+        <!-- CONTENT                                                    -->
+        <!-- ========================================================= -->
+
+        <DialogContent>
+
+            <MudPaper Class="user-form"
+                      Elevation="0"
+                      Outlined="true">
+
+                <MudForm @ref="_form">
+
+                    <!-- ================================================= -->
+                    <!-- BASIC INFORMATION                                 -->
+                    <!-- ================================================= -->
+
+                    <MudGrid Spacing="2">
+
+                        <!-- Full Name -->
+                        <MudItem xs="12">
+                            <MudTextField T="string"
+                                Value="@FullName"
+                                          ValueChanged="OnFullNameChanged"
+                                          Label="ناوی تەواو"
+                                          Placeholder="ناوی تەواوی بەکارهێنەر"
+                                          Variant="Variant.Outlined"
+                                          Margin="Margin.Dense"
+                                          FullWidth="true"
+                                          Required="true"
+                                          RequiredError="ناوی تەواو پێویستە"
+                                          Disabled="@_isProcessing" />
+                        </MudItem>
+
+                        <!-- Username -->
+                        <MudItem xs="12" sm="6">
+                            <MudTextField T="string"
+                                Value="@UserName"
+                                          ValueChanged="OnUserNameChanged"
+                                          Label="ناوی بەکارهێنەر"
+                                          Placeholder="Ahmed"
+                                          Variant="Variant.Outlined"
+                                          Margin="Margin.Dense"
+                                          FullWidth="true"
+                                          Required="true"
+                                          RequiredError="ناوی بەکارهێنەر پێویستە"
+                                          Disabled="@_isProcessing" />
+                        </MudItem>
+
+                        <!-- Phone -->
+                        <MudItem xs="12" sm="6">
+                            <MudTextField T="string"
+                                Value="@PhoneNumber"
+                                          ValueChanged="OnPhoneChanged"
+                                          Label="ژمارەی مۆبایل"
+                                          Placeholder="07xxxxxxxxx"
+                                          Variant="Variant.Outlined"
+                                          Margin="Margin.Dense"
+                                          FullWidth="true"
+                                          InputType="InputType.Telephone"
+                                          Disabled="@_isProcessing" />
+                        </MudItem>
+
+                    </MudGrid>
+
+
+                    <!-- ================================================= -->
+                    <!-- ROLE & BRANCH                                     -->
+                    <!-- ================================================= -->
+
+                    <MudPaper Class="user-access-box"
+                              Elevation="0"
+                              Outlined="true">
+
+                        <MudText Typo="Typo.subtitle2"
+                                 Class="section-title-small">
+
+                            ڕۆڵ و لق
+
+                        </MudText>
+
+                        <MudGrid Spacing="1">
+
+                            <!-- Role -->
+
+                            <MudItem xs="12" sm="6">
+
+                                <MudSelect T="string"
+                                           Value="@RoleName"
+                                           ValueChanged="OnRoleChanged"
+                                           Label="ڕۆڵ"
+                                           Variant="Variant.Outlined"
+                                           Margin="Margin.Dense"
+                                           FullWidth="true"
+                                           Required="true"
+                                           Disabled="@_isProcessing">
+
+                                    <MudSelectItem T="string"
+                                                   Value="@("Admin")">
+                                        بەڕێوەبەر
+                                    </MudSelectItem>
+
+                                    <MudSelectItem T="string"
+                                                   Value="@("Manager")">
+                                        بەڕێوەبەری لق
+                                    </MudSelectItem>
+
+                                    <MudSelectItem T="string"
+                                                   Value="@("Accountant")">
+                                        ژمێریار
+                                    </MudSelectItem>
+
+                                    <MudSelectItem T="string"
+                                                   Value="@("Cashier")">
+                                        کاشێر
+                                    </MudSelectItem>
+
+                                </MudSelect>
+
+                            </MudItem>
+
+
+                            <!-- Branch -->
+                            <MudItem xs="12" sm="6">
+
+                                @if (_branches.Count <= 1)
+                                {
+                                    <MudTextField Value="@(_branches.Count == 1 ? _branches.First().Name : "لقی ئێستا")"
+                                                  Label="لق"
+                                                  Variant="Variant.Outlined"
+                                                  Margin="Margin.Dense"
+                                                  FullWidth="true"
+                                                  ReadOnly="true"
+                                                  Disabled="true" />
+                                }
+                                else
+                                {
+                                    <MudSelect T="Guid?"
+                                               Value="@BranchId"
+                                               ValueChanged="OnBranchChanged"
+                                               Label="لق"
+                                               Variant="Variant.Outlined"
+                                               Margin="Margin.Dense"
+                                               FullWidth="true"
+                                               Required="@(!_isAdminRole)"
+                                               Disabled="@(_isProcessing || _isAdminRole)">
+
+                                        @foreach (var branch in _branches)
+                                        {
+                                            <MudSelectItem T="Guid?" Value="@((Guid?)branch.Id)">
+                                                @branch.Name
+                                            </MudSelectItem>
+                                        }
+
+                                    </MudSelect>
+                                }
+
+                            </MudItem>
+
+                        </MudGrid>
+
+
+                        @if (_isAdminRole)
+                        {
+                            <div class="admin-info-box">
+
+                                <MudIcon Icon="@Icons.Material.Filled.Public"
+                                         Size="Size.Small" />
+
+                                <MudText Typo="Typo.caption">
+
+                                    بەڕێوەبەر دەستگەیشتن بە هەموو لقەکان هەیە.
+
+                                </MudText>
+
+                            </div>
+                        }
+
+                    </MudPaper>
+
+
+                    <!-- ================================================= -->
+                    <!-- PASSWORD - CREATE ONLY                            -->
+                    <!-- ================================================= -->
+                    @if (!_isEditMode)
+                    {
+                        <MudPaper Class="password-box"
+                                  Elevation="0"
+                                  Outlined="true">
+
+                            <div class="section-header">
+
+                                <div>
+
+                                    <MudText Typo="Typo.subtitle2"
+                                             Style="font-weight:600;">
+
+                                        وشەی نهێنی
+
+                                    </MudText>
+
+                                    <MudText Typo="Typo.caption"
+                                             Color="Color.Secondary">
+
+                                        وشەی نهێنی بۆ چوونەژوورەوە
+
+                                    </MudText>
+
+                                </div>
+
+                            </div>
+
+
+                            <MudGrid Spacing="1">
+
+                                <!-- Password -->
+
+                                <MudItem xs="12" sm="6">
+
+                                    <MudTextField @bind-Value="_createModel.Password"
+                                                  Label="وشەی نهێنی"
+                                                  Placeholder="********"
+                                                  Variant="Variant.Outlined"
+                                                  Margin="Margin.Dense"
+                                                  FullWidth="true"
+                                                  Required="true"
+                                                  RequiredError="وشەی نهێنی پێویستە"
+                                                  InputType="InputType.Password"
+                                                  Disabled="@_isProcessing" />
+
+                                </MudItem>
+
+
+                                <!-- Confirm Password -->
+
+                                <MudItem xs="12" sm="6">
+
+                                    <MudTextField @bind-Value="_confirmPassword"
+                                                  Label="دووبارەکردنەوەی وشەی نهێنی"
+                                                  Placeholder="********"
+                                                  Variant="Variant.Outlined"
+                                                  Margin="Margin.Dense"
+                                                  FullWidth="true"
+                                                  Required="true"
+                                                  RequiredError="دووبارەکردنەوەی وشەی نهێنی پێویستە"
+                                                  InputType="InputType.Password"
+                                                  Disabled="@_isProcessing" />
+
+                                </MudItem>
+
+                            </MudGrid>
+
+                        </MudPaper>
+                    }
+
+
+                    <!-- ================================================= -->
+                    <!-- STATUS                                             -->
+                    <!-- ================================================= -->
+
+                    <MudPaper Class="user-status-box"
+                              Elevation="0"
+                              Outlined="true">
+
+                        <div class="status-row">
+
+                            <div>
+
+                                <MudText Typo="Typo.body2"
+                                         Style="font-weight:600;">
+
+                                    دۆخی بەکارهێنەر
+
+                                </MudText>
+
+                                <MudText Typo="Typo.caption"
+                                         Color="Color.Secondary">
+
+                                    بەکارهێنەرەکە چالاک بێت
+
+                                </MudText>
+
+                            </div>
+
+
+                            <MudSwitch T="bool"
+                                       Value="@IsActive"
+                                       ValueChanged="OnActiveChanged"
+                                       Color="Color.Success"
+                                       Disabled="@_isProcessing" />
+
+                        </div>
+
+                    </MudPaper>
+
+
+                    <!-- ================================================= -->
+                    <!-- SAVE BUTTON                                        -->
+                    <!-- ================================================= -->
+
+                    <MudButton Variant="Variant.Filled"
+                               Color="Color.Primary"
+                               FullWidth="true"
+                               Size="Size.Medium"
+                               Class="user-save-button"
+                               Disabled="@_isProcessing"
+                               OnClick="SaveUserAsync">
+
+                        @if (_isProcessing)
+                        {
+                            <MudProgressCircular Indeterminate="true"
+                                                 Size="Size.Small"
+                                                 Class="me-2" />
+
+                            <span>چاوەڕێ بکە...</span>
+                        }
+                        else
+                        {
+                            <MudIcon Icon="@Icons.Material.Filled.Save"
+                                     Size="Size.Small"
+                                     Class="me-2" />
+
+                            <span>
+                                @(_isEditMode
+                                    ? "پاشەکەوتکردنی گۆڕانکاری"
+                                    : "پاشەکەوتکردنی بەکارهێنەر")
+                            </span>
+                        }
+
+                    </MudButton>
+
+                </MudForm>
+
+            </MudPaper>
+
+        </DialogContent>
+
+
+        <!-- ========================================================= -->
+        <!-- ACTIONS                                                    -->
+        <!-- ========================================================= -->
+
+        <DialogActions>
+
+            <MudButton Variant="Variant.Text"
+                       Color="Color.Default"
+                       Disabled="@_isProcessing"
+                       OnClick="Close">
+
+                داخستن
+
+            </MudButton>
+
+        </DialogActions>
+
+    </MudDialog>
+
+</MudRTLProvider>
+
+
+<style>
+
+    /* ============================================================= */
+    /* FORM                                                          */
+    /* ============================================================= */
+
+    .user-form {
+        border-radius: 10px;
+        padding: 14px;
+        overflow: hidden;
+    }
+
+    .section-title-small {
+        font-weight: 600;
+        margin-bottom: 6px;
+    }
+
+
+    /* ============================================================= */
+    /* ACCESS                                                        */
+    /* ============================================================= */
+
+    .user-access-box {
+        margin-top: 12px;
+        padding: 10px;
+        border-radius: 9px;
+        background: rgba(108, 63, 212, .025);
+    }
+
+    .admin-info-box {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 8px;
+        padding: 7px 9px;
+        border-radius: 7px;
+        background: rgba(108, 63, 212, .06);
+        color: #6C3FD4;
+        direction: rtl;
+    }
+
+
+    /* ============================================================= */
+    /* PASSWORD                                                      */
+    /* ============================================================= */
+
+    .password-box {
+        margin-top: 12px;
+        padding: 10px;
+        border-radius: 9px;
+        background: rgba(25, 118, 210, .025);
+    }
+
+    .section-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        direction: rtl;
+        margin-bottom: 7px;
+    }
+
+
+    /* ============================================================= */
+    /* STATUS                                                        */
+    /* ============================================================= */
+
+    .user-status-box {
+        margin-top: 12px;
+        padding: 7px 10px;
+        border-radius: 9px;
+        background: rgba(76, 175, 80, .025);
+    }
+
+    .status-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        direction: rtl;
+        min-height: 42px;
+    }
+
+
+    /* ============================================================= */
+    /* SAVE                                                          */
+    /* ============================================================= */
+
+    .user-save-button {
+        margin-top: 12px;
+        min-height: 40px;
+        border-radius: 8px;
+        font-weight: 600;
+    }
+
+
+    /* ============================================================= */
+    /* INPUT                                                         */
+    /* ============================================================= */
+
+    .user-form .mud-input-control {
+        margin-bottom: 1px;
+    }
+
+
+    /* ============================================================= */
+    /* HEADER                                                        */
+    /* ============================================================= */
+
+    .user-dialog-header {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        direction: rtl;
+        padding: 2px 0;
+    }
+
+    .user-dialog-title {
+        flex: 1;
+        text-align: right;
+    }
+
+    .user-title {
+        font-weight: 700;
+    }
+
+
+    /* ============================================================= */
+    /* MOBILE                                                        */
+    /* ============================================================= */
+
+    @@media (max-width: 600px) {
+
+        .user-form {
+            padding: 10px;
+        }
+
+        .user-save-button {
+            min-height: 42px;
+        }
+    }
+
+</style>
+
+
+@code {
+
+    // ================================================================
+    // DIALOG
+    // ================================================================
+
+    [CascadingParameter]
+    private IMudDialogInstance MudDialog { get; set; } = null!;
+
+
+    // ================================================================
+    // PARAMETER
+    // ================================================================
+
+    [Parameter]
+    public UserDto? User { get; set; }
+
+
+    // ================================================================
+    // MODELS
+    // ================================================================
+
+    private CreateUserDto _createModel = new()
+    {
+        UserName = string.Empty,
+        FullName = string.Empty,
+        Password = string.Empty,
+        RoleName = "Cashier",
+        BranchId = null,
+        PhoneNumber = null,
+        IsActive = true
+    };
+
+    private UpdateUserDto _updateModel = new()
+    {
+        UserName = string.Empty,
+        FullName = string.Empty,
+        RoleName = "Cashier",
+        BranchId = null,
+        PhoneNumber = null,
+        IsActive = true
+    };
+
+    private string _confirmPassword = string.Empty;
+
+
+    // ================================================================
+    // STATE
+    // ================================================================
+
+    private MudForm? _form;
+
+    private bool _isProcessing;
+
+    private bool _isEditMode;
+
+    private bool _isAdminRole;
+
+    private List<BranchDto> _branches = new();
+
+
+    // ================================================================
+    // DISPLAY PROPERTIES
+    // ================================================================
+
+    private string FullName =>
+        _isEditMode
+            ? _updateModel.FullName
+            : _createModel.FullName;
+
+    private string UserName =>
+        _isEditMode
+            ? _updateModel.UserName
+            : _createModel.UserName;
+
+    private string? PhoneNumber =>
+        _isEditMode
+            ? _updateModel.PhoneNumber
+            : _createModel.PhoneNumber;
+
+    private string RoleName =>
+        _isEditMode
+            ? _updateModel.RoleName
+            : _createModel.RoleName;
+
+    private Guid? BranchId =>
+        _isEditMode
+            ? _updateModel.BranchId
+            : _createModel.BranchId;
+
+    private bool IsActive =>
+        _isEditMode
+            ? _updateModel.IsActive
+            : _createModel.IsActive;
+
+
+    // ================================================================
+    // INITIALIZE
+    // ================================================================
+
+    protected override async Task OnInitializedAsync()
+    {
+        _isEditMode = User is not null;
+
+        if (_isEditMode && User is not null)
+        {
+            _updateModel = new UpdateUserDto
+            {
+                UserName = User.UserName,
+                FullName = User.FullName,
+                PhoneNumber = User.PhoneNumber,
+                RoleName = User.RoleName ?? "Cashier",
+                BranchId = User.BranchId,
+                IsActive = User.IsActive
+            };
+
+            _isAdminRole =
+                string.Equals(
+                    _updateModel.RoleName,
+                    "Admin",
+                    StringComparison.OrdinalIgnoreCase);
+        }
+        else
+        {
+            _createModel = new CreateUserDto
+            {
+                UserName = string.Empty,
+                FullName = string.Empty,
+                PhoneNumber = null,
+                Password = string.Empty,
+                RoleName = "Cashier",
+                BranchId = null,
+                IsActive = true
+            };
+
+            _isAdminRole = false;
+        }
+
+        await LoadBranchesAsync();
+
+        if (!_isEditMode)
+        {
+            await ApplyCurrentBranchForNonAdminAsync();
+        }
+    }
+
+
+    // ================================================================
+    // LOAD BRANCHES
+    // ================================================================
+
+    // ================================================================
+    // LOAD BRANCHES
+    // ================================================================
+
+    private async Task LoadBranchesAsync()
+    {
+        try
+        {
+            var isAdmin =
+                await UserBranchService.IsAdminAsync();
+
+            if (!isAdmin)
+            {
+                var branchId =
+                    await UserBranchService.GetBranchIdAsync();
+
+                if (!branchId.HasValue)
+                {
+                    _branches = new List<BranchDto>();
+                    return;
+                }
+
+                var branch =
+                    await BranchService.GetBranchByIdAsync(
+                        branchId.Value);
+
+                _branches =
+                    branch is null
+                        ? new List<BranchDto>()
+                        : new List<BranchDto> { branch };
+
+                return;
+            }
+
+            var result =
+                await BranchService.GetAllBranchesAsync(
+                    pageNumber: 1,
+                    pageSize: 100);
+
+            _branches = result.Items;
+        }
+        catch (Exception ex)
+        {
+            _branches = new List<BranchDto>();
+        }
+    }
+
+    // ================================================================
+    // APPLY CURRENT BRANCH
+    // ================================================================
+
+    private async Task ApplyCurrentBranchForNonAdminAsync()
+    {
+        var isAdmin =
+            await UserBranchService.IsAdminAsync();
+
+        if (isAdmin)
+            return;
+
+        var branchId =
+            await UserBranchService.GetBranchIdAsync();
+
+        if (!branchId.HasValue)
+            return;
+
+        _createModel.BranchId = branchId.Value;
+    }
+
+
+    // ================================================================
+    // FIELD CHANGES
+    // ================================================================
+
+    private void OnFullNameChanged(string value)
+    {
+        if (_isEditMode)
+            _updateModel.FullName = value;
+        else
+            _createModel.FullName = value;
+    }
+
+    private void OnUserNameChanged(string value)
+    {
+        if (_isEditMode)
+            _updateModel.UserName = value;
+        else
+            _createModel.UserName = value;
+    }
+
+    private void OnPhoneChanged(string? value)
+    {
+        if (_isEditMode)
+            _updateModel.PhoneNumber = value;
+        else
+            _createModel.PhoneNumber = value;
+    }
+
+    private void OnActiveChanged(bool value)
+    {
+        if (_isEditMode)
+            _updateModel.IsActive = value;
+        else
+            _createModel.IsActive = value;
+    }
+
+
+    // ================================================================
+    // ROLE CHANGED
+    // ================================================================
+
+    private void OnRoleChanged(string roleName)
+    {
+        if (_isEditMode)
+        {
+            _updateModel.RoleName = roleName;
+
+            _isAdminRole =
+                string.Equals(
+                    roleName,
+                    "Admin",
+                    StringComparison.OrdinalIgnoreCase);
+
+            if (_isAdminRole)
+                _updateModel.BranchId = null;
+
+            return;
+        }
+
+        _createModel.RoleName = roleName;
+
+        _isAdminRole =
+            string.Equals(
+                roleName,
+                "Admin",
+                StringComparison.OrdinalIgnoreCase);
+
+        if (_isAdminRole)
+        {
+            _createModel.BranchId = null;
+        }
+    }
+
+
+    // ================================================================
+    // BRANCH CHANGED
+    // ================================================================
+
+    private void OnBranchChanged(Guid? branchId)
+    {
+        if (_isAdminRole)
+            return;
+
+        if (_isEditMode)
+            _updateModel.BranchId = branchId;
+        else
+            _createModel.BranchId = branchId;
+    }
+
+
+    // ================================================================
+    // SAVE
+    // ================================================================
+
+    private async Task SaveUserAsync()
+    {
+        if (_isProcessing)
+            return;
+
+        try
+        {
+            _isProcessing = true;
+
+            if (_form is not null)
+            {
+                await _form.Validate();
+
+                if (!_form.IsValid)
+                    return;
+            }
+
+
+            // ========================================================
+            // PASSWORD
+            // ========================================================
+
+            if (!_isEditMode)
+            {
+                if (string.IsNullOrWhiteSpace(
+                        _createModel.Password))
+                {
+                    Snackbar.Add(
+                        "وشەی نهێنی پێویستە.",
+                        Severity.Warning);
+
+                    return;
+                }
+
+                if (_createModel.Password != _confirmPassword)
+                {
+                    Snackbar.Add(
+                        "وشەی نهێنی و دووبارەکردنەوەکەی یەکسان نین.",
+                        Severity.Warning);
+
+                    return;
+                }
+            }
+
+
+            // ========================================================
+            // ROLE / BRANCH
+            // ========================================================
+
+            if (!_isAdminRole)
+            {
+                var selectedBranchId =
+                    _isEditMode
+                        ? _updateModel.BranchId
+                        : _createModel.BranchId;
+
+                if (!selectedBranchId.HasValue)
+                {
+                    Snackbar.Add(
+                        "بۆ ئەم ڕۆڵە دەبێت لق دیاری بکرێت.",
+                        Severity.Warning);
+
+                    return;
+                }
+            }
+
+
+            // ========================================================
+            // CREATE
+            // ========================================================
+
+            if (!_isEditMode)
+            {
+                await UserService.CreateAsync(
+                    _createModel);
+
+                Snackbar.Add(
+                    "بەکارهێنەر بە سەرکەوتوویی دروستکرا.",
+                    Severity.Success);
+            }
+
+
+            // ========================================================
+            // UPDATE
+            // ========================================================
+
+            else if (User is not null)
+            {
+                await UserService.UpdateAsync(
+                    User.Id,
+                    _updateModel);
+
+                Snackbar.Add(
+                    "بەکارهێنەر بە سەرکەوتوویی نوێکرایەوە.",
+                    Severity.Success);
+            }
+
+
+            MudDialog.Close(
+                DialogResult.Ok(true));
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add(
+                ex.Message,
+                Severity.Error);
+        }
+        finally
+        {
+            _isProcessing = false;
+        }
+    }
+
+
+    // ================================================================
+    // CLOSE
+    // ================================================================
+
+    private void Close()
+    {
+        if (_isProcessing)
+            return;
+
+        MudDialog.Cancel();
+    }
+
+}
+

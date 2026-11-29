@@ -1,0 +1,667 @@
+﻿@using Microsoft.AspNetCore.Components.Web
+@using MudBlazor
+@using NexaPOS.Application.DTOs.Account
+@using NexaPOS.Application.Interfaces
+
+@inject IAccountService AccountService
+@inject ISnackbar Snackbar
+
+<MudRTLProvider RightToLeft="true">
+    <MudDialog Class="account-search-dialog">
+
+        <TitleContent>
+            <div class="account-dialog-header">
+                <div class="account-header-icon">
+                    <MudIcon Icon="@Icons.Material.Filled.AccountBalanceWallet"
+                             Size="Size.Large" />
+                </div>
+
+                <div class="account-header-content">
+                    <MudText Typo="Typo.h6" Class="account-header-title">
+                        گەڕان بەدوای حیساب
+                    </MudText>
+                    <MudText Typo="Typo.caption" Color="Color.Secondary">
+                        حیسابەکەت هەڵبژێرە بۆ بەردەوامبوون
+                    </MudText>
+                </div>
+            </div>
+        </TitleContent>
+
+        <DialogContent>
+            <div class="account-dialog-content">
+
+                <!-- Search -->
+                <div class="account-search-panel">
+                    <MudTextField T="string"
+                                  Value="_searchTerm"
+                                  ValueChanged="OnSearchChanged"
+                                  Placeholder="ناو، ژمارەی حیساب یان مۆبایل بگەڕێ..."
+                                  Variant="Variant.Outlined"
+                                  Margin="Margin.Dense"
+                                  FullWidth="@true"
+                                  Clearable="true"
+                                  Immediate="true"
+                                  Adornment="Adornment.Start"
+                                  AdornmentIcon="@Icons.Material.Filled.Search"
+                                  Disabled="@_isLoading"
+                                  Class="account-search-field" />
+
+                    @if (!_isLoading)
+                    {
+                        <div class="account-search-meta">
+                            <div class="account-result-count">
+                                <MudIcon Icon="@Icons.Material.Filled.Groups"
+                                         Size="Size.Small" />
+                                <span>@_filteredAccounts.Count ئەنجام</span>
+                            </div>
+
+                            @if (!string.IsNullOrWhiteSpace(_searchTerm))
+                            {
+                                <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                    گەڕان بۆ: @_searchTerm
+                                </MudText>
+                            }
+                            else
+                            {
+                                <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                    هەموو حیسابەکان
+                                </MudText>
+                            }
+                        </div>
+                    }
+                </div>
+
+                <!-- Table -->
+                <div class="account-table-container">
+                    @if (_isLoading)
+                    {
+                        <div class="account-state">
+                            <MudProgressCircular Indeterminate="true"
+                                                 Color="Color.Primary"
+                                                 Size="Size.Large" />
+                            <MudText Typo="Typo.body2" Color="Color.Secondary">
+                                حیسابەکان بار دەکرێن...
+                            </MudText>
+                        </div>
+                    }
+                    else if (_filteredAccounts.Count == 0)
+                    {
+                        <div class="account-state">
+                            <div class="account-empty-icon">
+                                <MudIcon Icon="@Icons.Material.Filled.SearchOff"
+                                         Size="Size.Large" />
+                            </div>
+
+                            <MudText Typo="Typo.subtitle1" Class="account-empty-title">
+                                هیچ حیسابێک نەدۆزرایەوە
+                            </MudText>
+
+                            <MudText Typo="Typo.body2" Color="Color.Secondary">
+                                تکایە وشەیەکی تر بۆ گەڕان بەکاربهێنە.
+                            </MudText>
+                        </div>
+                    }
+                    else
+                    {
+                        <MudTable T="AccountDto"
+                                  Items="_filteredAccounts"
+                                  Hover="true"
+                                  Dense="true"
+                                  Striped="false"
+                                  Bordered="false"
+                                  FixedHeader="true"
+                                  Height="390px"
+                                  Breakpoint="Breakpoint.None"
+                                  RowClass="account-table-row"
+                                  OnRowClick="OnRowClicked"
+                                  Class="account-search-table">
+
+                            <ColGroup>
+                                <col style="width: 125px;" />
+                                <col style="width: 220px;" />
+                                <col style="width: 145px;" />
+                                <col style="width: 125px;" />
+                                <col style="width: 155px;" />
+                                <col style="width: 90px;" />
+                                <col style="width: 45px;" />
+                            </ColGroup>
+
+                            <HeaderContent>
+                                <MudTh>ژمارەی حیساب</MudTh>
+                                <MudTh>ناوی حیساب</MudTh>
+                                <MudTh>مۆبایل</MudTh>
+                                <MudTh>لق</MudTh>
+                                <MudTh>جۆری حیساب</MudTh>
+                                <MudTh>دۆخ</MudTh>
+                                <MudTh></MudTh>
+                            </HeaderContent>
+
+                            <RowTemplate>
+                                <MudTd DataLabel="ژمارەی حیساب">
+                                    <span class="account-number">
+                                        @context.AccountNumber
+                                    </span>
+                                </MudTd>
+
+                                <MudTd DataLabel="ناوی حیساب">
+                                    <div class="account-name-cell">
+                                        <MudAvatar Color="Color.Primary"
+                                                   Variant="Variant.Outlined"
+                                                   Size="Size.Small">
+                                            <MudIcon Icon="@Icons.Material.Filled.AccountBalanceWallet"
+                                                     Size="Size.Small" />
+                                        </MudAvatar>
+
+                                        <MudText Typo="Typo.body2" Class="account-name">
+                                            @context.Name
+                                        </MudText>
+                                    </div>
+                                </MudTd>
+
+                                <MudTd DataLabel="مۆبایل">
+                                    @if (!string.IsNullOrWhiteSpace(context.Phone))
+                                    {
+                                        <div class="account-phone">
+                                            <MudIcon Icon="@Icons.Material.Filled.Phone"
+                                                     Size="Size.Small" />
+                                            <span>@context.Phone</span>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="account-muted">ـ</span>
+                                    }
+                                </MudTd>
+
+                                <MudTd DataLabel="لق">
+                                    @if (!string.IsNullOrWhiteSpace(context.BranchName))
+                                    {
+                                        <div class="account-branch">
+                                            <MudIcon Icon="@Icons.Material.Filled.Business"
+                                                     Size="Size.Small" />
+                                            <span>@context.BranchName</span>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="account-muted">ـ</span>
+                                    }
+                                </MudTd>
+
+                                <MudTd DataLabel="جۆری حیساب">
+                                    <div class="account-types">
+                                        @if (context.IsCustomer)
+                                        {
+                                            <MudChip T="string" Size="Size.Small"
+                                                     Variant="Variant.Filled"
+                                                     Color="Color.Primary">
+                                                کڕیار
+                                            </MudChip>
+                                        }
+
+                                        @if (context.IsSupplier)
+                                        {
+                                            <MudChip T="string" Size="Size.Small"
+                                                     Variant="Variant.Filled"
+                                                     Color="Color.Info">
+                                                دابینکەر
+                                            </MudChip>
+                                        }
+
+                                        @if (context.IsExpense)
+                                        {
+                                            <MudChip T="string" Size="Size.Small"
+                                                     Variant="Variant.Filled"
+                                                     Color="Color.Warning">
+                                                خەرجی
+                                            </MudChip>
+                                        }
+
+                                        @if (context.IsOther)
+                                        {
+                                            <MudChip T="string" Size="Size.Small"
+                                                     Variant="Variant.Outlined"
+                                                     Color="Color.Default">
+                                                جۆری تر
+                                            </MudChip>
+                                        }
+                                    </div>
+                                </MudTd>
+
+                                <MudTd DataLabel="دۆخ">
+                                    @if (context.IsActive)
+                                    {
+                                        <MudChip T="string" Size="Size.Small"
+                                                 Variant="Variant.Outlined"
+                                                 Color="Color.Success">
+                                            چالاک
+                                        </MudChip>
+                                    }
+                                    else
+                                    {
+                                        <MudChip T="string" Size="Size.Small"
+                                                 Variant="Variant.Outlined"
+                                                 Color="Color.Error">
+                                            ناچالاک
+                                        </MudChip>
+                                    }
+                                </MudTd>
+
+                                <MudTd>
+                                    <MudIcon Icon="@Icons.Material.Filled.ChevronLeft"
+                                             Color="Color.Primary"
+                                             Size="Size.Small"
+                                             Class="account-select-icon" />
+                                </MudTd>
+                            </RowTemplate>
+                        </MudTable>
+                    }
+                </div>
+
+                @if (!_isLoading && _filteredAccounts.Count > 0)
+                {
+                    <div class="account-table-hint">
+                        <MudIcon Icon="@Icons.Material.Filled.TouchApp"
+                                 Size="Size.Small" />
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">
+                            کلیک لەسەر حیسابێک بکە بۆ هەڵبژاردنی
+                        </MudText>
+                    </div>
+                }
+            </div>
+        </DialogContent>
+
+        <DialogActions>
+            <div class="account-dialog-actions">
+                <MudButton Variant="Variant.Outlined"
+                           Color="Color.Default"
+                           Disabled="@_isLoading"
+                           StartIcon="@Icons.Material.Filled.Close"
+                           OnClick="Close">
+                    داخستن
+                </MudButton>
+            </div>
+        </DialogActions>
+
+    </MudDialog>
+</MudRTLProvider>
+
+<style>
+    .account-search-dialog {
+        direction: rtl;
+    }
+
+    .account-dialog-header {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        padding: 5px 2px;
+        direction: rtl;
+    }
+
+    .account-header-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 13px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--mud-palette-primary);
+        background: var(--mud-palette-primary-hover);
+        flex-shrink: 0;
+    }
+
+    .account-header-content {
+        min-width: 0;
+        text-align: right;
+    }
+
+    .account-header-title {
+        font-weight: 800;
+        line-height: 1.5;
+    }
+
+    .account-dialog-content {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        min-width: 0;
+    }
+
+    .account-search-panel {
+        padding: 12px;
+        border: 1px solid var(--mud-palette-divider);
+        border-radius: 12px;
+        background: var(--mud-palette-surface);
+    }
+
+    .account-search-field {
+        width: 100%;
+    }
+
+    .account-search-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 10px 3px 0;
+    }
+
+    .account-result-count {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--mud-palette-primary);
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .account-table-container {
+        width: 100%;
+        min-width: 0;
+        overflow: hidden;
+        border: 1px solid var(--mud-palette-divider);
+        border-radius: 12px;
+        background: var(--mud-palette-surface);
+    }
+
+    .account-search-table {
+        width: 100%;
+        direction: rtl;
+    }
+
+        .account-search-table table {
+            width: 100%;
+            min-width: 905px;
+            table-layout: fixed;
+        }
+
+        .account-search-table .mud-table-head {
+            background: var(--mud-palette-background-grey);
+        }
+
+            .account-search-table .mud-table-head .mud-table-cell {
+                height: 45px;
+                padding: 9px 10px;
+                text-align: right !important;
+                vertical-align: middle;
+                font-size: 12px;
+                font-weight: 800;
+                white-space: nowrap;
+                color: var(--mud-palette-text-primary);
+                border-bottom: 1px solid var(--mud-palette-divider);
+            }
+
+        .account-search-table .mud-table-body .mud-table-cell {
+            height: 55px;
+            padding: 8px 10px;
+            text-align: right;
+            vertical-align: middle;
+            border-bottom: 1px solid var(--mud-palette-divider);
+            overflow: hidden;
+        }
+
+    .account-table-row {
+        cursor: pointer;
+        transition: background-color .15s ease;
+    }
+
+        .account-table-row:hover {
+            background: var(--mud-palette-action-default-hover) !important;
+        }
+
+    .account-number {
+        display: inline-block;
+        direction: ltr;
+        font-size: 12px;
+        font-weight: 800;
+        color: var(--mud-palette-primary);
+        white-space: nowrap;
+    }
+
+    .account-name-cell {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        min-width: 0;
+    }
+
+        .account-name-cell .mud-avatar {
+            flex-shrink: 0;
+        }
+
+    .account-name {
+        min-width: 0;
+        font-weight: 700;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .account-phone,
+    .account-branch {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+        font-size: 12px;
+    }
+
+    .account-phone {
+        direction: ltr;
+        font-weight: 600;
+    }
+
+        .account-phone .mud-icon-root,
+        .account-branch .mud-icon-root {
+            font-size: 16px;
+            color: var(--mud-palette-text-secondary);
+        }
+
+    .account-branch {
+        color: var(--mud-palette-text-secondary);
+    }
+
+    .account-types {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        flex-wrap: wrap;
+    }
+
+        .account-types .mud-chip {
+            height: 23px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+    .account-search-table .mud-chip {
+        font-size: 10px;
+        font-weight: 700;
+    }
+
+    .account-muted {
+        color: var(--mud-palette-text-disabled);
+    }
+
+    .account-select-icon {
+        opacity: .45;
+        transition: opacity .15s ease, transform .15s ease;
+    }
+
+    .account-table-row:hover .account-select-icon {
+        opacity: 1;
+        transform: translateX(-3px);
+    }
+
+    .account-state {
+        min-height: 280px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        text-align: center;
+        padding: 20px;
+    }
+
+    .account-empty-icon {
+        width: 58px;
+        height: 58px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        color: var(--mud-palette-text-secondary);
+        background: var(--mud-palette-background-grey);
+    }
+
+    .account-empty-title {
+        font-weight: 800;
+    }
+
+    .account-table-hint {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        padding: 2px 4px;
+        color: var(--mud-palette-text-secondary);
+    }
+
+    .account-dialog-actions {
+        display: flex;
+        justify-content: flex-start;
+        width: 100%;
+        padding: 4px 0;
+    }
+
+    @@media (max-width: 700px) {
+        .account-dialog-content {
+            gap: 9px;
+        }
+
+        .account-search-panel {
+            padding: 9px;
+        }
+
+        .account-table-container {
+            overflow-x: auto;
+        }
+
+        .account-search-table {
+            min-width: 905px;
+        }
+
+            .account-search-table .mud-table-head .mud-table-cell,
+            .account-search-table .mud-table-body .mud-table-cell {
+                padding: 8px;
+            }
+    }
+</style>
+
+@code {
+    [CascadingParameter]
+    private IMudDialogInstance MudDialog { get; set; } = default!;
+
+    private string _searchTerm = string.Empty;
+    private bool _isLoading;
+
+    private List<AccountDto> _accounts = new();
+    private List<AccountDto> _filteredAccounts = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            await LoadAccountsAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"هەڵە ڕوویدا: {ex.Message}", Severity.Error);
+            MudDialog.Cancel();
+        }
+    }
+
+    private async Task LoadAccountsAsync()
+    {
+        if (_isLoading)
+            return;
+
+        _isLoading = true;
+
+        try
+        {
+            var accounts = await AccountService.GetAllAsync();
+
+            _accounts = accounts
+                .OrderBy(x => x.AccountNumber)
+                .ThenBy(x => x.Name)
+                .ToList();
+
+            ApplySearch();
+        }
+        catch (Exception ex)
+        {
+            _accounts.Clear();
+            _filteredAccounts.Clear();
+
+            Snackbar.Add(
+                $"هەڵە لە بارکردنی حیسابەکان: {ex.Message}",
+                Severity.Error);
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private Task OnSearchChanged(string? value)
+    {
+        _searchTerm = value ?? string.Empty;
+        ApplySearch();
+        return Task.CompletedTask;
+    }
+
+    private void ApplySearch()
+    {
+        var searchTerm = _searchTerm.Trim();
+
+        if (string.IsNullOrWhiteSpace(searchTerm))
+        {
+            _filteredAccounts = _accounts.ToList();
+            return;
+        }
+
+        _filteredAccounts = _accounts
+            .Where(x =>
+                ContainsText(x.AccountNumber, searchTerm) ||
+                ContainsText(x.Name, searchTerm) ||
+                ContainsText(x.Phone, searchTerm) ||
+                ContainsText(x.BranchName, searchTerm))
+            .ToList();
+    }
+
+    private static bool ContainsText(string? value, string searchTerm)
+    {
+        return !string.IsNullOrWhiteSpace(value) &&
+               value.Contains(searchTerm, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private void OnRowClicked(TableRowClickEventArgs<AccountDto> args)
+    {
+        if (args.Item is not null)
+            SelectAccount(args.Item);
+    }
+
+    private void SelectAccount(AccountDto account)
+    {
+        MudDialog.Close(DialogResult.Ok(account));
+    }
+
+    private void Close()
+    {
+        if (!_isLoading)
+            MudDialog.Cancel();
+    }
+}

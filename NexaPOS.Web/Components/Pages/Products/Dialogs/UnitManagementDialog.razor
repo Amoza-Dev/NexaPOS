@@ -1,0 +1,795 @@
+﻿@using NexaPOS.Application.DTOs.Unit
+@using NexaPOS.Application.Interfaces
+
+@inject IUnitService UnitService
+@inject IDialogService DialogService
+
+<MudRTLProvider RightToLeft="true">
+
+    <MudDialog>
+
+        <!-- ========================= -->
+        <!-- HEADER -->
+        <!-- ========================= -->
+
+        <TitleContent>
+
+            <div style="
+                width:100%;
+                display:flex;
+                align-items:center;
+                justify-content:flex-start;
+                direction:rtl;
+                gap:12px;">
+
+                <MudAvatar Color="Color.Primary"
+                           Size="Size.Medium">
+
+                    <MudIcon Icon="@Icons.Material.Filled.Straighten"
+                             Size="Size.Small" />
+
+                </MudAvatar>
+
+                <div style="text-align:right;">
+
+                    <MudText Typo="Typo.h6"
+                             Class="font-weight-bold">
+
+                        بەڕێوەبردنی یەکەکان
+
+                    </MudText>
+
+                    <MudText Typo="Typo.caption"
+                             Color="Color.Secondary">
+
+                        زیادکردن و بەڕێوەبردنی یەکەکانی بەرهەم
+
+                    </MudText>
+
+                </div>
+
+            </div>
+
+        </TitleContent>
+
+
+        <!-- ========================= -->
+        <!-- CONTENT -->
+        <!-- ========================= -->
+
+        <DialogContent>
+
+            <!-- ========================= -->
+            <!-- ALERT -->
+            <!-- ========================= -->
+
+            @if (!string.IsNullOrWhiteSpace(_alertMessage))
+            {
+                <MudAlert Severity="_alertSeverity"
+                          Variant="Variant.Outlined"
+                          ShowCloseIcon="true"
+                          CloseIconClicked="ClearAlert"
+                          Class="mb-4">
+
+                    @_alertMessage
+
+                </MudAlert>
+            }
+
+
+            <MudGrid Spacing="3">
+
+                <!-- ========================= -->
+                <!-- FORM -->
+                <!-- ========================= -->
+
+                <MudItem xs="12" md="4">
+
+                    <MudPaper Class="pa-4 h-100"
+                              Elevation="0"
+                              Outlined="true">
+
+                        <!-- Form Header -->
+
+                        <div class="d-flex align-center gap-2 mb-4">
+
+                            <MudIcon Icon="@(_isEditMode
+                                ? Icons.Material.Filled.Edit
+                                : Icons.Material.Filled.Add)"
+                                     Color="Color.Primary" />
+
+                            <MudText Typo="Typo.subtitle1"
+                                     Class="font-weight-bold">
+
+                                @(_isEditMode
+                                    ? "دەستکاریکردنی یەکە"
+                                    : "زیادکردنی یەکەی نوێ")
+
+                            </MudText>
+
+                        </div>
+
+
+                        <!-- Name -->
+
+                        <MudTextField @bind-Value="_model.Name"
+                                      Label="ناوی یەکە"
+                                      Placeholder="بۆ نموونە: دانە"
+                                      Variant="Variant.Outlined"
+                                      Margin="Margin.Dense"
+                                      Required="true"
+                                      RequiredError="تکایە ناوی یەکە بنووسە"
+                                      Clearable="true"
+                                      FullWidth="true"
+                                      Class="mb-3" />
+
+
+                        <!-- Symbol -->
+
+                        <MudTextField @bind-Value="_model.Symbol"
+                                      Label="هێما"
+                                      Placeholder="بۆ نموونە: pcs"
+                                      HelperText="هێمای کورت بۆ یەکە"
+                                      Variant="Variant.Outlined"
+                                      Margin="Margin.Dense"
+                                      Clearable="true"
+                                      FullWidth="true"
+                                      Class="mb-4" />
+
+
+                        <!-- Active Status -->
+
+                        <MudPaper Class="pa-3 mb-4"
+                                  Elevation="0"
+                                  Outlined="true">
+
+                            <div class="d-flex align-center justify-space-between">
+
+                                <div class="d-flex align-center gap-2">
+
+                                    <div>
+
+                                        <MudText Typo="Typo.body2"
+                                                 Class="font-weight-bold">
+
+                                            دۆخی یەکە
+
+                                        </MudText>
+
+                                        <MudText Typo="Typo.caption"
+                                                 Color="Color.Secondary">
+
+                                            @(_model.IsActive
+                                                ? "یەکە چالاکە"
+                                                : "یەکە ناچالاکە")
+
+                                        </MudText>
+
+                                    </div>
+
+                                </div>
+
+                                <MudSwitch @bind-Value="_model.IsActive"
+                                           Color="Color.Success"
+                                           Size="Size.Small" />
+
+                            </div>
+
+                        </MudPaper>
+
+
+                        <!-- Actions -->
+
+                        <div class="d-flex gap-2">
+
+                            <MudButton Color="Color.Primary"
+                                       Variant="Variant.Filled"
+                                       FullWidth="true"
+                                       StartIcon="@(_isEditMode
+                                           ? Icons.Material.Filled.Save
+                                           : Icons.Material.Filled.Add)"
+                                       OnClick="SaveUnit">
+
+                                @(_isEditMode
+                                    ? "نوێکردنەوە"
+                                    : "زیادکردن")
+
+                            </MudButton>
+
+
+                            @if (_isEditMode)
+                            {
+                                <MudButton Color="Color.Default"
+                                           Variant="Variant.Outlined"
+                                           FullWidth="true"
+                                           StartIcon="@Icons.Material.Filled.Close"
+                                           OnClick="CancelEdit">
+
+                                    پاشگەزبوونەوە
+
+                                </MudButton>
+                            }
+
+                        </div>
+
+                    </MudPaper>
+
+                </MudItem>
+
+
+                <!-- ========================= -->
+                <!-- UNITS LIST -->
+                <!-- ========================= -->
+
+                <MudItem xs="12" md="8">
+
+                    <MudPaper Elevation="0"
+                              Outlined="true"
+                              Class="overflow-hidden">
+
+                        <!-- List Header -->
+
+                        <div class="pa-3 d-flex align-center justify-space-between">
+
+                            <div class="d-flex align-center gap-2">
+
+                                <MudIcon Icon="@Icons.Material.Filled.ListAlt"
+                                         Color="Color.Primary" />
+
+                                <div>
+
+                                    <MudText Typo="Typo.subtitle1"
+                                             Class="font-weight-bold">
+
+                                        لیستی یەکەکان
+
+                                    </MudText>
+
+                                    <MudText Typo="Typo.caption"
+                                             Color="Color.Secondary">
+
+                                        @(_units.Count) یەکە تۆمارکراوە
+
+                                    </MudText>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <MudDivider />
+
+
+                        <!-- Table -->
+
+                        <MudTable Items="_units"
+                                  Loading="_isLoading"
+                                  Breakpoint="Breakpoint.Sm"
+                                  Dense="true"
+                                  Hover="true"
+                                  Striped="true"
+                                  Elevation="0">
+
+                            <HeaderContent>
+
+                                <MudTh Style="width:50px; text-align:center;">
+                                    #
+                                </MudTh>
+
+                                <MudTh>
+                                    ناوی یەکە
+                                </MudTh>
+
+                                <MudTh>
+                                    هێما
+                                </MudTh>
+
+                                <MudTh Style="text-align:center;">
+                                    دۆخ
+                                </MudTh>
+
+                                <MudTh Style="text-align:center;">
+                                    کردارەکان
+                                </MudTh>
+
+                            </HeaderContent>
+
+
+                            <!-- Loading -->
+
+                            <LoadingContent>
+
+                                @for (int i = 0; i < 5; i++)
+                                {
+                                    <MudTr>
+
+                                        <MudTd>
+
+                                            <MudSkeleton Animation="Animation.Wave"
+                                                         Width="20px" />
+
+                                        </MudTd>
+
+                                        <MudTd>
+
+                                            <MudSkeleton Animation="Animation.Wave"
+                                                         Width="65%" />
+
+                                        </MudTd>
+
+                                        <MudTd>
+
+                                            <MudSkeleton Animation="Animation.Wave"
+                                                         Width="40%" />
+
+                                        </MudTd>
+
+                                        <MudTd>
+
+                                            <MudSkeleton Animation="Animation.Wave"
+                                                         Width="55px" />
+
+                                        </MudTd>
+
+                                        <MudTd>
+
+                                            <MudSkeleton Animation="Animation.Wave"
+                                                         Width="70px" />
+
+                                        </MudTd>
+
+                                    </MudTr>
+                                }
+
+                            </LoadingContent>
+
+
+                            <!-- Rows -->
+
+                            <RowTemplate>
+
+                                <MudTd DataLabel="#"
+                                       Style="text-align:center;">
+
+                                    <MudText Typo="Typo.body2"
+                                             Color="Color.Secondary">
+
+                                        @(_units.IndexOf(context) + 1)
+
+                                    </MudText>
+
+                                </MudTd>
+
+
+                                <MudTd DataLabel="ناوی یەکە">
+
+                                    <MudText Typo="Typo.body2"
+                                             Class="font-weight-bold">
+
+                                        @context.Name
+
+                                    </MudText>
+
+                                </MudTd>
+
+
+                                <MudTd DataLabel="هێما">
+
+                                    @if (!string.IsNullOrWhiteSpace(context.Symbol))
+                                    {
+                                        <MudChip T="string"
+                                                 Size="Size.Small"
+                                                 Variant="Variant.Outlined"
+                                                 Color="Color.Default">
+
+                                            @context.Symbol
+
+                                        </MudChip>
+                                    }
+                                    else
+                                    {
+                                        <MudText Typo="Typo.caption"
+                                                 Color="Color.Secondary">
+
+                                            ـــــ
+
+                                        </MudText>
+                                    }
+
+                                </MudTd>
+
+
+                                <MudTd DataLabel="دۆخ"
+                                       Style="text-align:center;">
+
+                                    @if (context.IsActive)
+                                    {
+                                        <MudChip T="string"
+                                                 Size="Size.Small"
+                                                 Color="Color.Success"
+                                                 Variant="Variant.Filled">
+
+                                            چالاک
+
+                                        </MudChip>
+                                    }
+                                    else
+                                    {
+                                        <MudChip T="string"
+                                                 Size="Size.Small"
+                                                 Color="Color.Default"
+                                                 Variant="Variant.Outlined">
+
+                                            ناچالاک
+
+                                        </MudChip>
+                                    }
+
+                                </MudTd>
+
+
+                                <MudTd DataLabel="کردارەکان"
+                                       Style="text-align:center;">
+
+                                    <div class="d-flex justify-center align-center gap-1">
+
+                                        <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                                                       Color="Color.Primary"
+                                                       Size="Size.Small"
+                                                       Variant="Variant.Outlined"
+                                                       Title="دەستکاری"
+                                                       OnClick="() => PrepareEdit(context)" />
+
+
+                                        <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                                                       Color="Color.Error"
+                                                       Size="Size.Small"
+                                                       Variant="Variant.Outlined"
+                                                       Title="سڕینەوە"
+                                                       OnClick="() => DeleteUnit(context.Id)" />
+
+                                    </div>
+
+                                </MudTd>
+
+                            </RowTemplate>
+
+
+                            <!-- Empty -->
+
+                            <NoRecordsContent>
+
+                                <div class="pa-8 d-flex flex-column align-center">
+
+                                    <MudIcon Icon="@Icons.Material.Filled.Straighten"
+                                             Size="Size.Large"
+                                             Class="mb-3" />
+
+                                    <MudText Typo="Typo.body1"
+                                             Class="font-weight-bold">
+
+                                        هیچ یەکەیەک نییە
+
+                                    </MudText>
+
+                                    <MudText Typo="Typo.caption"
+                                             Color="Color.Secondary">
+
+                                        یەکەیەکی نوێ زیاد بکە بۆ دەستپێکردن
+
+                                    </MudText>
+
+                                </div>
+
+                            </NoRecordsContent>
+
+                        </MudTable>
+
+                    </MudPaper>
+
+                </MudItem>
+
+            </MudGrid>
+
+        </DialogContent>
+
+
+        <!-- ========================= -->
+        <!-- DIALOG ACTIONS -->
+        <!-- ========================= -->
+
+        <DialogActions>
+
+            <MudButton Variant="Variant.Text"
+                       Color="Color.Default"
+                       StartIcon="@Icons.Material.Filled.Close"
+                       OnClick="Close">
+
+                داخستن
+
+            </MudButton>
+
+        </DialogActions>
+
+    </MudDialog>
+
+</MudRTLProvider>
+
+
+@code {
+
+    // =========================
+    // STATE
+    // =========================
+
+    private bool _isLoading = true;
+
+    private bool _isEditMode = false;
+
+    private Guid _selectedUnitId;
+
+
+    // =========================
+    // ALERT
+    // =========================
+
+    private string? _alertMessage;
+
+    private Severity _alertSeverity = Severity.Info;
+
+
+    // =========================
+    // DIALOG
+    // =========================
+
+    [CascadingParameter]
+    private IMudDialogInstance MudDialog { get; set; } = null!;
+
+
+    // =========================
+    // DATA
+    // =========================
+
+    private List<UnitDto> _units = new();
+
+
+    private CreateUnitDto _model = new()
+    {
+        Name = string.Empty,
+        Symbol = string.Empty,
+        IsActive = true
+    };
+
+
+    // =========================
+    // INITIALIZATION
+    // =========================
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadUnits();
+    }
+
+
+    // =========================
+    // LOAD UNITS
+    // =========================
+
+    private async Task LoadUnits()
+    {
+        _isLoading = true;
+
+        try
+        {
+            _units = await UnitService
+                .GetAllUnitsAsync();
+        }
+        catch (Exception ex)
+        {
+            ShowAlert(
+                $"هەڵە لە وەرگرتنی یەکەکان: {ex.Message}",
+                Severity.Error);
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+
+    // =========================
+    // SAVE UNIT
+    // =========================
+
+    private async Task SaveUnit()
+    {
+        ClearAlert();
+
+
+        if (string.IsNullOrWhiteSpace(_model.Name))
+        {
+            ShowAlert(
+                "تکایە ناوی یەکە بنووسە",
+                Severity.Warning);
+
+            return;
+        }
+
+
+        try
+        {
+            if (_isEditMode)
+            {
+                var updateDto = new UpdateUnitDto
+                {
+                    Name = _model.Name,
+                    Symbol = _model.Symbol,
+                    IsActive = _model.IsActive
+                };
+
+
+                await UnitService.UpdateUnitAsync(
+                    _selectedUnitId,
+                    updateDto);
+
+
+                ShowAlert(
+                    "یەکە بە سەرکەوتوویی نوێ کرایەوە",
+                    Severity.Success);
+
+
+                _isEditMode = false;
+            }
+            else
+            {
+                await UnitService.CreateUnitAsync(
+                    _model);
+
+
+                ShowAlert(
+                    "یەکە بە سەرکەوتوویی زیاد کرا",
+                    Severity.Success);
+            }
+
+
+            ResetForm();
+
+            await LoadUnits();
+        }
+        catch (InvalidOperationException ex)
+        {
+            // گرتنی هەڵەی دووبارەبوونەوەی ناو و نیشاندانی وەک ئاگاداری
+            ShowAlert(ex.Message, Severity.Warning);
+        }
+        catch (Exception ex)
+        {
+            ShowAlert(
+                $"هەڵە: {ex.Message}",
+                Severity.Error);
+        }
+    }
+
+
+    // =========================
+    // PREPARE EDIT
+    // =========================
+
+    private void PrepareEdit(UnitDto unit)
+    {
+        ClearAlert();
+
+        _isEditMode = true;
+
+        _selectedUnitId = unit.Id;
+
+        _model = new CreateUnitDto
+        {
+            Name = unit.Name,
+            Symbol = unit.Symbol,
+            IsActive = unit.IsActive
+        };
+    }
+
+
+    // =========================
+    // CANCEL EDIT
+    // =========================
+
+    private void CancelEdit()
+    {
+        _isEditMode = false;
+
+        ClearAlert();
+
+        ResetForm();
+    }
+
+
+    // =========================
+    // RESET FORM
+    // =========================
+
+    private void ResetForm()
+    {
+        _model = new CreateUnitDto
+        {
+            Name = string.Empty,
+            Symbol = string.Empty,
+            IsActive = true
+        };
+    }
+
+
+    // =========================
+    // DELETE UNIT
+    // =========================
+
+    private async Task DeleteUnit(Guid id)
+    {
+        ClearAlert();
+
+
+        bool? result = await DialogService.ShowMessageBoxAsync(
+            "ئاگاداری سڕینەوە",
+            "ئایا دڵنیای لە سڕینەوەی ئەم یەکەیە؟",
+            yesText: "بەڵێ",
+            cancelText: "پاشگەزبوونەوە");
+
+
+        if (result != true)
+            return;
+
+
+        try
+        {
+            await UnitService.DeleteUnitAsync(id);
+
+            await LoadUnits();
+
+
+            ShowAlert(
+                "یەکە بە سەرکەوتوویی سڕایەوە",
+                Severity.Success);
+        }
+        catch (Exception ex)
+        {
+            ShowAlert(
+                $"هەڵە لە سڕینەوەدا: {ex.Message}",
+                Severity.Error);
+        }
+    }
+
+
+    // =========================
+    // ALERT
+    // =========================
+
+    private void ShowAlert(
+        string message,
+        Severity severity)
+    {
+        _alertMessage = message;
+        _alertSeverity = severity;
+    }
+
+
+    private void ClearAlert()
+    {
+        _alertMessage = null;
+    }
+
+
+    // =========================
+    // CLOSE
+    // =========================
+
+    private void Close()
+    {
+        MudDialog.Close(
+            DialogResult.Ok(true));
+    }
+}
+
+

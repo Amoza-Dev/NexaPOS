@@ -1,0 +1,505 @@
+﻿@page "/login"
+@attribute [AllowAnonymous]
+@layout LoginLayout
+@using Microsoft.AspNetCore.Authorization
+@using MudBlazor
+
+<PageTitle>چوونەژوورەوە — NexaPOS</PageTitle>
+
+<div class="login-page" dir="rtl">
+
+    @* Background *@
+    <div class="login-background">
+        <div class="background-shape shape-one"></div>
+        <div class="background-shape shape-two"></div>
+        <div class="background-shape shape-three"></div>
+    </div>
+
+    <MudContainer MaxWidth="MaxWidth.Medium" Class="login-container">
+
+        <MudPaper Class="login-card" Elevation="0">
+
+            @* ============ BRAND PANEL ============ *@
+            <aside class="login-brand-panel">
+
+                <div class="brand-logo">
+                    <MudIcon Icon="@Icons.Material.Filled.PointOfSale" Size="Size.Large" />
+                </div>
+
+                <MudText Typo="Typo.h4" Class="brand-title">
+                    NEXA POS
+                </MudText>
+
+                <MudText Typo="Typo.body1" Class="brand-subtitle">
+                    سیستەمی بەڕێوەبردنی مارکێت
+                </MudText>
+
+                <MudText Typo="Typo.caption" Class="brand-version">
+                    NEXA POS BY D-SOFT beta 0.1.0
+                </MudText>
+
+            </aside>
+
+            @* ============ FORM PANEL ============ *@
+            <section class="login-form-panel">
+
+                <div class="login-title-section">
+
+                    <MudText Typo="Typo.h5" Class="login-title">
+                        بەخێربێیتەوە
+                    </MudText>
+
+                    <MudText Typo="Typo.body2" Class="login-description">
+                        تکایە زانیارییەکانت بنووسە بۆ چوونەژوورەوە
+                    </MudText>
+
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+                {
+                    <MudAlert Severity="Severity.Error"
+                              Variant="Variant.Outlined"
+                              Dense="true"
+                              Class="login-error">
+                        <MudText Typo="Typo.body2">
+                            @ErrorMessage
+                        </MudText>
+                    </MudAlert>
+                }
+
+                <form method="post" action="/api/login">
+
+                    <input type="hidden" name="returnUrl" value="@ReturnUrl" />
+
+                    @* Username *@
+                    <MudTextField T="string"
+                                  Name="username"
+                                  Label="ناوی بەکارهێنەر"
+                                  @bind-Value="Username"
+                                  Required="true"
+                                  RequiredError="تکایە ناوی بەکارهێنەر بنووسە"
+                                  Variant="Variant.Outlined"
+                                  Margin="Margin.Dense"
+                                  FullWidth="true"
+                                  Size="Size.Large"
+                                  Clearable="true"
+                                  Class="login-input login-text-field" />
+
+                    @* Password *@
+                    <MudTextField T="string"
+                                  Name="password"
+                                  Label="تێپەڕەوشە"
+                                  @bind-Value="Password"
+                                  Required="true"
+                                  RequiredError="تکایە تێپەڕەوشە بنووسە"
+                                  Variant="Variant.Outlined"
+                                  Margin="Margin.Dense"
+                                  FullWidth="true"
+                                  Size="Size.Large"
+                                  InputType="@PasswordInput"
+                                  Adornment="Adornment.End"
+                                  AdornmentIcon="@PasswordInputIcon"
+                                  OnAdornmentClick="TogglePasswordVisibility"
+                                  AdornmentAriaLabel="نیشاندان یان شاردنەوەی تێپەڕەوشە"
+                                  Class="login-input login-text-field" />
+
+                    @* Options *@
+                    <div class="login-options">
+
+                        <MudCheckBox T="bool"
+                                     @bind-Value="RememberMe"
+                                     Label="لەبیرم مەکە"
+                                     Color="Color.Primary"
+                                     Dense="true" />
+
+                        <input type="hidden"
+                               name="rememberMe"
+                               value="@RememberMe.ToString().ToLowerInvariant()" />
+
+                        <MudLink Href="/Error" Class="forgot-password">
+                            تێپەڕەوشەت لەبیر چووە؟
+                        </MudLink>
+
+                    </div>
+
+                    @* Submit *@
+                    <MudButton ButtonType="ButtonType.Submit"
+                               Variant="Variant.Filled"
+                               Color="Color.Primary"
+                               FullWidth="true"
+                               Size="Size.Large"
+                               Class="login-button">
+                        <MudIcon Icon="@Icons.Material.Filled.Login" Class="button-icon" />
+                        <span>چوونەژوورەوە</span>
+                    </MudButton>
+
+                </form>
+
+                <div class="login-footer">
+                    <MudText Typo="Typo.caption">© @DateTime.Now.Year</MudText>
+                </div>
+
+            </section>
+
+        </MudPaper>
+
+    </MudContainer>
+
+</div>
+
+@code {
+
+    [SupplyParameterFromQuery]
+    private string? ReturnUrl { get; set; }
+
+
+    [SupplyParameterFromQuery]
+    private string? Error { get; set; }
+
+
+    private string Username { get; set; } = "admin";
+
+    private string Password { get; set; } = "Admin@123";
+
+
+    private bool RememberMe { get; set; } = true;
+
+
+    private bool _isPasswordVisible;
+
+
+    private InputType PasswordInput =>
+        _isPasswordVisible
+            ? InputType.Text
+            : InputType.Password;
+
+
+    private string PasswordInputIcon =>
+        _isPasswordVisible
+            ? Icons.Material.Filled.Visibility
+            : Icons.Material.Filled.VisibilityOff;
+
+
+    private string? ErrorMessage =>
+        Error switch
+        {
+            "InvalidCredentials" =>
+                "ناوی بەکارهێنەر یان تێپەڕەوشە هەڵەیە.",
+
+            _ => null
+        };
+
+
+    private void TogglePasswordVisibility()
+    {
+        _isPasswordVisible =
+            !_isPasswordVisible;
+    }
+
+}
+
+<style>
+    /* =========================================================
+       NEXA POS - LOGIN
+       Scoped to Login.razor. Colors come from the theme palette
+       (light + dark safe). ::deep is used for MudBlazor internals.
+       ========================================================= */
+
+
+    /* ---------- PAGE ---------- */
+
+    .login-page {
+        min-height: 100vh;
+        width: 100%;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        background: var(--mud-palette-background);
+        color: var(--mud-palette-text-primary);
+    }
+
+    .login-background {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        pointer-events: none;
+    }
+
+    .background-shape {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(90px);
+        opacity: .16;
+    }
+
+    .shape-one {
+        width: 440px;
+        height: 440px;
+        top: -190px;
+        right: -130px;
+        background: var(--mud-palette-primary);
+    }
+
+    .shape-two {
+        width: 360px;
+        height: 360px;
+        bottom: -160px;
+        left: -110px;
+        background: var(--mud-palette-secondary);
+    }
+
+    .shape-three {
+        width: 220px;
+        height: 220px;
+        top: 42%;
+        left: 6%;
+        background: var(--mud-palette-tertiary);
+        opacity: .08;
+    }
+
+
+    /* ---------- CARD ---------- */
+
+    .login-container {
+        position: relative;
+        z-index: 2;
+        padding: 24px;
+    }
+
+    .login-card {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1.05fr .95fr;
+        grid-template-areas: "form brand";
+        overflow: hidden;
+        border-radius: 24px;
+        background: var(--mud-palette-surface);
+        border: 1px solid var(--mud-palette-lines-default);
+        box-shadow: 0 30px 70px -24px color-mix(in srgb, var(--mud-palette-dark) 40%, transparent), 0 6px 18px -8px color-mix(in srgb, var(--mud-palette-dark) 25%, transparent);
+    }
+
+
+    /* ---------- BRAND PANEL ---------- */
+
+    .login-brand-panel {
+        grid-area: brand;
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 48px 32px;
+        text-align: center;
+        color: var(--mud-palette-primary-text);
+        background: linear-gradient(150deg, var(--mud-palette-primary), color-mix(in srgb, var(--mud-palette-primary) 50%, var(--mud-palette-secondary)));
+    }
+
+        .login-brand-panel::before,
+        .login-brand-panel::after {
+            content: "";
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            background: rgba(255, 255, 255, .09);
+        }
+
+        .login-brand-panel::before {
+            width: 280px;
+            height: 280px;
+            top: -120px;
+            right: -100px;
+        }
+
+        .login-brand-panel::after {
+            width: 200px;
+            height: 200px;
+            bottom: -90px;
+            left: -70px;
+            background: rgba(255, 255, 255, .06);
+        }
+
+        .login-brand-panel > * {
+            position: relative;
+            z-index: 1;
+        }
+
+    .brand-logo {
+        width: 72px;
+        height: 72px;
+        margin-bottom: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 22px;
+        color: inherit;
+        background: rgba(255, 255, 255, .16);
+        border: 1px solid rgba(255, 255, 255, .28);
+        backdrop-filter: blur(6px);
+    }
+
+    .brand-title {
+        font-weight: 800;
+        letter-spacing: 2px;
+        color: inherit;
+    }
+
+    .brand-subtitle {
+        color: inherit;
+        opacity: .88;
+    }
+
+    .brand-version {
+        margin-top: 28px;
+        color: inherit;
+        opacity: .7;
+    }
+
+
+    /* ---------- FORM PANEL ---------- */
+
+    .login-form-panel {
+        grid-area: form;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 44px 44px 28px;
+    }
+
+    .login-title-section {
+        margin-bottom: 26px;
+    }
+
+    .login-title {
+        font-weight: 800;
+        color: var(--mud-palette-text-primary);
+    }
+
+    .login-description {
+        margin-top: 6px;
+        color: var(--mud-palette-text-secondary);
+    }
+
+    .login-error {
+        margin-bottom: 18px;
+        border-radius: 12px;
+    }
+
+    .login-input {
+        margin-bottom: 18px;
+    }
+
+    .login-text-field ::deep .mud-input-adornment-start {
+        margin-left: 12px;
+        margin-right: 4px;
+    }
+
+    .login-text-field ::deep .mud-input-adornment-end {
+        margin-right: 4px;
+        margin-left: 4px;
+    }
+
+    .login-options {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin: 0 0 22px;
+    }
+
+    .forgot-password {
+        font-size: .82rem;
+        font-weight: 600;
+        color: var(--mud-palette-primary);
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+        .forgot-password:hover {
+            text-decoration: underline;
+        }
+
+    .login-button {
+        height: 52px;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: .95rem;
+        box-shadow: 0 10px 22px -8px color-mix(in srgb, var(--mud-palette-primary) 55%, transparent);
+        transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+        .login-button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 14px 28px -8px color-mix(in srgb, var(--mud-palette-primary) 60%, transparent);
+        }
+
+    .button-icon {
+        margin-inline-end: 8px;
+    }
+
+    .login-footer {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-top: 28px;
+        padding-top: 16px;
+        border-top: 1px solid var(--mud-palette-lines-default);
+        color: var(--mud-palette-text-secondary);
+    }
+
+
+    /* ---------- RESPONSIVE ---------- */
+
+    @@media (max-width: 900px) {
+
+        .login-card {
+            grid-template-columns: 1fr;
+            grid-template-areas:
+                "brand"
+                "form";
+        }
+
+        .login-brand-panel {
+            flex-direction: row;
+            justify-content: flex-start;
+            gap: 14px;
+            padding: 22px 26px;
+            text-align: start;
+        }
+
+        .brand-logo {
+            width: 52px;
+            height: 52px;
+            margin: 0;
+            border-radius: 16px;
+            flex-shrink: 0;
+        }
+
+        .brand-version {
+            display: none;
+        }
+
+        .login-form-panel {
+            padding: 30px 26px 22px;
+        }
+    }
+
+    @@media (max-width: 600px) {
+
+        .login-container {
+            padding: 14px;
+        }
+
+        .login-card {
+            border-radius: 20px;
+        }
+
+        .login-options {
+            align-items: flex-start;
+        }
+    }
+
+</style>

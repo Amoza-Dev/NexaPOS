@@ -1,0 +1,1232 @@
+﻿@page "/currency"
+
+@using Microsoft.AspNetCore.Authorization
+@using NexaPOS.Application.DTOs.Currency
+@using NexaPOS.Application.Interfaces
+@using NexaPOS.Web.Components.Pages.settings.Currency.Dialogs
+
+@attribute [Authorize]
+@layout MainLayout
+
+@inject ICurrencyService CurrencyService
+@inject IDialogService DialogService
+@inject ISnackbar Snackbar
+
+
+<MudRTLProvider RightToLeft="true">
+
+    <MudContainer MaxWidth="MaxWidth.ExtraExtraLarge"
+                  Class="currency-container mt-5">
+
+        <!-- ================================================= -->
+        <!-- PAGE HEADER                                       -->
+        <!-- ================================================= -->
+
+        <MudPaper Class="currency-page-header"
+                  Elevation="0"
+                  Outlined="true">
+
+            <div class="currency-title-section">
+
+                <MudAvatar Color="Color.Primary"
+                           Size="Size.Large">
+
+                    <MudIcon Icon="@Icons.Material.Filled.CurrencyExchange"
+                             Size="Size.Medium" />
+
+                </MudAvatar>
+
+                <div>
+
+                    <MudText Typo="Typo.h5"
+                             Class="font-weight-bold">
+
+                        دراوەکان
+
+                    </MudText>
+
+                    <MudText Typo="Typo.body2"
+                             Color="Color.Secondary">
+
+                        بەڕێوەبردن و ڕێکخستنی دراوەکانی سیستەم
+
+                    </MudText>
+
+                </div>
+
+            </div>
+
+
+            <MudButton Color="Color.Primary"
+                       Variant="Variant.Filled"
+                       Size="Size.Medium"
+                       StartIcon="@Icons.Material.Filled.Add"
+                       OnClick="OpenAddCurrencyDialog">
+
+                زیادکردنی دراو
+
+            </MudButton>
+
+        </MudPaper>
+
+
+        <!-- ================================================= -->
+        <!-- TOOLBAR                                           -->
+        <!-- ================================================= -->
+
+        <MudPaper Class="currency-toolbar"
+                  Elevation="0"
+                  Outlined="true">
+
+            <div class="currency-toolbar-inner">
+
+
+                <!-- SEARCH -->
+
+                <div class="currency-search">
+
+                    <MudTextField @bind-Value="searchString"
+                                  Label="گەڕان"
+                                  Placeholder="ناوی دراو یان کۆد..."
+                                  Adornment="Adornment.Start"
+                                  AdornmentIcon="@Icons.Material.Filled.Search"
+                                  Variant="Variant.Outlined"
+                                  Margin="Margin.Dense"
+                                  Immediate="true"
+                                  DebounceInterval="300"
+                                  Clearable="true"
+                                  Class="currency-search-field"
+                                  @bind-Value:after="OnSearchChanged" />
+
+                </div>
+
+
+                <!-- MANAGEMENT BUTTONS -->
+
+                <div class="currency-management-buttons">
+
+                    <MudButton Color="Color.Primary"
+                               Variant="Variant.Outlined"
+                               StartIcon="@Icons.Material.Filled.CurrencyExchange"
+                               Size="Size.Medium"
+                               Class="currency-management-button"
+                               OnClick="OpenBaseCurrencyDialog">
+
+                        دراوی سەرەکی
+
+                    </MudButton>
+
+
+                    <MudButton Color="Color.Primary"
+                               Variant="Variant.Outlined"
+                               StartIcon="@Icons.Material.Filled.CurrencyExchange"
+                               Size="Size.Medium"
+                               Class="currency-management-button"
+                               OnClick="OpenExchangeRateDialog">
+
+                        گۆڕینی نرخەکان
+
+                    </MudButton>
+
+
+                    <MudButton Color="Color.Primary"
+                               Variant="Variant.Outlined"
+                               StartIcon="@Icons.Material.Filled.History"
+                               Size="Size.Medium"
+                               Class="currency-management-button"
+                               OnClick="OpenExchangeRateHistory">
+
+                        مێژووی نرخەکان
+
+                    </MudButton>
+
+                </div>
+
+
+                <!-- SUMMARY -->
+
+                <div class="currency-summary">
+
+                    <MudChip T="string"
+                             Size="Size.Medium"
+                             Variant="Variant.Outlined"
+                             Color="Color.Primary">
+
+                        @totalRecords دراو
+
+                    </MudChip>
+
+                </div>
+
+            </div>
+
+        </MudPaper>
+
+
+        <!-- ================================================= -->
+        <!-- CURRENCY TABLE                                    -->
+        <!-- ================================================= -->
+
+        <MudPaper Elevation="0"
+                  Outlined="true"
+                  Class="currency-table-container">
+
+            <MudTable Items="@PagedCurrencies"
+                      Hover="true"
+                      Striped="true"
+                      Elevation="0"
+                      Breakpoint="Breakpoint.Sm"
+                      Loading="@_isLoading"
+                      Dense="true">
+
+
+                <!-- HEADER -->
+
+                <HeaderContent>
+
+                    <MudTh Style="width:55px; text-align:center;">
+
+                        #
+
+                    </MudTh>
+
+
+                    <MudTh>
+
+                        ناوی دراو
+
+                    </MudTh>
+
+
+                    <MudTh>
+
+                        کۆدی دراو
+
+                    </MudTh>
+
+
+                    <MudTh>
+
+                        نیشانی دراو
+
+                    </MudTh>
+
+
+                    <MudTh>
+
+                        ژمارەی خانەکان
+
+                    </MudTh>
+
+
+                    <MudTh>
+
+                        دۆخی دراو
+
+                    </MudTh>
+
+
+                    <MudTh Style="text-align:center;">
+
+                        کردارەکان
+
+                    </MudTh>
+
+                </HeaderContent>
+
+
+                <!-- LOADING -->
+
+                <LoadingContent>
+
+                    @for (int i = 0; i < 5; i++)
+                    {
+                        <MudTr>
+
+                            <MudTd>
+
+                                <MudSkeleton Animation="Animation.Wave"
+                                             Width="30px" />
+
+                            </MudTd>
+
+
+                            <MudTd>
+
+                                <MudSkeleton Animation="Animation.Wave"
+                                             Width="130px" />
+
+                            </MudTd>
+
+
+                            <MudTd>
+
+                                <MudSkeleton Animation="Animation.Wave"
+                                             Width="60px" />
+
+                            </MudTd>
+
+
+                            <MudTd>
+
+                                <MudSkeleton Animation="Animation.Wave"
+                                             Width="40px" />
+
+                            </MudTd>
+
+
+                            <MudTd>
+
+                                <MudSkeleton Animation="Animation.Wave"
+                                             Width="50px" />
+
+                            </MudTd>
+
+
+                            <MudTd>
+
+                                <MudSkeleton Animation="Animation.Wave"
+                                             Width="70px" />
+
+                            </MudTd>
+
+
+                            <MudTd>
+
+                                <MudSkeleton Animation="Animation.Wave"
+                                             Width="80px" />
+
+                            </MudTd>
+
+                        </MudTr>
+                    }
+
+                </LoadingContent>
+
+
+                <!-- ROW -->
+
+                <RowTemplate>
+
+
+                    <!-- INDEX -->
+
+                    <MudTd DataLabel="#"
+                            Style="text-align:center;">
+
+                        <MudText Typo="Typo.body2"
+                                 Color="Color.Secondary">
+
+                            @GetRowNumber(context)
+
+                        </MudText>
+
+                    </MudTd>
+
+
+                    <!-- NAME -->
+
+                    <MudTd DataLabel="دراو">
+
+                        <div class="currency-info">
+
+                            <MudAvatar Color="Color.Primary"
+                                       Size="Size.Small">
+
+                                <MudIcon Icon="@Icons.Material.Filled.CurrencyExchange"
+                                         Size="Size.Small" />
+
+                            </MudAvatar>
+
+                            <MudText Typo="Typo.body2"
+                                     Class="currency-name">
+
+                                @context.Name
+
+                            </MudText>
+
+                        </div>
+
+                    </MudTd>
+
+
+                    <!-- CODE -->
+
+                    <MudTd DataLabel="کۆد">
+
+                        <MudChip T="string"
+                                 Size="Size.Small"
+                                 Variant="Variant.Outlined"
+                                 Color="Color.Primary">
+
+                            @context.Code
+
+                        </MudChip>
+
+                    </MudTd>
+
+
+                    <!-- SYMBOL -->
+
+                    <MudTd DataLabel="نیشان">
+
+                        <MudChip T="string"
+                                 Size="Size.Small"
+                                 Variant="Variant.Outlined"
+                                 Color="Color.Default"
+                                 Class="currency-symbol-chip">
+
+                            @context.Symbol
+
+                        </MudChip>
+
+                    </MudTd>
+
+
+                    <!-- DECIMAL PLACES -->
+
+                    <MudTd DataLabel="خانەکان">
+
+                        <div class="currency-decimal">
+
+                            <MudIcon Icon="@Icons.Material.Filled.Numbers"
+                                     Size="Size.Small"
+                                     Color="Color.Secondary" />
+
+                            <MudText Typo="Typo.body2">
+
+                                @context.DecimalPlaces
+
+                            </MudText>
+
+                        </div>
+
+                    </MudTd>
+
+
+                    <!-- STATUS -->
+
+                    <MudTd DataLabel="دۆخ">
+
+                        @if (context.IsActive)
+                        {
+                            <MudChip T="string"
+                                     Size="Size.Small"
+                                     Color="Color.Success"
+                                     Variant="Variant.Filled">
+
+                                چالاک
+
+                            </MudChip>
+                        }
+                        else
+                        {
+                            <MudChip T="string"
+                                     Size="Size.Small"
+                                     Color="Color.Default"
+                                     Variant="Variant.Outlined">
+
+                                ناچالاک
+
+                            </MudChip>
+                        }
+
+                    </MudTd>
+
+
+                    <!-- ACTIONS -->
+
+                    <MudTd DataLabel="کردارەکان">
+
+                        <div class="currency-row-actions">
+
+                            <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                                           Color="Color.Primary"
+                                           Size="Size.Small"
+                                           Variant="Variant.Outlined"
+                                           Title="دەستکاری"
+                                           OnClick="@(() => EditCurrency(context))" />
+
+
+                            <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                                           Color="Color.Error"
+                                           Size="Size.Small"
+                                           Variant="Variant.Outlined"
+                                           Title="سڕینەوە"
+                                           OnClick="@(() => DeleteCurrency(context))" />
+
+                        </div>
+
+                    </MudTd>
+
+                </RowTemplate>
+
+
+                <!-- EMPTY -->
+
+                <NoRecordsContent>
+
+                    <div class="currency-empty">
+
+                        <MudAvatar Color="Color.Primary"
+                                   Size="Size.Large"
+                                   Variant="Variant.Outlined">
+
+                            <MudIcon Icon="@Icons.Material.Filled.CurrencyExchange"
+                                     Size="Size.Medium" />
+
+                        </MudAvatar>
+
+                        <MudText Typo="Typo.body1"
+                                 Color="Color.Secondary">
+
+                            هیچ دراوێک نەدۆزرایەوە
+
+                        </MudText>
+
+                    </div>
+
+                </NoRecordsContent>
+
+            </MudTable>
+
+        </MudPaper>
+
+
+        <!-- ================================================= -->
+        <!-- PAGINATION                                        -->
+        <!-- ================================================= -->
+
+        @if (totalPages > 1)
+        {
+            <div class="currency-pagination">
+
+                <MudPagination Color="Color.Primary"
+                               Count="@totalPages"
+                               Selected="@currentPage"
+                               SelectedChanged="@PageChanged"
+                               Variant="Variant.Filled" />
+
+            </div>
+        }
+
+    </MudContainer>
+
+</MudRTLProvider>
+
+
+<style>
+
+    /* =================================================
+       CONTAINER
+       ================================================= */
+
+    .currency-container {
+        padding-bottom: 24px;
+    }
+
+
+    /* =================================================
+       PAGE HEADER
+       ================================================= */
+
+    .currency-page-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        gap: 20px;
+
+        padding: 18px 20px;
+
+        margin-bottom: 18px;
+
+        border-radius: 14px;
+
+        direction: rtl;
+    }
+
+    .currency-title-section {
+        display: flex;
+        align-items: center;
+
+        gap: 14px;
+
+        direction: rtl;
+    }
+
+    .currency-title-section .mud-avatar {
+        flex-shrink: 0;
+    }
+
+    .currency-page-header .mud-button-root {
+        min-height: 40px;
+        border-radius: 9px;
+        font-weight: 600;
+    }
+
+
+    /* =================================================
+       TOOLBAR
+       ================================================= */
+
+    .currency-toolbar {
+        display: flex;
+        align-items: center;
+
+        padding: 12px;
+
+        margin-bottom: 16px;
+
+        border-radius: 12px;
+
+        direction: rtl;
+    }
+
+    .currency-toolbar-inner {
+        width: 100%;
+
+        display: flex;
+        align-items: center;
+
+        gap: 16px;
+
+        direction: rtl;
+    }
+
+
+    /* =================================================
+       SEARCH
+       ================================================= */
+
+    .currency-search {
+        width: 360px;
+        max-width: 100%;
+
+        flex-shrink: 0;
+    }
+
+    .currency-search-field {
+        width: 100%;
+    }
+
+
+    /* =================================================
+       MANAGEMENT BUTTONS
+       ================================================= */
+
+    .currency-management-buttons {
+        display: flex;
+        align-items: center;
+
+        gap: 8px;
+
+        flex-shrink: 0;
+    }
+
+    .currency-management-button {
+        min-width: 140px;
+        min-height: 40px;
+
+        border-radius: 9px;
+
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+
+    /* =================================================
+       SUMMARY
+       ================================================= */
+
+    .currency-summary {
+        flex-shrink: 0;
+
+        margin-right: auto;
+    }
+
+    .currency-summary .mud-chip {
+        min-height: 36px;
+
+        padding: 0 14px;
+
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+
+    /* =================================================
+       TABLE
+       ================================================= */
+
+    .currency-table-container {
+        overflow: hidden;
+
+        border-radius: 12px;
+    }
+
+
+    /* =================================================
+       CURRENCY INFO
+       ================================================= */
+
+    .currency-info {
+        display: flex;
+        align-items: center;
+
+        gap: 10px;
+
+        min-width: 170px;
+    }
+
+    .currency-info .mud-avatar {
+        flex-shrink: 0;
+    }
+
+    .currency-name {
+        font-weight: 600;
+    }
+
+
+    /* =================================================
+       SYMBOL
+       ================================================= */
+
+    .currency-symbol-chip {
+        min-width: 40px;
+
+        justify-content: center;
+
+        font-weight: 600;
+    }
+
+
+    /* =================================================
+       DECIMAL PLACES
+       ================================================= */
+
+    .currency-decimal {
+        display: inline-flex;
+        align-items: center;
+
+        gap: 6px;
+    }
+
+
+    /* =================================================
+       ACTIONS
+       ================================================= */
+
+    .currency-row-actions {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        gap: 6px;
+    }
+
+    .currency-row-actions .mud-icon-button {
+        border-radius: 8px;
+    }
+
+
+    /* =================================================
+       EMPTY
+       ================================================= */
+
+    .currency-empty {
+        min-height: 190px;
+
+        display: flex;
+        flex-direction: column;
+
+        align-items: center;
+        justify-content: center;
+
+        gap: 10px;
+    }
+
+    .currency-empty .mud-avatar {
+        opacity: 0.45;
+    }
+
+
+    /* =================================================
+       PAGINATION
+       ================================================= */
+
+    .currency-pagination {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        padding: 12px 0;
+
+        margin-top: 12px;
+
+        direction: ltr;
+    }
+
+
+    /* =================================================
+       TABLET
+       ================================================= */
+
+    @@media (max-width: 1100px) {
+
+        .currency-toolbar-inner {
+            flex-wrap: wrap;
+        }
+
+        .currency-search {
+            width: 360px;
+        }
+
+        .currency-management-buttons {
+            margin-right: auto;
+        }
+
+        .currency-summary {
+            width: auto;
+            margin-right: 0;
+        }
+    }
+
+
+    /* =================================================
+       SMALL TABLET
+       ================================================= */
+
+    @@media (max-width: 960px) {
+
+        .currency-toolbar-inner {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .currency-search {
+            width: 100%;
+            max-width: none;
+        }
+
+        .currency-management-buttons {
+            width: 100%;
+
+            justify-content: flex-start;
+
+            flex-wrap: wrap;
+
+            margin-right: 0;
+        }
+
+        .currency-summary {
+            width: 100%;
+        }
+
+        .currency-summary .mud-chip {
+            width: 100%;
+
+            justify-content: center;
+        }
+    }
+
+
+    /* =================================================
+       MOBILE
+       ================================================= */
+
+    @@media (max-width: 700px) {
+
+        .currency-page-header {
+            flex-direction: column;
+            align-items: stretch;
+
+            padding: 16px;
+        }
+
+        .currency-title-section {
+            justify-content: flex-start;
+        }
+
+        .currency-page-header .mud-button-root {
+            width: 100%;
+        }
+
+        .currency-management-buttons {
+            display: grid;
+
+            grid-template-columns: 1fr 1fr;
+
+            gap: 8px;
+        }
+
+        .currency-management-button {
+            width: 100%;
+            min-width: 0;
+        }
+    }
+
+
+    /* =================================================
+       SMALL MOBILE
+       ================================================= */
+
+    @@media (max-width: 450px) {
+
+        .currency-management-buttons {
+            grid-template-columns: 1fr;
+        }
+
+        .currency-info {
+            min-width: 0;
+        }
+    }
+
+</style>
+
+
+@code {
+
+    private bool _isLoading = true;
+
+    private List<CurrencyDto> Model = new();
+
+    private string searchString = string.Empty;
+
+    private int currentPage = 1;
+
+    private int pageSize = 10;
+
+    private int totalRecords;
+
+    private int totalPages = 1;
+
+
+    /* =================================================
+       PAGED DATA
+       ================================================= */
+
+    private IEnumerable<CurrencyDto> PagedCurrencies =>
+        Model
+            .Skip((currentPage - 1) * pageSize)
+            .Take(pageSize);
+
+
+    /* =================================================
+       INITIALIZE
+       ================================================= */
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadCurrenciesAsync();
+    }
+
+
+    /* =================================================
+       LOAD CURRENCIES
+       ================================================= */
+
+    private async Task LoadCurrenciesAsync()
+    {
+        _isLoading = true;
+
+        try
+        {
+            var result =
+                await CurrencyService.GetAllAsync();
+
+            if (!string.IsNullOrWhiteSpace(searchString))
+            {
+                result = result.Where(c =>
+                    (!string.IsNullOrWhiteSpace(c.Name) &&
+                     c.Name.Contains(
+                         searchString,
+                         StringComparison.OrdinalIgnoreCase))
+
+                    ||
+
+                    (!string.IsNullOrWhiteSpace(c.Code) &&
+                     c.Code.Contains(
+                         searchString,
+                         StringComparison.OrdinalIgnoreCase))
+
+                    ||
+
+                    (!string.IsNullOrWhiteSpace(c.Symbol) &&
+                     c.Symbol.Contains(
+                         searchString,
+                         StringComparison.OrdinalIgnoreCase)));
+            }
+
+            Model = result
+                .OrderBy(c => c.Code)
+                .ToList();
+
+            totalRecords = Model.Count;
+
+            totalPages = Math.Max(
+                1,
+                (int)Math.Ceiling(
+                    totalRecords / (double)pageSize));
+
+            if (currentPage > totalPages)
+            {
+                currentPage = totalPages;
+            }
+        }
+        catch (Exception ex)
+        {
+            Model = new();
+
+            totalRecords = 0;
+            totalPages = 1;
+
+            Snackbar.Add(
+                $"هەڵە لە بارکردنی دراوەکان: {ex.Message}",
+                Severity.Error);
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+
+    /* =================================================
+       SEARCH
+       ================================================= */
+
+    private async Task OnSearchChanged()
+    {
+        currentPage = 1;
+
+        await LoadCurrenciesAsync();
+    }
+
+
+    /* =================================================
+       PAGINATION
+       ================================================= */
+
+    private async Task PageChanged(int page)
+    {
+        currentPage = page;
+
+        await InvokeAsync(StateHasChanged);
+    }
+
+
+    private int GetRowNumber(CurrencyDto currency)
+    {
+        var index =
+            PagedCurrencies
+                .ToList()
+                .IndexOf(currency);
+
+        return ((currentPage - 1) * pageSize)
+               + index
+               + 1;
+    }
+
+
+    /* =================================================
+       ADD CURRENCY
+       ================================================= */
+
+    private async Task OpenAddCurrencyDialog()
+    {
+        var options = new DialogOptions
+        {
+            CloseOnEscapeKey = true,
+            MaxWidth = MaxWidth.Medium,
+            FullWidth = true,
+            Position = DialogPosition.Center,
+            BackdropClick = false
+        };
+
+        var dialog =
+            await DialogService.ShowAsync<CurrencyDialog>(
+                "زیادکردنی دراو",
+                options);
+
+        var result =
+            await dialog.Result;
+
+        if (!result.Canceled)
+        {
+            currentPage = 1;
+
+            await LoadCurrenciesAsync();
+        }
+    }
+
+
+    /* =================================================
+       EDIT CURRENCY
+       ================================================= */
+
+    private async Task EditCurrency(
+        CurrencyDto currency)
+    {
+        var modelCopy =
+            new CreateCurrencyDto
+            {
+                Code = currency.Code,
+                Name = currency.Name,
+                Symbol = currency.Symbol,
+                DecimalPlaces = currency.DecimalPlaces,
+                IsActive = currency.IsActive
+            };
+
+        var parameters =
+            new DialogParameters
+            {
+                ["Model"] = modelCopy,
+                ["CurrencyId"] = currency.Id
+            };
+
+        var options =
+            new DialogOptions
+            {
+                CloseOnEscapeKey = true,
+                MaxWidth = MaxWidth.Medium,
+                FullWidth = true,
+                Position = DialogPosition.Center,
+                BackdropClick = false
+            };
+
+        var dialog =
+            await DialogService.ShowAsync<CurrencyDialog>(
+                "دەستکاریکردنی دراو",
+                parameters,
+                options);
+
+        var result =
+            await dialog.Result;
+
+        if (!result.Canceled)
+        {
+            await LoadCurrenciesAsync();
+        }
+    }
+
+
+    /* =================================================
+       BASE CURRENCY
+       ================================================= */
+
+    private async Task OpenBaseCurrencyDialog()
+    {
+        var options =
+            new DialogOptions
+            {
+                CloseOnEscapeKey = true,
+                MaxWidth = MaxWidth.Small,
+                FullWidth = true,
+                Position = DialogPosition.Center,
+                BackdropClick = false
+            };
+
+        var dialog =
+            await DialogService.ShowAsync<BaseCurrencyDialog>(
+                "گۆڕینی دراوی سەرەکی",
+                options);
+
+        var result =
+            await dialog.Result;
+
+        if (!result.Canceled)
+        {
+            await LoadCurrenciesAsync();
+        }
+    }
+
+
+    /* =================================================
+       EXCHANGE RATE
+       ================================================= */
+
+    private async Task OpenExchangeRateDialog()
+    {
+        var options =
+            new DialogOptions
+            {
+                CloseOnEscapeKey = true,
+                MaxWidth = MaxWidth.Small,
+                FullWidth = true,
+                Position = DialogPosition.Center,
+                BackdropClick = false
+            };
+
+        var dialog =
+            await DialogService.ShowAsync<ExchangeRateDialog>(
+                "نرخی گۆڕینەوە",
+                options);
+
+        await dialog.Result;
+    }
+
+
+    /* =================================================
+       EXCHANGE RATE HISTORY
+       ================================================= */
+
+    private async Task OpenExchangeRateHistory()
+    {
+        var options =
+            new DialogOptions
+            {
+                CloseOnEscapeKey = true,
+                MaxWidth = MaxWidth.Medium,
+                FullWidth = true,
+                Position = DialogPosition.Center,
+                BackdropClick = false
+            };
+
+        var dialog =
+            await DialogService.ShowAsync<ExchangeRateHistoryDialog>(
+                "مێژووی نرخەکان",
+                options);
+
+        await dialog.Result;
+    }
+
+
+    /* =================================================
+       DELETE CURRENCY
+       ================================================= */
+
+    private async Task DeleteCurrency(
+        CurrencyDto currency)
+    {
+        bool? result =
+            await DialogService.ShowMessageBoxAsync(
+                "سڕینەوەی دراو",
+                $"ئایا دڵنیایت لە سڕینەوەی دراوی «{currency.Name}»؟",
+                yesText: "بەڵێ، بسڕەوە",
+                cancelText: "پاشگەزبوونەوە");
+
+        if (result != true)
+            return;
+
+        try
+        {
+            await CurrencyService.DeleteAsync(
+                currency.Id);
+
+            Snackbar.Add(
+                "دراوەکە بە سەرکەوتوویی سڕایەوە.",
+                Severity.Success);
+
+            await LoadCurrenciesAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add(
+                $"هەڵە لە سڕینەوەدا: {ex.Message}",
+                Severity.Error);
+        }
+    }
+
+}
+

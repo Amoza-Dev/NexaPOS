@@ -1,0 +1,8 @@
+<Solution>
+  <Project Path="NexaPOS.Application/NexaPOS.Application.csproj" />
+  <Project Path="NexaPOS.Domain/NexaPOS.Domain.csproj" />
+  <Project Path="NexaPOS.Identity/NexaPOS.Identity.csproj" />
+  <Project Path="NexaPOS.Infrastructure/NexaPOS.Infrastructure.csproj" />
+  <Project Path="NexaPOS.Tests/NexaPOS.Tests.csproj" />
+  <Project Path="NexaPOS.Web/NexaPOS.Web.csproj" />
+</Solution>

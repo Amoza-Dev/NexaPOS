@@ -1,0 +1,408 @@
+﻿@using NexaPOS.Application.DTOs.Currency
+@using NexaPOS.Application.Interfaces
+
+@inject ICurrencyService CurrencyService
+@inject ISnackbar Snackbar
+
+<MudRTLProvider RightToLeft="true">
+
+    <MudDialog>
+
+        <!-- ========================= -->
+        <!-- HEADER -->
+        <!-- ========================= -->
+
+        <TitleContent>
+
+            <div style="
+                width:100%;
+                display:flex;
+                align-items:center;
+                justify-content:flex-start;
+                direction:rtl;
+                gap:12px;">
+
+                <MudAvatar Color="Color.Primary"
+                           Size="Size.Medium">
+
+                    <MudIcon Icon="@Icons.Material.Filled.CurrencyExchange"
+                             Size="Size.Small" />
+
+                </MudAvatar>
+
+                <div style="text-align:right;">
+
+                    <MudText Typo="Typo.h6"
+                             Class="font-weight-bold">
+
+                        @(_isEditMode
+                            ? "دەستکاریکردنی دراو"
+                            : "زیادکردنی دراوی نوێ")
+
+                    </MudText>
+
+                    <MudText Typo="Typo.caption"
+                             Color="Color.Secondary">
+
+                        @(_isEditMode
+                            ? "نوێکردنەوەی زانیارییەکانی دراو"
+                            : "دروستکردن و زیادکردنی دراوێکی نوێ بۆ سیستەم")
+
+                    </MudText>
+
+                </div>
+
+            </div>
+
+        </TitleContent>
+
+
+        <!-- ========================= -->
+        <!-- CONTENT -->
+        <!-- ========================= -->
+
+        <DialogContent>
+
+            <MudPaper Class="pa-4 currency-form"
+                      Elevation="0"
+                      Outlined="true">
+
+                <!-- Name -->
+
+                <MudTextField @bind-Value="Model.Name"
+                              Label="ناوی دراو"
+                              Placeholder="بۆ نموونە: دیناری عێراقی"
+                              Variant="Variant.Outlined"
+                              Margin="Margin.Dense"
+                              Required="true"
+                              RequiredError="تکایە ناوی دراو بنووسە"
+                              Clearable="true"
+                              FullWidth="true"
+                              Disabled="@_isProcessing" />
+
+
+                <!-- Code + Symbol -->
+
+                <MudGrid Spacing="2"
+                         Class="mt-1">
+
+                    <MudItem xs="12" sm="6">
+
+                        <MudTextField @bind-Value="Model.Code"
+                                      Label="کۆدی دراو"
+                                      Placeholder="IQD"
+                                      Variant="Variant.Outlined"
+                                      Margin="Margin.Dense"
+                                      Required="true"
+                                      RequiredError="تکایە کۆدی دراو بنووسە"
+                                      Clearable="true"
+                                      FullWidth="true"
+                                      MaxLength="3"
+                                      Disabled="@_isProcessing"
+                                      HelperText="بۆ نموونە: IQD، USD، EUR" />
+
+                    </MudItem>
+
+                    <MudItem xs="12" sm="6">
+
+                        <MudTextField @bind-Value="Model.Symbol"
+                                      Label="نیشانی دراو"
+                                      Placeholder="ع.د"
+                                      Variant="Variant.Outlined"
+                                      Margin="Margin.Dense"
+                                      Required="true"
+                                      RequiredError="تکایە نیشانی دراو بنووسە"
+                                      Clearable="true"
+                                      FullWidth="true"
+                                      Disabled="@_isProcessing"
+                                      HelperText="بۆ نموونە: ع.د یان $" />
+
+                    </MudItem>
+
+                </MudGrid>
+
+
+                <!-- Decimal Places -->
+
+                <MudNumericField @bind-Value="Model.DecimalPlaces"
+                                 Label="ژمارەی خانەکانی دوای خاڵ"
+                                 HelperText="بۆ نموونە: 0 بۆ IQD یان 2 بۆ USD"
+                                 Variant="Variant.Outlined"
+                                 Margin="Margin.Dense"
+                                 Min="0"
+                                 Max="4"
+                                 Step="1"
+                                 FullWidth="true"
+                                 Disabled="@_isProcessing"
+                                 Class="mt-2" />
+
+
+                <!-- Active -->
+
+                <MudPaper Class="pa-3 mt-3"
+                          Elevation="0"
+                          Outlined="true">
+
+                    <div style="
+                        display:flex;
+                        align-items:center;
+                        justify-content:space-between;
+                        direction:rtl;">
+
+                        <div style="
+                            display:flex;
+                            align-items:center;
+                            gap:10px;">
+
+                            <MudIcon Icon="@Icons.Material.Filled.ToggleOn"
+                                     Color="Color.Success"
+                                     Size="Size.Small" />
+
+                            <div>
+
+                                <MudText Typo="Typo.body2"
+                                         Class="font-weight-bold">
+
+                                    دۆخی دراو
+
+                                </MudText>
+
+                                <MudText Typo="Typo.caption"
+                                         Color="Color.Secondary">
+
+                                    @(Model.IsActive
+                                        ? "دراو چالاکە"
+                                        : "دراو ناچالاکە")
+
+                                </MudText>
+
+                            </div>
+
+                        </div>
+
+                        <MudSwitch @bind-Value="Model.IsActive"
+                                   Color="Color.Success"
+                                   Size="Size.Small"
+                                   Disabled="@_isProcessing" />
+
+                    </div>
+
+                </MudPaper>
+
+
+                <!-- Buttons -->
+
+                <div class="d-flex gap-2 mt-4">
+
+                    <MudButton Color="Color.Primary"
+                               Variant="Variant.Filled"
+                               FullWidth="true"
+                               Disabled="@_isProcessing"
+                               StartIcon="@(_isEditMode
+                                   ? Icons.Material.Filled.Save
+                                   : Icons.Material.Filled.Add)"
+                               OnClick="SaveCurrency">
+
+                        @if (_isProcessing)
+                        {
+                            <MudProgressCircular Indeterminate="true"
+                                                 Size="Size.Small"
+                                                 Class="mr-2" />
+
+                            <span>پاشەکەوتکردن...</span>
+                        }
+                        else
+                        {
+                            <span>
+                                @(_isEditMode
+                                    ? "نوێکردنەوە"
+                                    : "زیادکردن")
+                            </span>
+                        }
+
+                    </MudButton>
+                </div>
+
+            </MudPaper>
+
+        </DialogContent>
+
+
+        <!-- ========================= -->
+        <!-- DIALOG ACTIONS -->
+        <!-- ========================= -->
+
+        <DialogActions>
+
+            <MudButton Color="Color.Default"
+                       Variant="Variant.Text"
+                       Disabled="@_isProcessing"
+                       OnClick="Close">
+
+                داخستن
+
+            </MudButton>
+
+        </DialogActions>
+
+    </MudDialog>
+
+</MudRTLProvider>
+
+
+@code {
+
+    [CascadingParameter]
+    private IMudDialogInstance MudDialog { get; set; } = null!;
+
+
+    [Parameter]
+    public CreateCurrencyDto Model { get; set; } = new();
+
+
+    [Parameter]
+    public Guid? CurrencyId { get; set; }
+
+
+    private bool _isProcessing = false;
+
+    private bool _isEditMode = false;
+
+
+    protected override void OnInitialized()
+    {
+        _isEditMode =
+            CurrencyId.HasValue &&
+            CurrencyId.Value != Guid.Empty;
+    }
+
+
+    private async Task SaveCurrency()
+    {
+        if (_isProcessing)
+            return;
+
+
+        // =========================
+        // VALIDATION
+        // =========================
+
+        if (string.IsNullOrWhiteSpace(Model.Name))
+        {
+            Snackbar.Add(
+                "تکایە ناوی دراو بنووسە.",
+                Severity.Warning);
+
+            return;
+        }
+
+
+        if (string.IsNullOrWhiteSpace(Model.Code))
+        {
+            Snackbar.Add(
+                "تکایە کۆدی دراو بنووسە.",
+                Severity.Warning);
+
+            return;
+        }
+
+
+        if (string.IsNullOrWhiteSpace(Model.Symbol))
+        {
+            Snackbar.Add(
+                "تکایە نیشانی دراو بنووسە.",
+                Severity.Warning);
+
+            return;
+        }
+
+
+        _isProcessing = true;
+
+        try
+        {
+            // =========================
+            // CREATE
+            // =========================
+
+            if (!_isEditMode)
+            {
+                Model.Name = Model.Name.Trim();
+                Model.Code = Model.Code.Trim().ToUpper();
+                Model.Symbol = Model.Symbol.Trim();
+
+                await CurrencyService.CreateAsync(Model);
+
+                Snackbar.Add(
+                    "دراوەکە بە سەرکەوتوویی زیاد کرا.",
+                    Severity.Success);
+            }
+
+            // =========================
+            // UPDATE
+            // =========================
+
+            else
+            {
+                if (!CurrencyId.HasValue ||
+                    CurrencyId.Value == Guid.Empty)
+                {
+                    Snackbar.Add(
+                        "ناسنامەی دراو دروست نییە.",
+                        Severity.Error);
+
+                    return;
+                }
+
+
+                var updateDto = new UpdateCurrencyDto
+                {
+                    Id = CurrencyId.Value,
+
+                    Name = Model.Name.Trim(),
+
+                    Code = Model.Code.Trim().ToUpper(),
+
+                    Symbol = Model.Symbol.Trim(),
+
+                    DecimalPlaces = Model.DecimalPlaces,
+
+                    IsActive = Model.IsActive
+                };
+
+
+                await CurrencyService.UpdateAsync(updateDto);
+
+
+                Snackbar.Add(
+                    "دراوەکە بە سەرکەوتوویی نوێ کرایەوە.",
+                    Severity.Success);
+            }
+
+
+            MudDialog.Close(
+                DialogResult.Ok(true));
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add(
+                $"هەڵە ڕوویدا: {ex.Message}",
+                Severity.Error);
+        }
+        finally
+        {
+            _isProcessing = false;
+        }
+    }
+
+
+    private void Close()
+    {
+        if (_isProcessing)
+            return;
+
+        MudDialog.Cancel();
+    }
+
+}
+

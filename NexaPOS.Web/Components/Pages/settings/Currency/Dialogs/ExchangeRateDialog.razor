@@ -1,0 +1,792 @@
+﻿@using MudBlazor
+@using NexaPOS.Application.DTOs.Currency
+@using NexaPOS.Application.DTOs.ExchangeRate
+@using NexaPOS.Application.Interfaces
+
+@inject IExchangeRateService ExchangeRateService
+@inject IExchangeRateHistoryService ExchangeRateHistoryService
+@inject ICurrencyService CurrencyService
+@inject ISnackbar Snackbar
+
+<MudRTLProvider RightToLeft="true">
+    <MudDialog Class="exchange-rate-dialog">
+
+        <TitleContent>
+            <div class="dialog-header" dir="rtl">
+                <div class="header-icon">
+                    <MudIcon Icon="@Icons.Material.Filled.CurrencyExchange" />
+                </div>
+
+                <div class="header-content">
+                    <MudText Typo="Typo.h6" Class="header-title">
+                        بەڕێوەبردنی نرخی گۆڕینەوە
+                    </MudText>
+
+                    <MudText Typo="Typo.caption" Class="header-subtitle">
+                        تۆمارکردن و نوێکردنەوەی نرخی نێوان دراوەکان
+                    </MudText>
+                </div>
+            </div>
+        </TitleContent>
+
+        <DialogContent>
+            <div class="exchange-content" dir="rtl">
+
+                @* FORM *@
+                <MudPaper Class="form-card" Outlined="true" Elevation="0">
+
+                    <div class="section-heading">
+                        <div>
+                            <MudText Typo="Typo.subtitle1" Class="section-title">
+                                @(isEditing ? "نوێکردنەوەی نرخ" : "تۆمارکردنی نرخی نوێ")
+                            </MudText>
+
+                            <MudText Typo="Typo.caption" Class="section-subtitle">
+                                @(isEditing
+                                    ? "تەنها دەتوانیت نرخی گۆڕینەوە بگۆڕیت."
+                                    : "دراوی سەرچاوە و دراوی بەرامبەر و نرخ دیاری بکە.")
+                            </MudText>
+                        </div>
+
+                        @if (isEditing)
+                        {
+                            <MudChip T="string"
+                                     Size="Size.Small"
+                                     Color="Color.Warning"
+                                     Variant="Variant.Outlined">
+                                دۆخی دەستکاریکردن
+                            </MudChip>
+                        }
+                        else
+                        {
+                            <MudChip T="string"
+                                     Size="Size.Small"
+                                     Color="Color.Success"
+                                     Variant="Variant.Outlined">
+                                تۆماری نوێ
+                            </MudChip>
+                        }
+                    </div>
+
+                    @if (isEditing)
+                    {
+                        <MudAlert Severity="Severity.Info"
+                                  Variant="Variant.Outlined"
+                                  Dense="true"
+                                  Class="edit-info">
+                            جفتی دراوەکان دوای تۆمارکردن ناگۆڕدرێن.
+                            بۆ جفتی دراوی نوێ، تۆمارێکی نوێ دروست بکە.
+                        </MudAlert>
+                    }
+
+                    <MudGrid Spacing="3">
+
+                        <MudItem xs="12" sm="6">
+                            <MudSelect T="Guid"
+                                       @bind-Value="model.FromCurrencyId"
+                                       Label="دراوی سەرچاوە"
+                                       Variant="Variant.Outlined"
+                                       Margin="Margin.Dense"
+                                       FullWidth="true"
+                                       Disabled="@(isEditing || isProcessing || isLoading)"
+                                       AnchorOrigin="Origin.BottomRight"
+                                       TransformOrigin="Origin.TopRight"
+                                       ToStringFunc="GetCurrencyText">
+
+                                @foreach (var currency in currencies)
+                                {
+                                    <MudSelectItem T="Guid"
+                                                   Value="@currency.Id"
+                                                   Disabled="@(!currency.IsActive)">
+                                        @currency.Name — @currency.Code
+                                    </MudSelectItem>
+                                }
+                            </MudSelect>
+                        </MudItem>
+
+                        <MudItem xs="12" sm="6">
+                            <MudSelect T="Guid"
+                                       @bind-Value="model.ToCurrencyId"
+                                       Label="دراوی بەرامبەر"
+                                       Variant="Variant.Outlined"
+                                       Margin="Margin.Dense"
+                                       FullWidth="true"
+                                       Disabled="@(isEditing || isProcessing || isLoading)"
+                                       AnchorOrigin="Origin.BottomRight"
+                                       TransformOrigin="Origin.TopRight"
+                                       ToStringFunc="GetCurrencyText">
+
+                                @foreach (var currency in currencies)
+                                {
+                                    <MudSelectItem T="Guid"
+                                                   Value="@currency.Id"
+                                                   Disabled="@(!currency.IsActive)">
+                                        @currency.Name — @currency.Code
+                                    </MudSelectItem>
+                                }
+                            </MudSelect>
+                        </MudItem>
+
+                        <MudItem xs="12">
+                            <MudNumericField T="decimal"
+                                             @bind-Value="model.Rate"
+                                             Label="نرخی گۆڕینەوە"
+                                             Variant="Variant.Outlined"
+                                             Margin="Margin.Dense"
+                                             FullWidth="true"
+                                             HideSpinButtons="true"
+                                             Disabled="@(isProcessing || isLoading)"
+                                             Adornment="Adornment.End"
+                                             AdornmentText="Rate"
+                                             Format="N6"
+                                             Min="0" />
+                        </MudItem>
+
+                    </MudGrid>
+
+                    @* RATE PREVIEW *@
+                    <div class="rate-preview">
+                        <div class="preview-icon">
+                            <MudIcon Icon="@Icons.Material.Filled.SwapHoriz" />
+                        </div>
+
+                        <div class="preview-content">
+                            <MudText Typo="Typo.caption" Class="preview-label">
+                                پوختەی نرخی گۆڕینەوە
+                            </MudText>
+
+                            <MudText Typo="Typo.body1" Class="preview-value">
+                                <span>1 @GetCurrencyCode(model.FromCurrencyId)</span>
+                                <span class="preview-equals">=</span>
+                                <span>
+                                    @model.Rate.ToString("N6")
+                                    @GetCurrencyCode(model.ToCurrencyId)
+                                </span>
+                            </MudText>
+                        </div>
+                    </div>
+
+                    @* FORM ACTIONS *@
+                    <div class="form-actions">
+
+                        <MudButton Variant="Variant.Filled"
+                                   Color="Color.Primary"
+                                   StartIcon="@(isEditing
+                                       ? Icons.Material.Filled.Save
+                                   : Icons.Material.Filled.Add)"
+                                   Disabled="@(!CanSave)"
+                                   OnClick="SaveRate">
+
+                            @if (isProcessing)
+                            {
+                                <MudProgressCircular Indeterminate="true"
+                                                     Size="Size.Small"
+                                                     Class="button-progress" />
+                                <span>چاوەڕوان بە...</span>
+                            }
+                            else
+                            {
+                                @(isEditing ? "نوێکردنەوە" : "تۆمارکردن")
+                            }
+                        </MudButton>
+
+                        @if (isEditing)
+                        {
+                            <MudButton Variant="Variant.Outlined"
+                                       Color="Color.Default"
+                                       Disabled="@isProcessing"
+                                       OnClick="CancelEdit">
+                                پاشگەزبوونەوە
+                            </MudButton>
+                        }
+
+                    </div>
+                </MudPaper>
+
+                @* REGISTERED RATES *@
+                <div class="rates-section">
+
+                    <div class="section-heading rates-heading">
+                        <div>
+                            <MudText Typo="Typo.subtitle1" Class="section-title">
+                                نرخە تۆمارکراوەکان
+                            </MudText>
+
+                            <MudText Typo="Typo.caption" Class="section-subtitle">
+                                هەموو نرخەکانی گۆڕینەوەی تۆمارکراو
+                            </MudText>
+                        </div>
+
+                        <MudChip T="string"
+                                 Size="Size.Small"
+                                 Variant="Variant.Outlined"
+                                 Color="Color.Primary">
+                            @exchangeRates.Count نرخ
+                        </MudChip>
+                    </div>
+
+                    @if (isLoading)
+                    {
+                        <div class="state-container">
+                            <MudProgressCircular Indeterminate="true"
+                                                 Color="Color.Primary" />
+                            <MudText Typo="Typo.body2">لە بارکردندایە...</MudText>
+                        </div>
+                    }
+                    else if (!exchangeRates.Any())
+                    {
+                        <div class="state-container empty-state">
+                            <MudIcon Icon="@Icons.Material.Outlined.CurrencyExchange"
+                                     Size="Size.Large" />
+                            <MudText Typo="Typo.body2">
+                                هیچ نرخی گۆڕینەوەیەک تۆمار نەکراوە.
+                            </MudText>
+                        </div>
+                    }
+                    else
+                    {
+                        <MudStack Spacing="2">
+                            @foreach (var item in exchangeRates)
+                            {
+                                <MudPaper @key="item.Id"
+                                          Class="rate-card"
+                                          Outlined="true"
+                                          Elevation="0">
+
+                                    <div class="rate-card-main">
+
+                                        <div class="currency-pair">
+                                            <MudChip T="string"
+                                                     Variant="Variant.Outlined"
+                                                     Size="Size.Small"
+                                                     Class="currency-chip">
+                                                @item.FromCurrencyCode
+                                            </MudChip>
+
+                                            <MudIcon Icon="@Icons.Material.Filled.ArrowForward"
+                                                     Size="Size.Small"
+                                                     Class="pair-arrow" />
+
+                                            <MudChip T="string"
+                                                     Variant="Variant.Outlined"
+                                                     Color="Color.Primary"
+                                                     Size="Size.Small"
+                                                     Class="currency-chip">
+                                                @item.ToCurrencyCode
+                                            </MudChip>
+                                        </div>
+
+                                        <div class="rate-value">
+                                            <MudText Typo="Typo.caption" Class="rate-caption">
+                                                نرخی گۆڕینەوە
+                                            </MudText>
+
+                                            <MudText Typo="Typo.body1" Class="rate-number">
+                                                @item.Rate.ToString("N6")
+                                            </MudText>
+                                        </div>
+
+                                    </div>
+
+                                    <MudDivider Class="card-divider" />
+
+                                    <div class="rate-card-footer">
+                                        <MudText Typo="Typo.caption" Class="created-date">
+                                            <MudIcon Icon="@Icons.Material.Outlined.CalendarToday"
+                                                     Size="Size.Small" />
+                                            @item.CreatedAt.ToString("yyyy/MM/dd")
+                                        </MudText>
+
+                                        <div class="rate-actions">
+                                            <MudTooltip Text="دەستکاریکردنی نرخ">
+                                                <MudIconButton Icon="@Icons.Material.Outlined.Edit"
+                                                               Color="Color.Primary"
+                                                               Size="Size.Small"
+                                                               Disabled="@isProcessing"
+                                                               OnClick="() => EditRate(item)" />
+                                            </MudTooltip>
+
+                                            <MudTooltip Text="سڕینەوەی نرخ">
+                                                <MudIconButton Icon="@Icons.Material.Outlined.DeleteOutline"
+                                                               Color="Color.Error"
+                                                               Size="Size.Small"
+                                                               Disabled="@isProcessing"
+                                                               OnClick="() => DeleteRate(item.Id)" />
+                                            </MudTooltip>
+                                        </div>
+                                    </div>
+
+                                </MudPaper>
+                            }
+                        </MudStack>
+                    }
+
+                </div>
+            </div>
+        </DialogContent>
+
+        <DialogActions>
+            <div class="dialog-footer">
+                <MudButton Variant="Variant.Text"
+                           Color="Color.Default"
+                           Disabled="@isProcessing"
+                           OnClick="Close">
+                    داخستن
+                </MudButton>
+            </div>
+        </DialogActions>
+
+    </MudDialog>
+</MudRTLProvider>
+
+@code {
+    [CascadingParameter]
+    private IMudDialogInstance MudDialog { get; set; } = null!;
+
+    private CreateExchangeRateDto model = new();
+
+    private List<CurrencyDto> currencies = new();
+    private List<ExchangeRateDto> exchangeRates = new();
+
+    private bool isEditing;
+    private bool isLoading;
+    private bool isProcessing;
+
+    private Guid editingId;
+
+    private bool CanSave =>
+        !isLoading &&
+        !isProcessing &&
+        model.FromCurrencyId != Guid.Empty &&
+        model.ToCurrencyId != Guid.Empty &&
+        model.FromCurrencyId != model.ToCurrencyId &&
+        model.Rate > 0;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadDataAsync();
+    }
+
+    private async Task LoadDataAsync()
+    {
+        isLoading = true;
+
+        try
+        {
+            var currencyResult = await CurrencyService.GetAllAsync();
+
+            currencies = currencyResult
+                .Where(x => x.IsActive)
+                .OrderBy(x => x.Code)
+                .ToList();
+
+            var rateResult = await ExchangeRateService.GetAllAsync();
+
+            exchangeRates = rateResult.ToList();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add(
+                $"هەڵە لە بارکردنی داتادا: {ex.Message}",
+                Severity.Error);
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private string GetCurrencyText(Guid currencyId)
+    {
+        var currency = currencies.FirstOrDefault(x => x.Id == currencyId);
+
+        return currency is null
+            ? "---"
+            : $"{currency.Name} — {currency.Code}";
+    }
+
+    private string GetCurrencyCode(Guid currencyId)
+    {
+        return currencies.FirstOrDefault(x => x.Id == currencyId)?.Code
+            ?? "---";
+    }
+
+    private async Task SaveRate()
+    {
+        if (!CanSave)
+            return;
+
+        isProcessing = true;
+
+        try
+        {
+            if (isEditing)
+            {
+                var updateDto = new UpdateExchangeRateDto
+                {
+                    Id = editingId,
+                    Rate = model.Rate
+                };
+
+                await ExchangeRateService.UpdateAsync(updateDto);
+
+                Snackbar.Add(
+                    "نرخی گۆڕینەوە بە سەرکەوتوویی نوێ کرایەوە.",
+                    Severity.Success);
+
+                isEditing = false;
+                editingId = Guid.Empty;
+            }
+            else
+            {
+                var createdRate = await ExchangeRateService.CreateAsync(model);
+
+                await ExchangeRateHistoryService.AddAsync(
+                    new CreateExchangeRateHistoryDto
+                    {
+                        ExchangeRateId = createdRate.Id,
+                        OldRate = model.Rate,
+                        NewRate = model.Rate,
+                        Note = "تۆمارکردنی سەرەتایی نرخ"
+                    });
+
+                Snackbar.Add(
+                    "نرخی گۆڕینەوە بە سەرکەوتوویی تۆمارکرا.",
+                    Severity.Success);
+            }
+
+            model = new CreateExchangeRateDto();
+
+            await LoadDataAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add(
+                $"هەڵە ڕوویدا: {ex.Message}",
+                Severity.Error);
+        }
+        finally
+        {
+            isProcessing = false;
+        }
+    }
+
+    private void EditRate(ExchangeRateDto rate)
+    {
+        if (isProcessing)
+            return;
+
+        isEditing = true;
+        editingId = rate.Id;
+
+        model = new CreateExchangeRateDto
+        {
+            FromCurrencyId = rate.FromCurrencyId,
+            ToCurrencyId = rate.ToCurrencyId,
+            Rate = rate.Rate
+        };
+    }
+
+    private void CancelEdit()
+    {
+        if (isProcessing)
+            return;
+
+        isEditing = false;
+        editingId = Guid.Empty;
+        model = new CreateExchangeRateDto();
+    }
+
+    private async Task DeleteRate(Guid id)
+    {
+        if (isProcessing)
+            return;
+
+        isProcessing = true;
+
+        try
+        {
+            await ExchangeRateService.DeleteAsync(id);
+
+            if (editingId == id)
+            {
+                isEditing = false;
+                editingId = Guid.Empty;
+                model = new CreateExchangeRateDto();
+            }
+
+            Snackbar.Add(
+                "نرخەکە بە سەرکەوتوویی سڕایەوە.",
+                Severity.Success);
+
+            await LoadDataAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add(
+                $"هەڵە لە سڕینەوەدا: {ex.Message}",
+                Severity.Error);
+        }
+        finally
+        {
+            isProcessing = false;
+        }
+    }
+
+    private void Close()
+    {
+        if (isProcessing)
+            return;
+
+        MudDialog.Close();
+    }
+}
+
+<style>
+    .exchange-rate-dialog {
+        direction: rtl;
+    }
+
+    .dialog-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 4px 2px;
+    }
+
+    .header-icon {
+        width: 44px;
+        height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        border-radius: 12px;
+        background: var(--mud-palette-primary-hover);
+        color: var(--mud-palette-primary);
+    }
+
+    .header-content {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .header-title,
+    .section-title {
+        font-weight: 700;
+    }
+
+    .header-subtitle,
+    .section-subtitle {
+        color: var(--mud-palette-text-secondary);
+    }
+
+    .exchange-content {
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+        padding-top: 4px;
+    }
+
+    .form-card {
+        padding: 18px;
+        border-radius: 14px;
+    }
+
+    .section-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+
+    .edit-info {
+        margin-bottom: 16px;
+        border-radius: 9px;
+    }
+
+    .rate-preview {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 16px;
+        padding: 12px 14px;
+        border: 1px solid var(--mud-palette-divider);
+        border-radius: 10px;
+        background: var(--mud-palette-background-gray);
+    }
+
+    .preview-icon {
+        width: 34px;
+        height: 34px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        border-radius: 9px;
+        background: var(--mud-palette-primary-hover);
+        color: var(--mud-palette-primary);
+    }
+
+    .preview-content {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+    }
+
+    .preview-label,
+    .rate-caption {
+        color: var(--mud-palette-text-secondary);
+    }
+
+    .preview-value {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        direction: ltr;
+        font-weight: 700;
+    }
+
+    .preview-equals {
+        color: var(--mud-palette-text-secondary);
+    }
+
+    .form-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 18px;
+    }
+
+        .form-actions .mud-button-root {
+            min-width: 120px;
+            border-radius: 9px;
+        }
+
+    .button-progress {
+        margin-inline-end: 8px;
+    }
+
+    .rates-section {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .rates-heading {
+        margin-bottom: 2px;
+    }
+
+    .rate-card {
+        padding: 13px 15px;
+        border-radius: 11px;
+        transition: border-color 0.15s ease;
+    }
+
+        .rate-card:hover {
+            border-color: var(--mud-palette-primary);
+        }
+
+    .rate-card-main,
+    .rate-card-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .currency-pair {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .currency-chip {
+        font-weight: 700;
+    }
+
+    .pair-arrow {
+        color: var(--mud-palette-text-secondary);
+    }
+
+    .rate-value {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+    }
+
+    .rate-number {
+        direction: ltr;
+        font-weight: 700;
+    }
+
+    .card-divider {
+        margin: 10px 0;
+    }
+
+    .created-date {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--mud-palette-text-secondary);
+    }
+
+    .rate-actions {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+    }
+
+    .state-container {
+        min-height: 150px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        color: var(--mud-palette-text-secondary);
+    }
+
+    .empty-state {
+        border: 1px dashed var(--mud-palette-divider);
+        border-radius: 12px;
+    }
+
+    .dialog-footer {
+        width: 100%;
+        display: flex;
+        justify-content: flex-start;
+        padding: 0 12px;
+    }
+
+    @@media (max-width: 600px) {
+        .form-card {
+            padding: 13px;
+        }
+
+        .section-heading {
+            align-items: flex-start;
+        }
+
+        .form-actions {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+            .form-actions .mud-button-root {
+                width: 100%;
+            }
+
+        .rate-card-main {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .rate-value {
+            align-items: flex-start;
+        }
+    }
+</style>

@@ -1,0 +1,146 @@
+﻿@using MudBlazor
+
+@inject NavigationManager Navigation
+
+<MudMenu Icon="@Icons.Material.Filled.Person4"
+         Color="Color.Inherit"
+         AriaLabel="Open user menu"
+         Dense="true"
+         AnchorOrigin="Origin.BottomRight"
+         TransformOrigin="Origin.TopRight">
+
+    <!-- User Header -->
+
+    <MudMenuItem Disabled="true">
+
+        <div class="nexa-user-menu-header">
+
+            <MudAvatar Color="Color.Primary"
+                       Size="Size.Medium">
+
+                @UserInitials
+
+            </MudAvatar>
+
+            <div class="nexa-user-info">
+
+                <MudText Typo="Typo.subtitle1"
+                         Class="font-weight-bold">
+
+                    @UserName
+
+                </MudText>
+
+                <MudText Typo="Typo.caption">
+
+                    @UserRole
+
+                </MudText>
+
+            </div>
+
+        </div>
+
+    </MudMenuItem>
+
+
+    <MudDivider />
+
+
+    <!-- Account -->
+
+    <MudMenuItem>
+
+        <div class="menu-item">
+
+            <MudIcon Icon="@Icons.Material.Filled.Person4"
+                     Size="Size.Small" />
+
+            <span>
+                هەژمار
+            </span>
+
+        </div>
+
+    </MudMenuItem>
+
+
+    <!-- Settings -->
+
+    <MudMenuItem>
+
+        <div class="menu-item">
+
+            <MudIcon Icon="@Icons.Material.Filled.Settings"
+                     Size="Size.Small" />
+
+            <span>
+                ڕێکخستنەکان
+            </span>
+
+        </div>
+
+    </MudMenuItem>
+
+
+    <!-- Change Password -->
+
+    <MudMenuItem>
+
+        <div class="menu-item">
+
+            <MudIcon Icon="@Icons.Material.Filled.Lock"
+                     Size="Size.Small" />
+
+            <span>
+                گۆڕینی وشەی نهێنی
+            </span>
+
+        </div>
+
+    </MudMenuItem>
+
+
+    <MudDivider />
+
+
+    <!-- Logout -->
+
+    <MudMenuItem OnClick="Logout">
+
+        <div class="menu-item">
+
+            <MudIcon Icon="@Icons.Material.Filled.Logout"
+                     Color="Color.Error"
+                     Size="Size.Small" />
+
+            <span>
+                چوونەدەرەوە
+            </span>
+
+        </div>
+
+    </MudMenuItem>
+
+</MudMenu>
+
+
+@code {
+
+    [Parameter]
+    public string UserName { get; set; } = "بەکارهێنەر";
+
+    [Parameter]
+    public string UserRole { get; set; } = "بەکارهێنەر";
+
+    [Parameter]
+    public string UserInitials { get; set; } = "NX";
+
+
+    private void Logout()
+    {
+        Navigation.NavigateTo(
+            "/api/logout",
+            forceLoad: true);
+    }
+}

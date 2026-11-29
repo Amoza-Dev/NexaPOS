@@ -1,0 +1,244 @@
+﻿@using NexaPOS.Application.Interfaces
+
+@inject IUserBranchService UserBranchService
+
+<MudNavMenu Class="nexa-nav">
+
+    @* Home *@
+    <MudNavLink Href="/"
+                Match="NavLinkMatch.All"
+                Icon="@Icons.Material.Filled.Dashboard">
+        سەرەکی
+    </MudNavLink>
+
+    @* Sales *@
+    <MudNavGroup Title="فرۆشتن"
+                 Icon="@Icons.Material.Filled.PointOfSale">
+
+        <MudNavLink Href="/sales"
+                    Match="NavLinkMatch.Prefix"
+                    Icon="@Icons.Material.Filled.AddShoppingCart">
+            فرۆشتنی نوێ
+        </MudNavLink>
+
+        <MudNavLink Href="/orders"
+                    Match="NavLinkMatch.Prefix"
+                    Icon="@Icons.Material.Filled.ReceiptLong">
+            فاکتۆرەکان
+        </MudNavLink>
+
+        <MudNavLink Href="/sales/returns"
+                    Match="NavLinkMatch.Prefix"
+                    Icon="@Icons.Material.Filled.AssignmentReturn">
+            گەڕاندنەوە
+        </MudNavLink>
+
+    </MudNavGroup>
+
+    @* Inventory *@
+    <MudNavGroup Title="کۆگا"
+                 Icon="@Icons.Material.Filled.Inventory2">
+
+        <MudNavLink Href="/products"
+                    Match="NavLinkMatch.Prefix"
+                    Icon="@Icons.Material.Filled.Inventory">
+            بەرهەمەکان
+        </MudNavLink>
+
+        <MudNavLink Href="/inventory"
+                    Match="NavLinkMatch.Prefix"
+                    Icon="@Icons.Material.Filled.Warehouse">
+            کۆگا
+        </MudNavLink>
+
+        <MudNavLink Href="/inventory/movements"
+                    Match="NavLinkMatch.Prefix"
+                    Icon="@Icons.Material.Filled.SwapVert">
+            جوڵەی کۆگا
+        </MudNavLink>
+
+        <MudNavLink Href="/inventory/low-stock"
+                    Match="NavLinkMatch.Prefix"
+                    Icon="@Icons.Material.Filled.WarningAmber">
+            کاڵای کەم
+        </MudNavLink>
+
+    </MudNavGroup>
+
+    @* Purchases *@
+    <MudNavGroup Title="کڕین"
+                 Icon="@Icons.Material.Filled.ShoppingBag">
+
+        <MudNavLink Href="/purchases"
+                    Match="NavLinkMatch.Prefix"
+                    Icon="@Icons.Material.Filled.LocalShipping">
+            کڕینەکان
+        </MudNavLink>
+
+        <MudNavLink Href="/suppliers"
+                    Match="NavLinkMatch.Prefix"
+                    Icon="@Icons.Material.Filled.Business">
+            دابینکەرەکان
+        </MudNavLink>
+
+        <MudNavLink Href="/purchase-debts"
+                    Match="NavLinkMatch.Prefix"
+                    Icon="@Icons.Material.Filled.RequestQuote">
+            قەرزی کڕین
+        </MudNavLink>
+
+    </MudNavGroup>
+
+    @* Customers *@
+    <MudNavGroup Title="کڕیاران"
+                 Icon="@Icons.Material.Filled.People">
+
+        <MudNavLink Href="/customers"
+                    Match="NavLinkMatch.Prefix"
+                    Icon="@Icons.Material.Filled.Person">
+            کڕیارەکان
+        </MudNavLink>
+
+        <MudNavLink Href="/customer-debts"
+                    Match="NavLinkMatch.Prefix"
+                    Icon="@Icons.Material.Filled.AccountBalanceWallet">
+            قەرزی کڕیاران
+        </MudNavLink>
+
+    </MudNavGroup>
+
+    @* Accounts *@
+    <MudNavGroup Title="حیسابەکان"
+                 Icon="@Icons.Material.Filled.AccountBalance">
+
+        <MudNavLink Href="/accounts"
+                    Match="NavLinkMatch.Prefix"
+                    Icon="@Icons.Material.Filled.AccountBalanceWallet">
+            حیسابەکان
+        </MudNavLink>
+
+        <MudNavLink Href="/account-statement"
+                    Match="NavLinkMatch.Prefix"
+                    Icon="@Icons.Material.Filled.ReceiptLong">
+            کەشفی حیساب
+        </MudNavLink>
+
+    </MudNavGroup>
+
+    @* CashBox *@
+    <MudNavGroup Title="پارە و خەزێنە"
+                 Icon="@Icons.Material.Filled.Wallet">
+
+        <MudNavLink Href="/cashboxes"
+                    Match="NavLinkMatch.Prefix"
+                    Icon="@Icons.Material.Filled.PointOfSale">
+            خەزێنەکان
+        </MudNavLink>
+
+        <MudNavLink Href="/cashbox-transactions"
+                    Match="NavLinkMatch.Prefix"
+                    Icon="@Icons.Material.Filled.ReceiptLong">
+            کەشفی خەزێنە
+        </MudNavLink>
+
+        <MudNavLink Href="/reconciliation"
+                    Match="NavLinkMatch.Prefix"
+                    Icon="@Icons.Material.Filled.Balance">
+            مانەوەی خەزێنە
+        </MudNavLink>
+
+        <MudNavLink Href="/cash-transfers"
+                    Match="NavLinkMatch.Prefix"
+                    Icon="@Icons.Material.Filled.SwapHoriz">
+            گواستنەوەی پارە
+        </MudNavLink>
+
+        <MudNavLink Href="/cash-outin"
+                    Match="NavLinkMatch.Prefix"
+                    Icon="@Icons.Material.Filled.Payments">
+            چالاکییەکانی پارە
+        </MudNavLink>
+
+    </MudNavGroup>
+
+    @* Reports *@
+    <MudNavGroup Title="ڕاپۆرتەکان"
+                 Icon="@Icons.Material.Filled.Assessment">
+
+        <MudNavLink Href="/reports/sales"
+                    Match="NavLinkMatch.Prefix"
+                    Icon="@Icons.Material.Filled.BarChart">
+            ڕاپۆرتی فرۆشتن
+        </MudNavLink>
+
+        <MudNavLink Href="/reports/inventory"
+                    Match="NavLinkMatch.Prefix"
+                    Icon="@Icons.Material.Filled.Inventory2">
+            ڕاپۆرتی کۆگا
+        </MudNavLink>
+
+        <MudNavLink Href="/reports/profit"
+                    Match="NavLinkMatch.Prefix"
+                    Icon="@Icons.Material.Filled.TrendingUp">
+            قازانج
+        </MudNavLink>
+
+        <MudNavLink Href="/reports/cash"
+                    Match="NavLinkMatch.Prefix"
+                    Icon="@Icons.Material.Filled.QueryStats">
+            ڕاپۆرتی خەزێنە
+        </MudNavLink>
+
+    </MudNavGroup>
+
+    <MudDivider Class="nexa-nav-divider" />
+
+    @* Settings *@
+    <MudNavGroup Title="ڕێکخستنەکان"
+                 Icon="@Icons.Material.Filled.Settings">
+
+        @if (IsAdmin)
+        {
+            <MudNavLink Href="/branches"
+                        Match="NavLinkMatch.Prefix"
+                        Icon="@Icons.Material.Filled.AccountTree">
+                لقەکان
+            </MudNavLink>
+        }
+
+        <MudNavLink Href="/storehouse"
+                    Match="NavLinkMatch.Prefix"
+                    Icon="@Icons.Material.Filled.Warehouse">
+            کۆگاکان
+        </MudNavLink>
+
+        <MudNavLink Href="/shifts"
+                    Match="NavLinkMatch.Prefix"
+                    Icon="@Icons.Material.Filled.Schedule">
+            شەفتەکان
+        </MudNavLink>
+
+        <MudNavLink Href="/users"
+                    Match="NavLinkMatch.Prefix"
+                    Icon="@Icons.Material.Filled.ManageAccounts">
+            بەکارهێنەران
+        </MudNavLink>
+
+        <MudNavLink Href="/currency"
+                    Match="NavLinkMatch.Prefix"
+                    Icon="@Icons.Material.Filled.CurrencyExchange">
+            دراوەکان
+        </MudNavLink>
+
+    </MudNavGroup>
+
+</MudNavMenu>
+
+@code {
+    private bool IsAdmin;
+
+    protected override async Task OnInitializedAsync()
+    {
+        IsAdmin = await UserBranchService.IsAdminAsync();
+    }
+}

@@ -1,0 +1,372 @@
+﻿@page "/"
+
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
+
+@layout MainLayout
+
+<PageTitle>سەرەکی — NexaPOS</PageTitle>
+
+<MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="pa-0">
+
+    @* ===================== HERO ===================== *@
+    <MudPaper Elevation="0" Class="home-hero pa-6 pa-md-10 rounded-xl mb-5">
+
+        <MudGrid AlignItems="AlignItems.Center" Spacing="4">
+
+            <MudItem xs="12" md="8">
+                <MudStack Spacing="3">
+
+                    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                        <MudIcon Icon="@Icons.Material.Filled.WavingHand" Size="Size.Medium" Class="home-hero-wave" />
+                        <MudText Typo="Typo.overline" Class="home-hero-eyebrow">
+                            NEXAPOS MANAGEMENT SYSTEM
+                        </MudText>
+                    </MudStack>
+
+                    <MudText Typo="Typo.h3" Class="home-hero-title">
+                        بەخێربێیت بۆ NexaPOS
+                    </MudText>
+
+                    <MudText Typo="Typo.body1" Class="home-hero-text">
+                        سیستەمی بەڕێوەبردنی فرۆشتن و کۆگا لە قۆناغی گەشەپێدان و تاقیکردنەوەدایە.
+                        لێرەوە دەتوانیت دۆخی پەرەپێدان و ئامادەبوونی پێکهاتە سەرەکییەکانی سیستەمەکە ببینیت.
+                    </MudText>
+
+                    <MudStack Row="true" Wrap="Wrap.Wrap" Spacing="2">
+                        <MudChip T="string" Color="Color.Warning" Variant="Variant.Filled"
+                                 Icon="@Icons.Material.Filled.Code">
+                            قۆناغی گەشەپێدان
+                        </MudChip>
+                        <MudChip T="string" Color="Color.Success" Variant="Variant.Filled"
+                                 Icon="@Icons.Material.Filled.Lock">
+                            چوونەژوورەوە پشتڕاست کراوەتەوە
+                        </MudChip>
+                    </MudStack>
+
+                </MudStack>
+            </MudItem>
+
+            <MudItem xs="12" md="4">
+                <div class="home-hero-mark">
+                    <MudIcon Icon="@Icons.Material.Filled.PointOfSale" Class="home-hero-mark-icon" />
+                    <MudText Typo="Typo.h6" Class="home-hero-mark-title">NexaPOS</MudText>
+                    <MudText Typo="Typo.caption" Class="home-hero-mark-sub">Retail Management System</MudText>
+                </div>
+            </MudItem>
+
+        </MudGrid>
+    </MudPaper>
+
+    @* ===================== NOTICE ===================== *@
+    <MudAlert Severity="Severity.Warning"
+              Variant="Variant.Outlined"
+              Icon="@Icons.Material.Filled.Engineering"
+              Class="rounded-xl mb-5 pa-4">
+
+        <MudText Typo="Typo.subtitle1" Class="font-weight-bold mb-1">
+            ئاگاداری: سیستەم لە قۆناغی گەشەپێداندایە
+        </MudText>
+
+        <MudText Typo="Typo.body2" Style="line-height:1.9;">
+            NexaPOS هێشتا لە قۆناغی دروستکردن و تاقیکردنەوەدایە.
+            هەندێک بەش لەوانەیە تەواو نەبن یان هێشتا پێویستیان بە تاقیکردنەوە هەبێت.
+            داتاکانی تاقیکردنەوە نابێت بە داتای کۆتایی و بەرهەمهێنان دابنرێن.
+        </MudText>
+
+    </MudAlert>
+
+    @* ===================== STATUS + ROADMAP ===================== *@
+    <MudGrid Spacing="4">
+
+        @* ---------- Status board ---------- *@
+        <MudItem xs="12" lg="7">
+
+            <MudPaper Elevation="0" Outlined="true" Class="rounded-xl h-100 overflow-hidden">
+
+                <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="pa-5">
+                    <MudAvatar Color="Color.Primary" Variant="Variant.Outlined" Size="Size.Medium">
+                        <MudIcon Icon="@Icons.Material.Filled.Dashboard" />
+                    </MudAvatar>
+                    <MudStack Spacing="0">
+                        <MudText Typo="Typo.h6" Class="font-weight-bold">دۆخی ئێستای سیستەم</MudText>
+                        <MudText Typo="Typo.body2" Color="Color.Secondary">
+                            ئامادەبوونی بەشە سەرەکییەکان
+                        </MudText>
+                    </MudStack>
+                </MudStack>
+
+                @foreach (var item in _statuses)
+                {
+                    <MudDivider />
+
+                    <div class="home-status-row">
+
+                        <MudAvatar Color="@item.Color" Variant="Variant.Outlined" Size="Size.Large">
+                            <MudIcon Icon="@item.Icon" />
+                        </MudAvatar>
+
+                        <div class="home-status-body">
+
+                            <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween"
+                                      Wrap="Wrap.Wrap" Spacing="2">
+                                <MudText Typo="Typo.subtitle1" Class="font-weight-bold">@item.Title</MudText>
+                                <MudChip T="string" Color="@item.Color" Size="Size.Small" Variant="Variant.Filled">
+                                    @item.Badge
+                                </MudChip>
+                            </MudStack>
+
+                            <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mt-1">
+                                @item.Description
+                            </MudText>
+
+                            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1" Class="mt-2">
+                                <MudIcon Icon="@item.StateIcon" Color="@item.Color" Size="Size.Small" />
+                                <MudText Typo="Typo.body2" Class="font-weight-medium">@item.State</MudText>
+                            </MudStack>
+
+                        </div>
+                    </div>
+                }
+
+            </MudPaper>
+
+        </MudItem>
+
+        @* ---------- Roadmap ---------- *@
+        <MudItem xs="12" lg="5">
+
+            <MudPaper Elevation="0" Outlined="true" Class="rounded-xl h-100 pa-5">
+
+                <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="mb-4">
+                    <MudAvatar Color="Color.Primary" Variant="Variant.Outlined" Size="Size.Medium">
+                        <MudIcon Icon="@Icons.Material.Filled.Route" />
+                    </MudAvatar>
+                    <MudStack Spacing="0">
+                        <MudText Typo="Typo.h6" Class="font-weight-bold">قۆناغەکانی پڕۆژە</MudText>
+                        <MudText Typo="Typo.body2" Color="Color.Secondary">
+                            ڕێڕەوی گەشەپێدان تا گەیشتن بە وەشانی ئامادەی بەکارهێنان
+                        </MudText>
+                    </MudStack>
+                </MudStack>
+
+                <MudTimeline TimelinePosition="TimelinePosition.Start">
+
+                    @foreach (var step in _roadmap)
+                    {
+                        <MudTimelineItem Color="@step.Color"
+                                         Size="Size.Small"
+                                         Variant="@(step.IsCurrent ? Variant.Filled : Variant.Outlined)">
+
+                            <MudStack Spacing="1">
+
+                                <MudText Typo="Typo.subtitle1" Class="font-weight-bold">@step.Title</MudText>
+
+                                <div>
+                                    <MudChip T="string" Color="@step.Color" Size="Size.Small" Variant="Variant.Outlined">
+                                        @step.Badge
+                                    </MudChip>
+                                </div>
+
+                                <MudText Typo="Typo.body2" Color="Color.Secondary">@step.Description</MudText>
+
+                            </MudStack>
+
+                        </MudTimelineItem>
+                    }
+
+                </MudTimeline>
+
+            </MudPaper>
+
+        </MudItem>
+
+    </MudGrid>
+
+    @* ===================== FOOTER ===================== *@
+    <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween"
+              Wrap="Wrap.Wrap" Class="mt-6 mb-2 px-1">
+
+        <MudText Typo="Typo.caption" Color="Color.Secondary">
+            © @DateTime.Now.Year NexaPOS — Retail Management System
+        </MudText>
+
+        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
+            <MudIcon Icon="@Icons.Material.Filled.FiberManualRecord" Color="Color.Warning" Style="font-size:10px;" />
+            <MudText Typo="Typo.caption" Color="Color.Secondary">وەشانی گەشەپێدان</MudText>
+        </MudStack>
+
+    </MudStack>
+
+</MudContainer>
+
+<style>
+
+    /* ===== HERO: theme-aware (works in light + dark) ===== */
+
+    .home-hero {
+        position: relative;
+        overflow: hidden;
+        color: var(--mud-palette-primary-text);
+        background: var(--mud-palette-primary);
+        box-shadow: 0 18px 40px -16px color-mix(in srgb, var(--mud-palette-primary) 55%, transparent);
+    }
+
+        .home-hero::before,
+        .home-hero::after {
+            content: "";
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            background: rgba(255, 255, 255, .08);
+        }
+
+        .home-hero::before {
+            width: 340px;
+            height: 340px;
+            top: -150px;
+            inset-inline-end: -90px;
+        }
+
+        .home-hero::after {
+            width: 200px;
+            height: 200px;
+            bottom: -90px;
+            inset-inline-start: 30%;
+            background: rgba(255, 255, 255, .05);
+        }
+
+        .home-hero > * {
+            position: relative;
+            z-index: 1;
+        }
+
+    .home-hero-title {
+        font-weight: 800;
+        color: inherit;
+        line-height: 1.35;
+    }
+
+    .home-hero-text {
+        color: inherit;
+        opacity: .88;
+        line-height: 2;
+        max-width: 62ch;
+    }
+
+    .home-hero-eyebrow {
+        color: inherit;
+        opacity: .75;
+        letter-spacing: 1px;
+    }
+
+    .home-hero-wave {
+        color: #fcd34d;
+    }
+
+    .home-hero-mark {
+        min-height: 200px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        border-radius: 24px;
+        background: rgba(255, 255, 255, .12);
+        border: 1px solid rgba(255, 255, 255, .24);
+        backdrop-filter: blur(6px);
+    }
+
+    .home-hero-mark-icon {
+        font-size: 76px !important;
+        width: 76px;
+        height: 76px;
+        color: inherit;
+        opacity: .95;
+    }
+
+    .home-hero-mark-title {
+        color: inherit;
+        font-weight: 800;
+    }
+
+    .home-hero-mark-sub {
+        color: inherit;
+        opacity: .75;
+    }
+
+    /* ===== STATUS BOARD ===== */
+
+    .home-status-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 16px;
+        padding: 18px 20px;
+        transition: background-color .18s ease;
+    }
+
+        .home-status-row:hover {
+            background: color-mix(in srgb, var(--mud-palette-primary) 4%, transparent);
+        }
+
+    .home-status-body {
+        flex: 1;
+        min-width: 0;
+    }
+
+    @@media (max-width: 600px) {
+        .home-hero-mark {
+            min-height: 150px;
+        }
+
+        .home-status-row {
+            padding: 14px 14px;
+            gap: 12px;
+        }
+    }
+
+</style>
+
+@code {
+
+    private sealed record StatusItem(
+        string Title, string Badge, string Description,
+        string State, string Icon, string StateIcon, Color Color);
+
+    private sealed record RoadmapItem(
+        string Title, string Badge, string Description,
+        Color Color, bool IsCurrent);
+
+    private readonly List<StatusItem> _statuses = new()
+    {
+        new("پاراستن و چوونەژوورەوە", "چالاک",
+            "ئەگەر ئەمە دەبینیت، ئەم پەڕەیە بە ڕێنمایی Authorize پارێزراوە و تەنها بەکارهێنەرانی ڕێگەپێدراو دەتوانن دەستی پێی بگەن.",
+            "چوونەژوورەوە سەرکەوتووە",
+            Icons.Material.Filled.Security, Icons.Material.Filled.CheckCircle, Color.Success),
+
+        new("پەرەپێدانی سیستەم", "لە گەشەپێداندایە",
+            "پێکهاتەکانی NexaPOS بە شێوەی قۆناغ‌بەقۆناغ دروست دەکرێن و پێش تەواوبوون تاقی دەکرێنەوە.",
+            "کار لەسەر پێکهاتەکان بەردەوامە",
+            Icons.Material.Filled.Terminal, Icons.Material.Filled.BuildCircle, Color.Info),
+
+        new("تاقیکردنەوە و دڵنیابوون", "پێویستی بە تاقیکردنەوە",
+            "پێویستە کارکردنی فرۆشتن، کۆگا، ژمێریاری، مۆڵەتەکان و پاراستنی داتا تاقی بکرێنەوە.",
+            "تاقیکردنەوەی گشتی بەردەوامە",
+            Icons.Material.Filled.Science, Icons.Material.Filled.FactCheck, Color.Warning)
+    };
+
+    private readonly List<RoadmapItem> _roadmap = new()
+    {
+        new("١. بنەمای سیستەم", "بنەمای سەرەکی ئامادەیە",
+            "دامەزراندنی پڕۆژە، ڕێکخستنی پێکهاتەکان و بنەمای چوونەژوورەوە.",
+            Color.Success, false),
+
+        new("٢. گەشەپێدان و تاقیکردنەوە", "قۆناغی ئێستا",
+            "تەواوکردنی بەشەکان، چارەسەرکردنی هەڵەکان و تاقیکردنەوەی کارکردنی سیستەم.",
+            Color.Info, true),
+
+        new("٣. ئامادەکردنی وەشانی کۆتایی", "داهاتوو",
+            "تاقیکردنەوەی کۆتایی، پشکنینی پاراستنی داتا، Backup و ئامادەکردنی ژینگەی بەرهەمهێنان.",
+            Color.Default, false)
+    };
+}

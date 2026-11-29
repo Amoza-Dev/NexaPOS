@@ -1,0 +1,89 @@
+﻿@using Microsoft.AspNetCore.Components.Authorization
+@using MudBlazor
+@using NexaPOS.Web.Theme
+@using Microsoft.JSInterop
+
+@inject NexaThemeState ThemeState
+@inject IJSRuntime JS
+
+<MudThemeProvider Theme="ThemeState.Theme"
+                  IsDarkMode="ThemeState.IsDarkMode" />
+
+<MudPopoverProvider />
+
+<MudDialogProvider />
+
+<MudSnackbarProvider />
+
+<MudRTLProvider RightToLeft="true">
+
+    <CascadingAuthenticationState>
+
+        <Router AppAssembly="typeof(Program).Assembly">
+
+            <Found Context="routeData">
+
+                <AuthorizeRouteView RouteData="routeData"
+                                    DefaultLayout="typeof(MainLayout)">
+
+                    <NotAuthorized>
+                        <RedirectToLogin />
+                    </NotAuthorized>
+
+                </AuthorizeRouteView>
+
+                <FocusOnNavigate RouteData="routeData"
+                                 Selector="h1" />
+
+            </Found>
+
+            <NotFound>
+
+                <LayoutView>
+
+                    <MudContainer Class="pa-8">
+
+                        <MudText Typo="Typo.h4">
+                            پەڕەکە نەدۆزرایەوە
+                        </MudText>
+
+                    </MudContainer>
+
+                </LayoutView>
+
+            </NotFound>
+
+        </Router>
+
+    </CascadingAuthenticationState>
+
+</MudRTLProvider>
+
+
+@code {
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+            return;
+
+        await ThemeState.InitializeAsync(JS);
+
+        StateHasChanged();
+    }
+
+    protected override void OnInitialized()
+    {
+        ThemeState.OnChange += ThemeChanged;
+    }
+
+    private void ThemeChanged()
+    {
+        InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        ThemeState.OnChange -= ThemeChanged;
+    }
+}

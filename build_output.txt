@@ -1,0 +1,13 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+C:\Users\ahmed\source\repos\NexaPOS\NexaPOS.Domain\Entities\ExchangeRateHistory.cs(7,21): warning CS0108: 'ExchangeRateHistory.Id' hides inherited member 'BaseEntity.Id'. Use the new keyword if hiding was intended. [C:\Users\ahmed\source\repos\NexaPOS\NexaPOS.Domain\NexaPOS.Domain.csproj]
+C:\Users\ahmed\source\repos\NexaPOS\NexaPOS.Domain\Entities\Warehouse.cs(18,20): error CS0246: The type or namespace name 'Branch' could not be found (are you missing a using directive or an assembly reference?) [C:\Users\ahmed\source\repos\NexaPOS\NexaPOS.Domain\NexaPOS.Domain.csproj]
+
+Build FAILED.
+
+C:\Users\ahmed\source\repos\NexaPOS\NexaPOS.Domain\Entities\ExchangeRateHistory.cs(7,21): warning CS0108: 'ExchangeRateHistory.Id' hides inherited member 'BaseEntity.Id'. Use the new keyword if hiding was intended. [C:\Users\ahmed\source\repos\NexaPOS\NexaPOS.Domain\NexaPOS.Domain.csproj]
+C:\Users\ahmed\source\repos\NexaPOS\NexaPOS.Domain\Entities\Warehouse.cs(18,20): error CS0246: The type or namespace name 'Branch' could not be found (are you missing a using directive or an assembly reference?) [C:\Users\ahmed\source\repos\NexaPOS\NexaPOS.Domain\NexaPOS.Domain.csproj]
+    1 Warning(s)
+    1 Error(s)
+
+Time Elapsed 00:00:03.19

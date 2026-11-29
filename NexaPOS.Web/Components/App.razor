@@ -1,0 +1,48 @@
+﻿@using MudBlazor
+@using NexaPOS.Web.Theme
+@using Microsoft.JSInterop
+@inject NexaThemeState ThemeState
+@inject IJSRuntime JS
+
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <base href="/" />
+
+    <ResourcePreloader />
+
+    <link rel="stylesheet" href="@Assets["app.css"]" />
+    <link rel="stylesheet" href="@Assets["NexaPOS.Web.styles.css"]" />
+
+    <link href="@Assets["_content/MudBlazor/MudBlazor.min.css"]"
+          rel="stylesheet" />
+
+    <link rel="stylesheet" href="@Assets["nexa-refresh.css"]" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" />
+
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400..700&family=Noto+Sans+Arabic:wght@100..900&family=Tajawal:wght@200;300;400;500;700;800;900&family=Vazirmatn:wght@100..900&display=swap"
+          rel="stylesheet" />
+
+    <ImportMap />
+
+    <HeadOutlet @rendermode="InteractiveServer" />
+</head>
+
+<body>
+
+    <Routes @rendermode="InteractiveServer" />
+
+    <ReconnectModal />
+
+    <script src="@Assets["_framework/blazor.web.js"]"></script>
+
+    <script src="@Assets["_content/MudBlazor/MudBlazor.min.js"]"></script>
+
+</body>
+
+</html>

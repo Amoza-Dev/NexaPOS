@@ -1,0 +1,103 @@
+﻿@page "/Error"
+@using System.Diagnostics
+@using MudBlazor
+
+<PageTitle>هەڵە یان نەدۆزراوەتەوە — NexaPOS</PageTitle>
+
+<MudRTLProvider RightToLeft="true">
+    <MudContainer MaxWidth="MaxWidth.Medium" Class="mt-16">
+        <MudPaper Elevation="0" Class="pa-8 error-container">
+            <!-- HEADER -->
+            <div class="d-flex align-center gap-4 mb-6">
+                <div class="error-icon-box">
+                    <MudIcon Icon="@Icons.Material.Filled.WarningAmber" Size="Size.Large" Color="Color.Warning" />
+                </div>
+                <div>
+                    <MudText Typo="Typo.h5" Class="font-weight-bold text-error">ئاگاداری: پەڕەکە نەدۆزراوەتەوە یان هەڵەیەک ڕوویدا!</MudText>
+                    <MudText Typo="Typo.body2" Class="opacity-70">ئەم پەڕەیە یان لە قۆناغی گەشەپێداندایە یان ناونیشانەکەی بوونی نییە.</MudText>
+                </div>
+            </div>
+
+            <!-- REQUEST ID -->
+            @if (ShowRequestId)
+            {
+                <MudPaper Elevation="0" Class="pa-4 mb-6 request-id-box">
+                    <MudText Typo="Typo.body2">
+                        <strong>ناسنامەی داواکاری (Request ID):</strong> <code>@RequestId</code>
+                    </MudText>
+                </MudPaper>
+            }
+
+            <!-- DEVELOPMENT & NOT FOUND INFO -->
+            <div class="dev-info-section mb-6">
+                <MudText Typo="Typo.subtitle2" Class="font-weight-bold mb-2">دۆخی گەشەپێدان و نەدۆزراوەتەوە (Development / Not Found)</MudText>
+                <MudText Typo="Typo.body2" Class="opacity-80 mb-2">
+                    ئەم پەڕەیەی داوات کردووە ڕەنگە هێشتا نەبەسترابێت، لە ژێر گەشەپێداندا بێت، یان بە هەڵە نوسرابێت.
+                </MudText>
+                <MudText Typo="Typo.caption" Class="opacity-60 d-block">
+                    تکایە دڵنیابەوە لە ناونیشانەکە، یان گەڕانەوە بۆ پەڕەی سەرەکی.
+                </MudText>
+            </div>
+
+            <!-- ACTIONS -->
+            <div class="d-flex justify-end">
+                <MudButton Variant="Variant.Filled"
+                           Color="Color.Primary"
+                           Href="/"
+                           StartIcon="@Icons.Material.Filled.Home"
+                           Class="home-button">
+                    گەڕانەوە بۆ سەرەکی
+                </MudButton>
+            </div>
+        </MudPaper>
+    </MudContainer>
+</MudRTLProvider>
+
+<style>
+    .error-container {
+        border-radius: 16px;
+        border: 1px solid rgba(0, 0, 0, 0.08) !important;
+        background: #ffffff;
+        box-shadow: 0 4px 24px rgba(0, 0, 0, 0.04) !important;
+    }
+
+    .error-icon-box {
+        width: 54px;
+        height: 54px;
+        border-radius: 14px;
+        background: rgba(255, 152, 0, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .request-id-box {
+        background: rgba(0, 0, 0, 0.02);
+        border-radius: 10px;
+        border: 1px dashed rgba(0, 0, 0, 0.1);
+    }
+
+    .dev-info-section {
+        padding: 16px;
+        border-radius: 12px;
+        background: rgba(25, 118, 210, 0.04);
+        border: 1px solid rgba(25, 118, 210, 0.08);
+    }
+
+    .home-button {
+        border-radius: 10px;
+        padding: 8px 20px;
+    }
+</style>
+
+@code {
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    private string? RequestId { get; set; }
+    private bool ShowRequestId => !string.IsNullOrEmpty(RequestId);
+
+    protected override void OnInitialized() =>
+        RequestId = Activity.Current?.Id ?? HttpContext?.TraceIdentifier;
+}
