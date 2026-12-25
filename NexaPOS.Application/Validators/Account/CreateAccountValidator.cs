@@ -3,7 +3,8 @@ using NexaPOS.Application.DTOs.Account;
 
 namespace NexaPOS.Application.Validators.Account;
 
-public class CreateAccountValidator : AbstractValidator<CreateAccountDto>
+public class CreateAccountValidator
+    : AbstractValidator<CreateAccountDto>
 {
     public CreateAccountValidator()
     {
@@ -26,22 +27,16 @@ public class CreateAccountValidator : AbstractValidator<CreateAccountDto>
             .WithMessage("تێبینی زۆر درێژە.");
 
         RuleFor(x => x)
-            .Must(x => x.IsCustomer || x.IsSupplier || x.IsOther || x.IsExpense)
-            .WithMessage("دەبێت لانیکەم یەک جۆری حیساب دیاری بکرێت.");
+            .Must(x =>
+                x.IsCustomer ||
+                x.IsSupplier ||
+                x.IsOther ||
+                x.IsExpense)
+            .WithMessage(
+                "دەبێت لانیکەم یەک جۆری حیساب دیاری بکرێت.");
 
-        RuleFor(x => x.OpeningBalance)
-            .GreaterThanOrEqualTo(0)
-            .WithMessage("بڕی کردنەوەی حیساب نابێت کەمتر لە سفر بێت.");
-
-        RuleFor(x => x.OpeningBalanceCurrencyId)
+        RuleFor(x => x.CurrencyId)
             .NotEmpty()
-            .When(x => x.OpeningBalance > 0)
-            .WithMessage("دراوی بڕی سەرەتایی پێویستە دیاری بکرێت.");
-
-        RuleFor(x => x.OpeningBalanceExchangeRate)
-            .GreaterThan(0)
-            .When(x => x.OpeningBalance > 0)
-            .WithMessage("نرخی گۆڕینی بڕی سەرەتایی دەبێت لە سفر گەورەتر بێت.");
+            .WithMessage("دراوی حیساب پێویستە.");
     }
 }
-

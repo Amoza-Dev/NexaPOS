@@ -1,26 +1,27 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-  <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-  </PropertyGroup>
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+	</PropertyGroup>
 
-  <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.14" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.14" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.14" />
-    <PackageReference Include="Microsoft.Extensions.Configuration" Version="10.0.14" />
-    <PackageReference Include="Microsoft.Extensions.Configuration.FileExtensions" Version="10.0.14" />
-    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.14" />
-    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.14" />
-    <PackageReference Include="System.Security.Cryptography.Xml" Version="10.0.14" />
-  </ItemGroup>
+	<ItemGroup>
+		<PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.16" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.16" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.16" />
+		<PackageReference Include="Microsoft.Extensions.Configuration" Version="10.0.16" />
+		<PackageReference Include="Microsoft.Extensions.Configuration.FileExtensions" Version="10.0.16" />
+		<PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.16" />
+		<PackageReference Include="Microsoft.Extensions.Identity.Core" Version="10.0.16" />
+		<PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.16" />
+		<PackageReference Include="System.Security.Cryptography.Xml" Version="10.0.16" />
+	</ItemGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\NexaPOS.Application\NexaPOS.Application.csproj" />
-    <ProjectReference Include="..\NexaPOS.Domain\NexaPOS.Domain.csproj" />
-    <ProjectReference Include="..\NexaPOS.Identity\NexaPOS.Identity.csproj" />
-  </ItemGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\NexaPOS.Application\NexaPOS.Application.csproj" />
+		<ProjectReference Include="..\NexaPOS.Domain\NexaPOS.Domain.csproj" />
+		<ProjectReference Include="..\NexaPOS.Identity\NexaPOS.Identity.csproj" />
+	</ItemGroup>
 
 </Project>

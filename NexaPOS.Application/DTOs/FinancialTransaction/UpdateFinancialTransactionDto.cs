@@ -6,7 +6,7 @@ public class UpdateFinancialTransactionDto
 {
     public Guid Id { get; set; }
 
-    public decimal Amount { get; set; }
+    public decimal OriginalAmount { get; set; }
 
     public FinancialTransactionType Type { get; set; }
 

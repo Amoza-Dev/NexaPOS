@@ -17,7 +17,7 @@ namespace NexaPOS.Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.14")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -148,6 +148,9 @@ namespace NexaPOS.Infrastructure.Migrations
                     b.Property<string>("CreatedBy")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<Guid>("CurrencyId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<DateTime?>("DeletedAt")
                         .HasColumnType("datetime2");
 
@@ -198,6 +201,8 @@ namespace NexaPOS.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("BranchId");
+
+                    b.HasIndex("CurrencyId");
 
                     b.HasIndex("BranchId", "AccountNumber")
                         .IsUnique();
@@ -346,8 +351,8 @@ namespace NexaPOS.Infrastructure.Migrations
                         .HasColumnType("nvarchar(500)");
 
                     b.Property<decimal?>("ExchangeRate")
-                        .HasPrecision(18, 8)
-                        .HasColumnType("decimal(18,8)");
+                        .HasPrecision(28, 12)
+                        .HasColumnType("decimal(28,12)");
 
                     b.Property<string>("InvoiceNumber")
                         .HasMaxLength(100)
@@ -397,6 +402,84 @@ namespace NexaPOS.Infrastructure.Migrations
                     b.HasIndex("CashBoxId", "TransactionDate");
 
                     b.ToTable("CashBoxesTransactions");
+                });
+
+            modelBuilder.Entity("NexaPOS.Domain.Entities.CashBoxEntities.CashBoxTransfer", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("CurrencyId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DeletedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<decimal>("ExchangeRate")
+                        .HasPrecision(28, 12)
+                        .HasColumnType("decimal(28,12)");
+
+                    b.Property<decimal>("FromAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<Guid>("FromCashBoxId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<decimal>("ToAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<Guid>("ToCashBoxId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("TransferDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("TransferNumber")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CurrencyId");
+
+                    b.HasIndex("FromCashBoxId");
+
+                    b.HasIndex("ToCashBoxId");
+
+                    b.HasIndex("TransferNumber")
+                        .IsUnique();
+
+                    b.ToTable("CashBoxTransfers", (string)null);
                 });
 
             modelBuilder.Entity("NexaPOS.Domain.Entities.CashBoxOutIn", b =>
@@ -575,14 +658,14 @@ namespace NexaPOS.Infrastructure.Migrations
                     b.Property<string>("CreatedBy")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<Guid>("CurrencyId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<DateTime?>("DeletedAt")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("DeletedBy")
                         .HasColumnType("nvarchar(max)");
-
-                    b.Property<Guid>("FromCurrencyId")
-                        .HasColumnType("uniqueidentifier");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
@@ -590,9 +673,6 @@ namespace NexaPOS.Infrastructure.Migrations
                     b.Property<decimal>("Rate")
                         .HasPrecision(28, 12)
                         .HasColumnType("decimal(28,12)");
-
-                    b.Property<Guid>("ToCurrencyId")
-                        .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
@@ -602,9 +682,7 @@ namespace NexaPOS.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ToCurrencyId");
-
-                    b.HasIndex("FromCurrencyId", "ToCurrencyId")
+                    b.HasIndex("CurrencyId")
                         .IsUnique()
                         .HasFilter("[IsDeleted] = 0");
 
@@ -632,9 +710,6 @@ namespace NexaPOS.Infrastructure.Migrations
                     b.Property<Guid>("ExchangeRateId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid>("FromCurrencyId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
@@ -650,9 +725,6 @@ namespace NexaPOS.Infrastructure.Migrations
                         .HasPrecision(28, 12)
                         .HasColumnType("decimal(28,12)");
 
-                    b.Property<Guid>("ToCurrencyId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
 
@@ -664,6 +736,54 @@ namespace NexaPOS.Infrastructure.Migrations
                     b.HasIndex("ExchangeRateId");
 
                     b.ToTable("ExchangeRateHistories");
+                });
+
+            modelBuilder.Entity("NexaPOS.Domain.Entities.ExpenseType", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DeletedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique()
+                        .HasFilter("[IsDeleted] = 0");
+
+                    b.ToTable("ExpenseTypes");
                 });
 
             modelBuilder.Entity("NexaPOS.Domain.Entities.FinancialTransaction", b =>
@@ -685,9 +805,6 @@ namespace NexaPOS.Infrastructure.Migrations
                     b.Property<string>("CreatedBy")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<Guid>("CurrencyId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.Property<DateTime>("Date")
                         .HasColumnType("datetime2");
 
@@ -707,6 +824,13 @@ namespace NexaPOS.Infrastructure.Migrations
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
+
+                    b.Property<decimal>("OriginalAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid>("OriginalCurrencyId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid?>("ReferenceId")
                         .HasColumnType("uniqueidentifier");
@@ -728,9 +852,9 @@ namespace NexaPOS.Infrastructure.Migrations
 
                     b.HasIndex("AccountId");
 
-                    b.HasIndex("CurrencyId");
-
                     b.HasIndex("Date");
+
+                    b.HasIndex("OriginalCurrencyId");
 
                     b.HasIndex("ReferenceNumber");
 
@@ -809,6 +933,10 @@ namespace NexaPOS.Infrastructure.Migrations
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
+
+                    b.Property<string>("MainImagePath")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<decimal>("MinimumStock")
                         .HasColumnType("decimal(18,3)");
@@ -1151,6 +1279,9 @@ namespace NexaPOS.Infrastructure.Migrations
                         .IsConcurrencyToken()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<Guid?>("DefaultCashBoxId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("Email")
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
@@ -1201,6 +1332,8 @@ namespace NexaPOS.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("BranchId");
+
+                    b.HasIndex("DefaultCashBoxId");
 
                     b.HasIndex("NormalizedEmail")
                         .HasDatabaseName("EmailIndex");
@@ -1272,7 +1405,15 @@ namespace NexaPOS.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("NexaPOS.Domain.Entities.Currency", "Currency")
+                        .WithMany()
+                        .HasForeignKey("CurrencyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.Navigation("Branch");
+
+                    b.Navigation("Currency");
                 });
 
             modelBuilder.Entity("NexaPOS.Domain.Entities.CashBoxEntities.CashBox", b =>
@@ -1312,6 +1453,33 @@ namespace NexaPOS.Infrastructure.Migrations
                     b.Navigation("OriginalCurrency");
                 });
 
+            modelBuilder.Entity("NexaPOS.Domain.Entities.CashBoxEntities.CashBoxTransfer", b =>
+                {
+                    b.HasOne("NexaPOS.Domain.Entities.Currency", "Currency")
+                        .WithMany()
+                        .HasForeignKey("CurrencyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("NexaPOS.Domain.Entities.CashBoxEntities.CashBox", "FromCashBox")
+                        .WithMany()
+                        .HasForeignKey("FromCashBoxId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("NexaPOS.Domain.Entities.CashBoxEntities.CashBox", "ToCashBox")
+                        .WithMany()
+                        .HasForeignKey("ToCashBoxId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Currency");
+
+                    b.Navigation("FromCashBox");
+
+                    b.Navigation("ToCashBox");
+                });
+
             modelBuilder.Entity("NexaPOS.Domain.Entities.CashBoxOutIn", b =>
                 {
                     b.HasOne("NexaPOS.Domain.Entities.CashBoxEntities.CashBox", "CashBox")
@@ -1325,21 +1493,13 @@ namespace NexaPOS.Infrastructure.Migrations
 
             modelBuilder.Entity("NexaPOS.Domain.Entities.ExchangeRate", b =>
                 {
-                    b.HasOne("NexaPOS.Domain.Entities.Currency", "FromCurrency")
+                    b.HasOne("NexaPOS.Domain.Entities.Currency", "Currency")
                         .WithMany()
-                        .HasForeignKey("FromCurrencyId")
+                        .HasForeignKey("CurrencyId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("NexaPOS.Domain.Entities.Currency", "ToCurrency")
-                        .WithMany()
-                        .HasForeignKey("ToCurrencyId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("FromCurrency");
-
-                    b.Navigation("ToCurrency");
+                    b.Navigation("Currency");
                 });
 
             modelBuilder.Entity("NexaPOS.Domain.Entities.ExchangeRateHistory", b =>
@@ -1361,15 +1521,15 @@ namespace NexaPOS.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("NexaPOS.Domain.Entities.Currency", "Currency")
+                    b.HasOne("NexaPOS.Domain.Entities.Currency", "OriginalCurrency")
                         .WithMany()
-                        .HasForeignKey("CurrencyId")
+                        .HasForeignKey("OriginalCurrencyId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Account");
 
-                    b.Navigation("Currency");
+                    b.Navigation("OriginalCurrency");
                 });
 
             modelBuilder.Entity("NexaPOS.Domain.Entities.NumberingSequence", b =>
@@ -1456,7 +1616,14 @@ namespace NexaPOS.Infrastructure.Migrations
                         .HasForeignKey("BranchId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("NexaPOS.Domain.Entities.CashBoxEntities.CashBox", "DefaultCashBox")
+                        .WithMany()
+                        .HasForeignKey("DefaultCashBoxId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Branch");
+
+                    b.Navigation("DefaultCashBox");
                 });
 
             modelBuilder.Entity("NexaPOS.Domain.Entities.Account", b =>

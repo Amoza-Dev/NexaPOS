@@ -8,66 +8,36 @@
 
     <MudDialog>
 
-        <!-- ========================= -->
-        <!-- HEADER -->
-        <!-- ========================= -->
+        @* HEADER *@
 
         <TitleContent>
 
-            <div style="
-                width:100%;
-                display:flex;
-                align-items:center;
-                justify-content:flex-start;
-                direction:rtl;
-                gap:12px;">
+            <div class="cud-header">
 
-                <MudAvatar Color="Color.Primary"
-                           Size="Size.Medium">
+                <div class="cud-header-icon">
+                    <MudIcon Icon="@Icons.Material.Filled.CurrencyExchange" Size="Size.Small" />
+                </div>
 
-                    <MudIcon Icon="@Icons.Material.Filled.CurrencyExchange"
-                             Size="Size.Small" />
-
-                </MudAvatar>
-
-                <div style="text-align:right;">
-
-                    <MudText Typo="Typo.h6"
-                             Class="font-weight-bold">
-
-                        @(_isEditMode
-                            ? "دەستکاریکردنی دراو"
-                            : "زیادکردنی دراوی نوێ")
-
+                <div class="cud-heading">
+                    <MudText Typo="Typo.h6" Class="cud-title">
+                        @(_isEditMode ? "دەستکاریکردنی دراو" : "زیادکردنی دراوی نوێ")
                     </MudText>
-
-                    <MudText Typo="Typo.caption"
-                             Color="Color.Secondary">
-
-                        @(_isEditMode
-                            ? "نوێکردنەوەی زانیارییەکانی دراو"
-                            : "دروستکردن و زیادکردنی دراوێکی نوێ بۆ سیستەم")
-
+                    <MudText Typo="Typo.caption" Color="Color.Secondary">
+                        @(_isEditMode ? "نوێکردنەوەی زانیارییەکانی دراو" : "دروستکردن و زیادکردنی دراوێکی نوێ بۆ سیستەم")
                     </MudText>
-
                 </div>
 
             </div>
 
         </TitleContent>
 
-
-        <!-- ========================= -->
-        <!-- CONTENT -->
-        <!-- ========================= -->
+        @* CONTENT *@
 
         <DialogContent>
 
-            <MudPaper Class="pa-4 currency-form"
-                      Elevation="0"
-                      Outlined="true">
+            <div class="cud-form">
 
-                <!-- Name -->
+                @* Name *@
 
                 <MudTextField @bind-Value="Model.Name"
                               Label="ناوی دراو"
@@ -80,11 +50,9 @@
                               FullWidth="true"
                               Disabled="@_isProcessing" />
 
+                @* Code + Symbol *@
 
-                <!-- Code + Symbol -->
-
-                <MudGrid Spacing="2"
-                         Class="mt-1">
+                <MudGrid Spacing="2">
 
                     <MudItem xs="12" sm="6">
 
@@ -121,8 +89,7 @@
 
                 </MudGrid>
 
-
-                <!-- Decimal Places -->
+                @* Decimal Places *@
 
                 <MudNumericField @bind-Value="Model.DecimalPlaces"
                                  Label="ژمارەی خانەکانی دوای خاڵ"
@@ -133,26 +100,15 @@
                                  Max="4"
                                  Step="1"
                                  FullWidth="true"
-                                 Disabled="@_isProcessing"
-                                 Class="mt-2" />
+                                 Disabled="@_isProcessing" />
 
+                @* Active *@
 
-                <!-- Active -->
+                <div class="cud-toggle">
 
-                <MudPaper Class="pa-3 mt-3"
-                          Elevation="0"
-                          Outlined="true">
+                    <div class="cud-toggle-row">
 
-                    <div style="
-                        display:flex;
-                        align-items:center;
-                        justify-content:space-between;
-                        direction:rtl;">
-
-                        <div style="
-                            display:flex;
-                            align-items:center;
-                            gap:10px;">
+                        <div class="cud-toggle-info">
 
                             <MudIcon Icon="@Icons.Material.Filled.ToggleOn"
                                      Color="Color.Success"
@@ -187,67 +143,201 @@
 
                     </div>
 
-                </MudPaper>
-
-
-                <!-- Buttons -->
-
-                <div class="d-flex gap-2 mt-4">
-
-                    <MudButton Color="Color.Primary"
-                               Variant="Variant.Filled"
-                               FullWidth="true"
-                               Disabled="@_isProcessing"
-                               StartIcon="@(_isEditMode
-                                   ? Icons.Material.Filled.Save
-                                   : Icons.Material.Filled.Add)"
-                               OnClick="SaveCurrency">
-
-                        @if (_isProcessing)
-                        {
-                            <MudProgressCircular Indeterminate="true"
-                                                 Size="Size.Small"
-                                                 Class="mr-2" />
-
-                            <span>پاشەکەوتکردن...</span>
-                        }
-                        else
-                        {
-                            <span>
-                                @(_isEditMode
-                                    ? "نوێکردنەوە"
-                                    : "زیادکردن")
-                            </span>
-                        }
-
-                    </MudButton>
                 </div>
 
-            </MudPaper>
+                @* Buttons *@
+
+            </div>
 
         </DialogContent>
 
-
-        <!-- ========================= -->
-        <!-- DIALOG ACTIONS -->
-        <!-- ========================= -->
+        @* DIALOG ACTIONS *@
 
         <DialogActions>
+            <div class="cud-actions">
 
-            <MudButton Color="Color.Default"
-                       Variant="Variant.Text"
-                       Disabled="@_isProcessing"
-                       OnClick="Close">
+                <MudButton Color="Color.Default"
+                           Variant="Variant.Text"
+                           Disabled="@_isProcessing"
+                           OnClick="Close">
 
-                داخستن
+                    داخستن
 
-            </MudButton>
+                </MudButton>
 
+                <MudSpacer />
+
+                <MudButton Color="Color.Primary"
+                           Class="cud-save"
+                           Variant="Variant.Filled"
+                           Disabled="@_isProcessing"
+                           StartIcon="@(_isEditMode
+                               ? Icons.Material.Filled.Save
+                           : Icons.Material.Filled.Add)"
+                           OnClick="SaveCurrency">
+
+                    @if (_isProcessing)
+                    {
+                        <MudProgressCircular Indeterminate="true"
+                                             Size="Size.Small"
+                                             Class="cud-spinner" />
+
+                        <span>پاشەکەوتکردن...</span>
+                    }
+                    else
+                    {
+                        <span>
+                            @(_isEditMode
+                                ? "نوێکردنەوە"
+                                : "زیادکردن")
+                        </span>
+                    }
+
+                </MudButton>
+
+            </div>
         </DialogActions>
 
     </MudDialog>
 
 </MudRTLProvider>
+<style>
+
+    /* =========================================================
+           CURRENCY DIALOG - dialog visual layer (prefix: cud-)
+           Theme-aware: colors come from the MudBlazor palette.
+           ========================================================= */
+
+    .cud-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        direction: rtl;
+    }
+
+    .cud-header-icon {
+        width: 42px;
+        height: 42px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        color: var(--mud-palette-primary);
+        background: color-mix(in srgb, var(--mud-palette-primary) 12%, transparent);
+    }
+
+    .cud-heading {
+        min-width: 0;
+        text-align: start;
+    }
+
+    .cud-title {
+        font-weight: 800;
+        line-height: 1.4;
+    }
+
+    .cud-form {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        direction: rtl;
+        padding: 4px 0 0;
+    }
+
+        .cud-form .mud-input-control {
+            margin-top: 0;
+        }
+
+        .cud-form .mud-grid {
+            margin-top: 0;
+        }
+
+        .cud-form .mud-alert {
+            border-radius: 10px;
+        }
+
+    .cud-toggle,
+    .cud-current {
+        padding: 10px 14px;
+        border: 1px solid var(--mud-palette-lines-default);
+        border-radius: 10px;
+    }
+
+    .cud-toggle-row,
+    .cud-current-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        direction: rtl;
+    }
+
+    .cud-toggle-info,
+    .cud-current-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .cud-code {
+        opacity: .6;
+    }
+
+    .cud-info {
+        color: var(--mud-palette-text-secondary);
+    }
+
+    .cud-state {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        padding: 32px 16px;
+        color: var(--mud-palette-text-secondary);
+    }
+
+    .cud-spinner {
+        margin-inline-end: 8px;
+    }
+
+    .cud-actions {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        direction: rtl;
+    }
+
+        .cud-actions .mud-button-root {
+            min-height: 40px;
+            padding-inline: 18px;
+            border-radius: 10px;
+            font-weight: 700;
+        }
+
+    .cud-save {
+        min-width: 170px;
+    }
+
+    @@media (max-width: 600px) {
+        .cud-actions {
+            flex-direction: column-reverse;
+            align-items: stretch;
+        }
+
+            .cud-actions .mud-button-root {
+                width: 100%;
+            }
+
+            .cud-actions .mud-spacer {
+                display: none;
+            }
+    }
+
+</style>
+
 
 
 @code {
@@ -405,4 +495,3 @@
     }
 
 }
-

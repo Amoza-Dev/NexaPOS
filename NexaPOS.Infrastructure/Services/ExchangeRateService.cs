@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿
+using Microsoft.EntityFrameworkCore;
 using NexaPOS.Application.DTOs.ExchangeRate;
 using NexaPOS.Application.Interfaces;
 using NexaPOS.Domain.Entities;
@@ -16,9 +17,9 @@ public class ExchangeRateService : IExchangeRateService
         _contextFactory = contextFactory;
     }
 
-    // =========================================================
-    // Get All
-    // =========================================================
+    // =====================================================
+    // GET ALL
+    // =====================================================
 
     public async Task<IEnumerable<ExchangeRateDto>> GetAllAsync()
     {
@@ -28,29 +29,22 @@ public class ExchangeRateService : IExchangeRateService
         return await context.ExchangeRates
             .AsNoTracking()
             .Where(x => !x.IsDeleted)
-            .OrderBy(x => x.FromCurrency.Code)
-            .ThenBy(x => x.ToCurrency.Code)
+            .OrderBy(x => x.Currency.Code)
             .Select(x => new ExchangeRateDto
             {
                 Id = x.Id,
-
-                FromCurrencyId = x.FromCurrencyId,
-                FromCurrencyName = x.FromCurrency.Name,
-                FromCurrencyCode = x.FromCurrency.Code,
-
-                ToCurrencyId = x.ToCurrencyId,
-                ToCurrencyName = x.ToCurrency.Name,
-                ToCurrencyCode = x.ToCurrency.Code,
-
+                CurrencyId = x.CurrencyId,
+                CurrencyName = x.Currency.Name,
+                CurrencyCode = x.Currency.Code,
                 Rate = x.Rate,
                 CreatedAt = x.CreatedAt
             })
             .ToListAsync();
     }
 
-    // =========================================================
-    // Get By Id
-    // =========================================================
+    // =====================================================
+    // GET BY ID
+    // =====================================================
 
     public async Task<ExchangeRateDto?> GetByIdAsync(Guid id)
     {
@@ -65,97 +59,60 @@ public class ExchangeRateService : IExchangeRateService
             .Select(x => new ExchangeRateDto
             {
                 Id = x.Id,
-
-                FromCurrencyId = x.FromCurrencyId,
-                FromCurrencyName = x.FromCurrency.Name,
-                FromCurrencyCode = x.FromCurrency.Code,
-
-                ToCurrencyId = x.ToCurrencyId,
-                ToCurrencyName = x.ToCurrency.Name,
-                ToCurrencyCode = x.ToCurrency.Code,
-
+                CurrencyId = x.CurrencyId,
+                CurrencyName = x.Currency.Name,
+                CurrencyCode = x.Currency.Code,
                 Rate = x.Rate,
                 CreatedAt = x.CreatedAt
             })
             .FirstOrDefaultAsync();
     }
 
-    // =========================================================
-    // Create
-    // =========================================================
+    // =====================================================
+    // CREATE
+    // =====================================================
 
     public async Task<ExchangeRateDto> CreateAsync(
         CreateExchangeRateDto dto)
     {
-        if (dto.FromCurrencyId == dto.ToCurrencyId)
-        {
+        if (dto.CurrencyId == Guid.Empty)
             throw new InvalidOperationException(
-                "دراوی سەرچاوە و دراوی ئامانج نابێت هەمان دراو بن.");
-        }
+                "دراوێکی دروست هەڵبژێرە.");
 
         if (dto.Rate <= 0)
-        {
             throw new InvalidOperationException(
                 "نرخی گۆڕینەوە دەبێت گەورەتر بێت لە سفر.");
-        }
 
         await using var context =
             await _contextFactory.CreateDbContextAsync();
 
-        // -----------------------------------------------------
-        // Check currencies
-        // -----------------------------------------------------
+        var currency = await context.Currencies
+            .FirstOrDefaultAsync(x =>
+                x.Id == dto.CurrencyId &&
+                !x.IsDeleted &&
+                x.IsActive);
 
-        var currencies = await context.Currencies
-            .AsNoTracking()
-            .Where(x =>
-                x.Id == dto.FromCurrencyId ||
-                x.Id == dto.ToCurrencyId)
-            .ToListAsync();
-
-        if (currencies.Count != 2)
-        {
+        if (currency is null)
             throw new InvalidOperationException(
-                "دراوی سەرچاوە یان دراوی ئامانج نەدۆزرایەوە.");
-        }
+                "دراوەکە نەدۆزرایەوە یان چالاک نییە.");
 
-        // -----------------------------------------------------
-        // Check currencies are active
-        // -----------------------------------------------------
-
-        if (currencies.Any(x => !x.IsActive))
-        {
+        if (currency.IsBaseCurrency)
             throw new InvalidOperationException(
-                "ناتوانرێت نرخی گۆڕینەوە بۆ دراوێکی ناچالاک تۆمار بکرێت.");
-        }
-
-        // -----------------------------------------------------
-        // Check duplicate active pair
-        // -----------------------------------------------------
+                "نرخی دراوی بنەڕەت هەمیشە 1 ـە و پێویست ناکات تۆماری بۆ دروست بکرێت.");
 
         var exists = await context.ExchangeRates
             .AnyAsync(x =>
-                !x.IsDeleted &&
-                x.FromCurrencyId == dto.FromCurrencyId &&
-                x.ToCurrencyId == dto.ToCurrencyId);
+                x.CurrencyId == dto.CurrencyId &&
+                !x.IsDeleted);
 
         if (exists)
-        {
             throw new InvalidOperationException(
-                "ئەم جفتەی دراوە پێشتر تۆمار کراوە. تکایە نرخی هەمان تۆمار نوێ بکەرەوە.");
-        }
-
-        // -----------------------------------------------------
-        // Create
-        // -----------------------------------------------------
+                "نرخی ئەم دراوە پێشتر تۆمار کراوە.");
 
         var exchangeRate = new ExchangeRate
         {
             Id = Guid.NewGuid(),
-
-            FromCurrencyId = dto.FromCurrencyId,
-            ToCurrencyId = dto.ToCurrencyId,
-
+            CurrencyId = dto.CurrencyId,
             Rate = dto.Rate
         };
 
@@ -163,47 +120,53 @@ public class ExchangeRateService : IExchangeRateService
 
         await context.SaveChangesAsync();
 
-        // -----------------------------------------------------
-        // Return created record
-        // -----------------------------------------------------
-
         return await GetByIdAsync(exchangeRate.Id)
             ?? throw new InvalidOperationException(
                 "نرخی گۆڕینەوە دروست کرا، بەڵام نەتوانرا دووبارە بخوێندرێتەوە.");
     }
 
-    // =========================================================
-    // Update
-    // =========================================================
-
+    // =====================================================
+    // UPDATE
+    // =====================================================
 
     public async Task UpdateAsync(UpdateExchangeRateDto dto)
     {
         if (dto.Id == Guid.Empty)
-            throw new InvalidOperationException("ناسنامەی نرخی گۆڕینەوە دروست نییە.");
+            throw new InvalidOperationException(
+                "ناسنامەی نرخی گۆڕینەوە دروست نییە.");
 
         if (dto.Rate <= 0)
-            throw new InvalidOperationException("نرخی گۆڕینەوە دەبێت گەورەتر بێت لە سفر.");
+            throw new InvalidOperationException(
+                "نرخی گۆڕینەوە دەبێت گەورەتر بێت لە سفر.");
 
-        await using var context = await _contextFactory.CreateDbContextAsync();
+        await using var context =
+            await _contextFactory.CreateDbContextAsync();
+
+        await using var transaction =
+            await context.Database.BeginTransactionAsync();
 
         var exchangeRate = await context.ExchangeRates
-            .FirstOrDefaultAsync(x => x.Id == dto.Id && !x.IsDeleted);
+            .Include(x => x.Currency)
+            .FirstOrDefaultAsync(x =>
+                x.Id == dto.Id &&
+                !x.IsDeleted);
 
         if (exchangeRate is null)
-            throw new InvalidOperationException("نرخی گۆڕینەوە نەدۆزرایەوە.");
+            throw new InvalidOperationException(
+                "نرخی گۆڕینەوە نەدۆزرایەوە.");
+
+        if (exchangeRate.Currency.IsBaseCurrency)
+            throw new InvalidOperationException(
+                "نرخی دراوی بنەڕەت ناتوانرێت بگۆڕدرێت.");
 
         var oldRate = exchangeRate.Rate;
 
-        // تەنها کاتێک History دروست دەکەین کە نرخەکە بەڕاستی گۆڕابێت.
         if (oldRate != dto.Rate)
         {
             var history = new ExchangeRateHistory
             {
                 Id = Guid.NewGuid(),
                 ExchangeRateId = exchangeRate.Id,
-                FromCurrencyId = exchangeRate.FromCurrencyId,
-                ToCurrencyId = exchangeRate.ToCurrencyId,
                 OldRate = oldRate,
                 NewRate = dto.Rate,
                 Note = "گۆڕینی نرخی دراو"
@@ -212,48 +175,39 @@ public class ExchangeRateService : IExchangeRateService
             context.ExchangeRateHistories.Add(history);
 
             exchangeRate.Rate = dto.Rate;
+
+            await context.SaveChangesAsync();
         }
 
-        await context.SaveChangesAsync();
+        await transaction.CommitAsync();
     }
 
-
-    // =========================================================
-    // Delete
-    // =========================================================
+    // =====================================================
+    // DELETE
+    // =====================================================
 
     public async Task DeleteAsync(Guid id)
     {
         if (id == Guid.Empty)
-        {
             throw new InvalidOperationException(
                 "ناسنامەی نرخی گۆڕینەوە دروست نییە.");
-        }
 
         await using var context =
             await _contextFactory.CreateDbContextAsync();
 
         var exchangeRate = await context.ExchangeRates
+            .Include(x => x.Currency)
             .FirstOrDefaultAsync(x =>
                 x.Id == id &&
                 !x.IsDeleted);
 
         if (exchangeRate is null)
-        {
             throw new InvalidOperationException(
                 "نرخی گۆڕینەوە نەدۆزرایەوە.");
-        }
 
-        // -----------------------------------------------------
-        // Soft Delete
-        //
-        // ApplicationDbContext handles:
-        // IsDeleted
-        // DeletedAt
-        // DeletedBy
-        // UpdatedAt
-        // UpdatedBy
-        // -----------------------------------------------------
+        if (exchangeRate.Currency.IsBaseCurrency)
+            throw new InvalidOperationException(
+                "نرخی دراوی بنەڕەت ناتوانرێت بسڕدرێتەوە.");
 
         context.ExchangeRates.Remove(exchangeRate);
 

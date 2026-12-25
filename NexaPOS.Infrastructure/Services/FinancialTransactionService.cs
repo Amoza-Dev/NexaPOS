@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿
+using Microsoft.EntityFrameworkCore;
 using NexaPOS.Application.DTOs.FinancialTransaction;
 using NexaPOS.Application.Interfaces;
 using NexaPOS.Domain.Entities;
@@ -17,6 +18,10 @@ public class FinancialTransactionService : IFinancialTransactionService
         _contextFactory = contextFactory;
     }
 
+    // =========================================================
+    // GET ALL
+    // =========================================================
+
     public async Task<List<FinancialTransactionDto>> GetAllAsync()
     {
         await using var context = await _contextFactory.CreateDbContextAsync();
@@ -29,23 +34,37 @@ public class FinancialTransactionService : IFinancialTransactionService
             {
                 Id = x.Id,
                 AccountId = x.AccountId,
-                AccountName = x.Account != null ? x.Account.Name : string.Empty,
-                CurrencyId = x.CurrencyId,
-                CurrencyCode = x.Currency != null ? x.Currency.Code : string.Empty,
+                AccountName = x.Account != null
+                    ? x.Account.Name
+                    : string.Empty,
+
+                OriginalCurrencyId = x.OriginalCurrencyId,
+                OriginalCurrencyCode = x.OriginalCurrency != null
+                    ? x.OriginalCurrency.Code
+                    : string.Empty,
+
+                OriginalAmount = x.OriginalAmount,
                 Amount = x.Amount,
                 ExchangeRate = x.ExchangeRate,
+
                 Type = x.Type,
                 ReferenceNumber = x.ReferenceNumber,
                 Description = x.Description,
                 ReferenceId = x.ReferenceId,
                 Date = x.Date,
+
                 CreatedBy = context.Users
-                    .Where(u => x.CreatedBy != null && u.Id.ToString() == x.CreatedBy)
+                    .Where(u => x.CreatedBy != null &&
+                                u.Id.ToString() == x.CreatedBy)
                     .Select(u => u.UserName)
                     .FirstOrDefault()
             })
             .ToListAsync();
     }
+
+    // =========================================================
+    // GET BY ACCOUNT ID
+    // =========================================================
 
     public async Task<List<FinancialTransactionDto>> GetByAccountIdAsync(
         Guid accountId)
@@ -60,23 +79,37 @@ public class FinancialTransactionService : IFinancialTransactionService
             {
                 Id = x.Id,
                 AccountId = x.AccountId,
-                AccountName = x.Account != null ? x.Account.Name : string.Empty,
-                CurrencyId = x.CurrencyId,
-                CurrencyCode = x.Currency != null ? x.Currency.Code : string.Empty,
+                AccountName = x.Account != null
+                    ? x.Account.Name
+                    : string.Empty,
+
+                OriginalCurrencyId = x.OriginalCurrencyId,
+                OriginalCurrencyCode = x.OriginalCurrency != null
+                    ? x.OriginalCurrency.Code
+                    : string.Empty,
+
+                OriginalAmount = x.OriginalAmount,
                 Amount = x.Amount,
                 ExchangeRate = x.ExchangeRate,
+
                 Type = x.Type,
                 ReferenceNumber = x.ReferenceNumber,
                 Description = x.Description,
                 ReferenceId = x.ReferenceId,
                 Date = x.Date,
+
                 CreatedBy = context.Users
-                    .Where(u => x.CreatedBy != null && u.Id.ToString() == x.CreatedBy)
+                    .Where(u => x.CreatedBy != null &&
+                                u.Id.ToString() == x.CreatedBy)
                     .Select(u => u.UserName)
                     .FirstOrDefault()
             })
             .ToListAsync();
     }
+
+    // =========================================================
+    // GET BY ID
+    // =========================================================
 
     public async Task<FinancialTransactionDto?> GetByIdAsync(Guid id)
     {
@@ -89,50 +122,113 @@ public class FinancialTransactionService : IFinancialTransactionService
             {
                 Id = x.Id,
                 AccountId = x.AccountId,
-                AccountName = x.Account != null ? x.Account.Name : string.Empty,
-                CurrencyId = x.CurrencyId,
-                CurrencyCode = x.Currency != null ? x.Currency.Code : string.Empty,
+                AccountName = x.Account != null
+                    ? x.Account.Name
+                    : string.Empty,
+
+                OriginalCurrencyId = x.OriginalCurrencyId,
+                OriginalCurrencyCode = x.OriginalCurrency != null
+                    ? x.OriginalCurrency.Code
+                    : string.Empty,
+
+                OriginalAmount = x.OriginalAmount,
                 Amount = x.Amount,
                 ExchangeRate = x.ExchangeRate,
+
                 Type = x.Type,
                 ReferenceNumber = x.ReferenceNumber,
                 Description = x.Description,
                 ReferenceId = x.ReferenceId,
                 Date = x.Date,
+
                 CreatedBy = context.Users
-                    .Where(u => x.CreatedBy != null && u.Id.ToString() == x.CreatedBy)
+                    .Where(u => x.CreatedBy != null &&
+                                u.Id.ToString() == x.CreatedBy)
                     .Select(u => u.UserName)
                     .FirstOrDefault()
             })
             .FirstOrDefaultAsync();
     }
 
+    // =========================================================
+    // CREATE
+    // =========================================================
+
     public async Task<FinancialTransactionDto> CreateAsync(
         CreateFinancialTransactionDto dto)
     {
         await using var context = await _contextFactory.CreateDbContextAsync();
 
-        var accountExists = await context.Accounts
-            .AnyAsync(x => x.Id == dto.AccountId && !x.IsDeleted);
+        if (dto.OriginalAmount <= 0)
+            throw new InvalidOperationException(
+                "بڕی تراکنش دەبێت لە سفر زیاتر بێت.");
 
-        if (!accountExists)
+        if (dto.Type == FinancialTransactionType.OpeningBalance ||
+            dto.Type == FinancialTransactionType.OpeningBalanceCredit)
+        {
+            throw new InvalidOperationException(
+                "بڕی سەرەتایی تەنها لە کاتی دروستکردنی حیساب تۆمار دەکرێت.");
+        }
+
+        var account = await context.Accounts
+            .Include(x => x.Currency)
+            .FirstOrDefaultAsync(x =>
+                x.Id == dto.AccountId &&
+                !x.IsDeleted);
+
+        if (account is null)
             throw new InvalidOperationException(
                 "حیساب نەدۆزرایەوە.");
 
-        var currencyExists = await context.Currencies
-            .AnyAsync(x => x.Id == dto.CurrencyId && !x.IsDeleted);
-
-        if (!currencyExists)
+        if (account.Currency is null ||
+            !account.Currency.IsActive)
+        {
             throw new InvalidOperationException(
-                "دراو نەدۆزرایەوە.");
+                "دراوی سەرەکی حیساب چالاک نییە.");
+        }
+
+        var originalCurrency = await context.Currencies
+            .FirstOrDefaultAsync(x =>
+                x.Id == dto.OriginalCurrencyId &&
+                !x.IsDeleted &&
+                x.IsActive);
+
+        if (originalCurrency is null)
+            throw new InvalidOperationException(
+                "دراوی تراکنش نەدۆزرایەوە یان چالاک نییە.");
+
+        decimal exchangeRate;
+
+        if (account.CurrencyId == dto.OriginalCurrencyId)
+        {
+            exchangeRate = 1m;
+        }
+        else
+        {
+            if (dto.ExchangeRate <= 0)
+                throw new InvalidOperationException(
+                    "نرخی گۆڕینەوە دەبێت لە سفر زیاتر بێت.");
+
+            exchangeRate = dto.ExchangeRate;
+        }
+
+        var convertedAmount = CalculateConvertedAmount(
+            dto.OriginalAmount,
+            exchangeRate,
+            account.Currency.DecimalPlaces);
 
         var transaction = new FinancialTransaction
         {
             Id = Guid.NewGuid(),
-            AccountId = dto.AccountId,
-            CurrencyId = dto.CurrencyId,
-            Amount = dto.Amount,
-            ExchangeRate = dto.ExchangeRate,
+
+            AccountId = account.Id,
+
+            OriginalCurrencyId = originalCurrency.Id,
+            OriginalAmount = dto.OriginalAmount,
+
+            ExchangeRate = exchangeRate,
+            Amount = convertedAmount,
+
             Type = dto.Type,
             ReferenceNumber = dto.ReferenceNumber?.Trim(),
             Description = dto.Description?.Trim(),
@@ -147,24 +243,46 @@ public class FinancialTransactionService : IFinancialTransactionService
         return (await GetByIdAsync(transaction.Id))!;
     }
 
+    // =========================================================
+    // UPDATE
+    // =========================================================
+
     public async Task<FinancialTransactionDto?> UpdateAsync(
         UpdateFinancialTransactionDto dto)
     {
         await using var context = await _contextFactory.CreateDbContextAsync();
 
         var transaction = await context.FinancialTransactions
-            .FirstOrDefaultAsync(x => x.Id == dto.Id && !x.IsDeleted);
+            .Include(x => x.Account)
+                .ThenInclude(x => x!.Currency)
+            .FirstOrDefaultAsync(x =>
+                x.Id == dto.Id &&
+                !x.IsDeleted);
 
         if (transaction is null)
             return null;
 
-        if (transaction.Type == FinancialTransactionType.OpeningBalance)
+        if (IsOpeningBalance(transaction.Type))
         {
             throw new InvalidOperationException(
                 "مامەڵەی بڕی سەرەتایی ناتوانرێت بە شێوەی ئاسایی دەستکاری بکرێت.");
         }
 
-        transaction.Amount = dto.Amount;
+        if (dto.OriginalAmount <= 0)
+            throw new InvalidOperationException(
+                "بڕی تراکنش دەبێت لە سفر زیاتر بێت.");
+
+        if (transaction.Account?.Currency is null)
+            throw new InvalidOperationException(
+                "دراوی سەرەکی حیساب نەدۆزرایەوە.");
+
+        transaction.OriginalAmount = dto.OriginalAmount;
+
+        transaction.Amount = CalculateConvertedAmount(
+            transaction.OriginalAmount,
+            transaction.ExchangeRate,
+            transaction.Account.Currency.DecimalPlaces);
+
         transaction.Type = dto.Type;
         transaction.ReferenceNumber = dto.ReferenceNumber?.Trim();
         transaction.Description = dto.Description?.Trim();
@@ -174,6 +292,10 @@ public class FinancialTransactionService : IFinancialTransactionService
 
         return await GetByIdAsync(transaction.Id);
     }
+
+    // =========================================================
+    // REVERSE
+    // =========================================================
 
     public async Task<bool> ReverseAsync(Guid id)
     {
@@ -185,12 +307,14 @@ public class FinancialTransactionService : IFinancialTransactionService
         try
         {
             var original = await context.FinancialTransactions
-                .FirstOrDefaultAsync(x => x.Id == id && !x.IsDeleted);
+                .FirstOrDefaultAsync(x =>
+                    x.Id == id &&
+                    !x.IsDeleted);
 
             if (original is null)
                 return false;
 
-            if (original.Type == FinancialTransactionType.OpeningBalance)
+            if (IsOpeningBalance(original.Type))
             {
                 throw new InvalidOperationException(
                     "مامەڵەی بڕی سەرەتایی بە Reverse ـی ئاسایی ناتوانرێت هەڵبوەشێنرێتەوە.");
@@ -199,7 +323,8 @@ public class FinancialTransactionService : IFinancialTransactionService
             var alreadyReversed = await context.FinancialTransactions
                 .AnyAsync(x =>
                     x.ReferenceId == original.Id &&
-                    x.Type == FinancialTransactionType.Adjustment &&
+                    (x.Type == FinancialTransactionType.Adjustment ||
+                     x.Type == FinancialTransactionType.AdjustmentOutgoing) &&
                     !x.IsDeleted);
 
             if (alreadyReversed)
@@ -209,21 +334,29 @@ public class FinancialTransactionService : IFinancialTransactionService
             }
 
             var reverseType = IsIncoming(original.Type)
-                ? FinancialTransactionType.Adjustment
+                ? FinancialTransactionType.AdjustmentOutgoing
                 : FinancialTransactionType.Adjustment;
 
             var reverseTransaction = new FinancialTransaction
             {
                 Id = Guid.NewGuid(),
+
                 AccountId = original.AccountId,
-                CurrencyId = original.CurrencyId,
+
+                OriginalCurrencyId = original.OriginalCurrencyId,
+                OriginalAmount = original.OriginalAmount,
+
                 Amount = original.Amount,
                 ExchangeRate = original.ExchangeRate,
+
                 Type = reverseType,
+
                 ReferenceNumber =
                     $"REV-{original.ReferenceNumber ?? original.Id.ToString("N")[..8]}",
+
                 Description =
                     $"هەڵوەشاندنەوەی مامەڵەی {original.ReferenceNumber ?? original.Id.ToString()}",
+
                 ReferenceId = original.Id,
                 Date = DateTime.UtcNow
             };
@@ -241,6 +374,36 @@ public class FinancialTransactionService : IFinancialTransactionService
             await dbTransaction.RollbackAsync();
             throw;
         }
+    }
+
+    // =========================================================
+    // HELPERS
+    // =========================================================
+
+    private static decimal CalculateConvertedAmount(
+        decimal originalAmount,
+        decimal exchangeRate,
+        int decimalPlaces)
+    {
+        if (originalAmount < 0)
+            throw new InvalidOperationException(
+                "بڕی تراکنش نابێت نەرێنی بێت.");
+
+        if (exchangeRate <= 0)
+            throw new InvalidOperationException(
+                "نرخی گۆڕینەوە دەبێت لە سفر زیاتر بێت.");
+
+        return Math.Round(
+            originalAmount * exchangeRate,
+            decimalPlaces,
+            MidpointRounding.AwayFromZero);
+    }
+
+    private static bool IsOpeningBalance(
+        FinancialTransactionType type)
+    {
+        return type == FinancialTransactionType.OpeningBalance ||
+               type == FinancialTransactionType.OpeningBalanceCredit;
     }
 
     private static bool IsIncoming(FinancialTransactionType type)
@@ -264,10 +427,12 @@ public class FinancialTransactionService : IFinancialTransactionService
             FinancialTransactionType.DamageAdjustment => false,
 
             FinancialTransactionType.Adjustment => true,
+            FinancialTransactionType.AdjustmentOutgoing => false,
 
             FinancialTransactionType.Other => true,
 
             FinancialTransactionType.OpeningBalance => true,
+            FinancialTransactionType.OpeningBalanceCredit => false,
 
             _ => false
         };

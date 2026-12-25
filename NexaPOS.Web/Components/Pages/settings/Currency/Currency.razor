@@ -16,20 +16,17 @@
 <MudRTLProvider RightToLeft="true">
 
     <MudContainer MaxWidth="MaxWidth.ExtraExtraLarge"
-                  Class="currency-container mt-5">
+                  Class="cu-page">
 
-        <!-- ================================================= -->
-        <!-- PAGE HEADER                                       -->
-        <!-- ================================================= -->
+        @* PAGE HEADER *@
 
-        <MudPaper Class="currency-page-header"
-                  Elevation="0"
-                  Outlined="true">
+        <div class="cu-header">
 
-            <div class="currency-title-section">
+            <div class="cu-header-main">
 
                 <MudAvatar Color="Color.Primary"
-                           Size="Size.Large">
+                           Size="Size.Large"
+                           Class="cu-header-avatar">
 
                     <MudIcon Icon="@Icons.Material.Filled.CurrencyExchange"
                              Size="Size.Medium" />
@@ -39,7 +36,7 @@
                 <div>
 
                     <MudText Typo="Typo.h5"
-                             Class="font-weight-bold">
+                             Class="cu-title">
 
                         دراوەکان
 
@@ -56,34 +53,30 @@
 
             </div>
 
-
             <MudButton Color="Color.Primary"
                        Variant="Variant.Filled"
                        Size="Size.Medium"
                        StartIcon="@Icons.Material.Filled.Add"
+                       Class="cu-header-action"
                        OnClick="OpenAddCurrencyDialog">
 
                 زیادکردنی دراو
 
             </MudButton>
 
-        </MudPaper>
+        </div>
 
+        @* TOOLBAR *@
 
-        <!-- ================================================= -->
-        <!-- TOOLBAR                                           -->
-        <!-- ================================================= -->
-
-        <MudPaper Class="currency-toolbar"
+        <MudPaper Class="cu-card cu-toolbar"
                   Elevation="0"
                   Outlined="true">
 
-            <div class="currency-toolbar-inner">
+            <div class="cu-toolbar-inner">
 
+                @* SEARCH *@
 
-                <!-- SEARCH -->
-
-                <div class="currency-search">
+                <div class="cu-search">
 
                     <MudTextField @bind-Value="searchString"
                                   Label="گەڕان"
@@ -95,45 +88,42 @@
                                   Immediate="true"
                                   DebounceInterval="300"
                                   Clearable="true"
-                                  Class="currency-search-field"
+                                  Class="cu-search-field"
                                   @bind-Value:after="OnSearchChanged" />
 
                 </div>
 
+                @* MANAGEMENT BUTTONS *@
 
-                <!-- MANAGEMENT BUTTONS -->
-
-                <div class="currency-management-buttons">
+                <div class="cu-management">
 
                     <MudButton Color="Color.Primary"
                                Variant="Variant.Outlined"
                                StartIcon="@Icons.Material.Filled.CurrencyExchange"
                                Size="Size.Medium"
-                               Class="currency-management-button"
+                               Class="cu-management-button"
                                OnClick="OpenBaseCurrencyDialog">
 
                         دراوی سەرەکی
 
                     </MudButton>
 
-
                     <MudButton Color="Color.Primary"
                                Variant="Variant.Outlined"
                                StartIcon="@Icons.Material.Filled.CurrencyExchange"
                                Size="Size.Medium"
-                               Class="currency-management-button"
+                               Class="cu-management-button"
                                OnClick="OpenExchangeRateDialog">
 
                         گۆڕینی نرخەکان
 
                     </MudButton>
 
-
                     <MudButton Color="Color.Primary"
                                Variant="Variant.Outlined"
                                StartIcon="@Icons.Material.Filled.History"
                                Size="Size.Medium"
-                               Class="currency-management-button"
+                               Class="cu-management-button"
                                OnClick="OpenExchangeRateHistory">
 
                         مێژووی نرخەکان
@@ -142,10 +132,9 @@
 
                 </div>
 
+                @* SUMMARY *@
 
-                <!-- SUMMARY -->
-
-                <div class="currency-summary">
+                <div class="cu-summary">
 
                     <MudChip T="string"
                              Size="Size.Medium"
@@ -162,14 +151,11 @@
 
         </MudPaper>
 
-
-        <!-- ================================================= -->
-        <!-- CURRENCY TABLE                                    -->
-        <!-- ================================================= -->
+        @* CURRENCY TABLE *@
 
         <MudPaper Elevation="0"
                   Outlined="true"
-                  Class="currency-table-container">
+                  Class="cu-card cu-table-card">
 
             <MudTable Items="@PagedCurrencies"
                       Hover="true"
@@ -177,10 +163,10 @@
                       Elevation="0"
                       Breakpoint="Breakpoint.Sm"
                       Loading="@_isLoading"
-                      Dense="true">
+                      Dense="true"
+                      Class="cu-table">
 
-
-                <!-- HEADER -->
+                @* HEADER *@
 
                 <HeaderContent>
 
@@ -190,13 +176,11 @@
 
                     </MudTh>
 
-
                     <MudTh>
 
                         ناوی دراو
 
                     </MudTh>
-
 
                     <MudTh>
 
@@ -204,13 +188,11 @@
 
                     </MudTh>
 
-
                     <MudTh>
 
                         نیشانی دراو
 
                     </MudTh>
-
 
                     <MudTh>
 
@@ -218,13 +200,11 @@
 
                     </MudTh>
 
-
                     <MudTh>
 
                         دۆخی دراو
 
                     </MudTh>
-
 
                     <MudTh Style="text-align:center;">
 
@@ -234,8 +214,7 @@
 
                 </HeaderContent>
 
-
-                <!-- LOADING -->
+                @* LOADING *@
 
                 <LoadingContent>
 
@@ -250,14 +229,12 @@
 
                             </MudTd>
 
-
                             <MudTd>
 
                                 <MudSkeleton Animation="Animation.Wave"
                                              Width="130px" />
 
                             </MudTd>
-
 
                             <MudTd>
 
@@ -266,14 +243,12 @@
 
                             </MudTd>
 
-
                             <MudTd>
 
                                 <MudSkeleton Animation="Animation.Wave"
                                              Width="40px" />
 
                             </MudTd>
-
 
                             <MudTd>
 
@@ -282,14 +257,12 @@
 
                             </MudTd>
 
-
                             <MudTd>
 
                                 <MudSkeleton Animation="Animation.Wave"
                                              Width="70px" />
 
                             </MudTd>
-
 
                             <MudTd>
 
@@ -303,16 +276,14 @@
 
                 </LoadingContent>
 
-
-                <!-- ROW -->
+                @* ROW *@
 
                 <RowTemplate>
 
-
-                    <!-- INDEX -->
+                    @* INDEX *@
 
                     <MudTd DataLabel="#"
-                            Style="text-align:center;">
+                           Style="text-align:center;">
 
                         <MudText Typo="Typo.body2"
                                  Color="Color.Secondary">
@@ -323,15 +294,15 @@
 
                     </MudTd>
 
-
-                    <!-- NAME -->
+                    @* NAME *@
 
                     <MudTd DataLabel="دراو">
 
-                        <div class="currency-info">
+                        <div class="cu-cell-flex">
 
                             <MudAvatar Color="Color.Primary"
-                                       Size="Size.Small">
+                                       Size="Size.Small"
+                                       Class="cu-mini-avatar">
 
                                 <MudIcon Icon="@Icons.Material.Filled.CurrencyExchange"
                                          Size="Size.Small" />
@@ -339,7 +310,7 @@
                             </MudAvatar>
 
                             <MudText Typo="Typo.body2"
-                                     Class="currency-name">
+                                     Class="cu-name">
 
                                 @context.Name
 
@@ -349,8 +320,7 @@
 
                     </MudTd>
 
-
-                    <!-- CODE -->
+                    @* CODE *@
 
                     <MudTd DataLabel="کۆد">
 
@@ -365,8 +335,7 @@
 
                     </MudTd>
 
-
-                    <!-- SYMBOL -->
+                    @* SYMBOL *@
 
                     <MudTd DataLabel="نیشان">
 
@@ -374,7 +343,7 @@
                                  Size="Size.Small"
                                  Variant="Variant.Outlined"
                                  Color="Color.Default"
-                                 Class="currency-symbol-chip">
+                                 Class="cu-symbol">
 
                             @context.Symbol
 
@@ -382,12 +351,11 @@
 
                     </MudTd>
 
-
-                    <!-- DECIMAL PLACES -->
+                    @* DECIMAL PLACES *@
 
                     <MudTd DataLabel="خانەکان">
 
-                        <div class="currency-decimal">
+                        <div class="cu-decimal">
 
                             <MudIcon Icon="@Icons.Material.Filled.Numbers"
                                      Size="Size.Small"
@@ -403,8 +371,7 @@
 
                     </MudTd>
 
-
-                    <!-- STATUS -->
+                    @* STATUS *@
 
                     <MudTd DataLabel="دۆخ">
 
@@ -433,12 +400,11 @@
 
                     </MudTd>
 
+                    @* ACTIONS *@
 
-                    <!-- ACTIONS -->
+                    <MudTd DataLabel="کردارەکان" Class="cu-actions-cell">
 
-                    <MudTd DataLabel="کردارەکان">
-
-                        <div class="currency-row-actions">
+                        <div class="cu-row-actions">
 
                             <MudIconButton Icon="@Icons.Material.Filled.Edit"
                                            Color="Color.Primary"
@@ -446,7 +412,6 @@
                                            Variant="Variant.Outlined"
                                            Title="دەستکاری"
                                            OnClick="@(() => EditCurrency(context))" />
-
 
                             <MudIconButton Icon="@Icons.Material.Filled.Delete"
                                            Color="Color.Error"
@@ -461,12 +426,11 @@
 
                 </RowTemplate>
 
-
-                <!-- EMPTY -->
+                @* EMPTY *@
 
                 <NoRecordsContent>
 
-                    <div class="currency-empty">
+                    <div class="cu-empty">
 
                         <MudAvatar Color="Color.Primary"
                                    Size="Size.Large"
@@ -492,14 +456,11 @@
 
         </MudPaper>
 
-
-        <!-- ================================================= -->
-        <!-- PAGINATION                                        -->
-        <!-- ================================================= -->
+        @* PAGINATION *@
 
         @if (totalPages > 1)
         {
-            <div class="currency-pagination">
+            <div class="cu-pagination">
 
                 <MudPagination Color="Color.Primary"
                                Count="@totalPages"
@@ -517,369 +478,412 @@
 
 <style>
 
-    /* =================================================
-       CONTAINER
-       ================================================= */
+    /* =========================================================
+           CURRENCY - visual layer (prefix: cu-)
+           Theme-aware: colors come from the MudBlazor palette.
+           ========================================================= */
 
-    .currency-container {
-        padding-bottom: 24px;
+    /* ---------- Page ---------- */
+
+    .cu-page,
+    .mud-container.cu-page {
+        width: 100%;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
     }
 
+    .cu-card {
+        border-radius: 16px;
+        background: var(--mud-palette-surface);
+        border-color: var(--mud-palette-lines-default);
+    }
 
-    /* =================================================
-       PAGE HEADER
-       ================================================= */
+    /* ---------- Header ---------- */
 
-    .currency-page-header {
+    .cu-header {
         display: flex;
         align-items: center;
         justify-content: space-between;
-
-        gap: 20px;
-
-        padding: 18px 20px;
-
-        margin-bottom: 18px;
-
-        border-radius: 14px;
-
-        direction: rtl;
-    }
-
-    .currency-title-section {
-        display: flex;
-        align-items: center;
-
-        gap: 14px;
-
-        direction: rtl;
-    }
-
-    .currency-title-section .mud-avatar {
-        flex-shrink: 0;
-    }
-
-    .currency-page-header .mud-button-root {
-        min-height: 40px;
-        border-radius: 9px;
-        font-weight: 600;
-    }
-
-
-    /* =================================================
-       TOOLBAR
-       ================================================= */
-
-    .currency-toolbar {
-        display: flex;
-        align-items: center;
-
-        padding: 12px;
-
-        margin-bottom: 16px;
-
-        border-radius: 12px;
-
-        direction: rtl;
-    }
-
-    .currency-toolbar-inner {
-        width: 100%;
-
-        display: flex;
-        align-items: center;
-
         gap: 16px;
-
-        direction: rtl;
+        flex-wrap: wrap;
+        padding: 4px 2px 0;
     }
 
-
-    /* =================================================
-       SEARCH
-       ================================================= */
-
-    .currency-search {
-        width: 360px;
-        max-width: 100%;
-
-        flex-shrink: 0;
-    }
-
-    .currency-search-field {
-        width: 100%;
-    }
-
-
-    /* =================================================
-       MANAGEMENT BUTTONS
-       ================================================= */
-
-    .currency-management-buttons {
+    .cu-header-main {
         display: flex;
         align-items: center;
-
-        gap: 8px;
-
-        flex-shrink: 0;
+        gap: 16px;
+        min-width: 0;
     }
 
-    .currency-management-button {
-        min-width: 140px;
-        min-height: 40px;
-
-        border-radius: 9px;
-
-        font-size: 13px;
-        font-weight: 600;
+    .cu-header-avatar {
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        box-shadow: 0 10px 22px -8px color-mix(in srgb, var(--mud-palette-primary) 55%, transparent);
     }
 
-
-    /* =================================================
-       SUMMARY
-       ================================================= */
-
-    .currency-summary {
-        flex-shrink: 0;
-
-        margin-right: auto;
+    .cu-title {
+        font-weight: 800;
+        line-height: 1.3;
     }
 
-    .currency-summary .mud-chip {
-        min-height: 36px;
-
-        padding: 0 14px;
-
-        font-size: 14px;
-        font-weight: 600;
+    .cu-header-action {
+        min-height: 44px;
+        border-radius: 12px;
+        font-weight: 700;
+        box-shadow: 0 10px 22px -10px color-mix(in srgb, var(--mud-palette-primary) 60%, transparent);
     }
 
-
-    /* =================================================
-       TABLE
-       ================================================= */
-
-    .currency-table-container {
-        overflow: hidden;
-
+    .cu-refresh {
         border-radius: 12px;
     }
 
-
-    /* =================================================
-       CURRENCY INFO
-       ================================================= */
-
-    .currency-info {
-        display: flex;
-        align-items: center;
-
-        gap: 10px;
-
-        min-width: 170px;
+    .cu-page {
+        max-width: 1600px;
+        margin: 0 auto;
     }
 
-    .currency-info .mud-avatar {
+    /* ---------- Toolbar ---------- */
+
+    .cu-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 12px;
+    }
+
+    .cu-toolbar-main {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .cu-search {
+        flex: 1 1 280px;
+        min-width: 220px;
+    }
+
+    .cu-filter {
+        flex: 0 1 210px;
+        min-width: 160px;
+    }
+
+    .cu-toolbar .mud-input-control {
+        margin-top: 0;
+    }
+
+    .cu-toolbar .mud-button-root {
+        border-radius: 12px;
+    }
+
+        .cu-toolbar .mud-button-root:not(.mud-icon-button) {
+            min-height: 40px;
+        }
+
+    .cu-count {
+        font-weight: 700;
+    }
+
+    /* ---------- Table ---------- */
+
+    .cu-table-card {
+        overflow: hidden;
+    }
+
+    .cu-table {
+        background: transparent;
+        box-shadow: none;
+    }
+
+        .cu-table .mud-table-head .mud-table-cell {
+            white-space: nowrap;
+            font-size: .78rem;
+            font-weight: 700;
+            color: var(--mud-palette-text-secondary);
+            background: color-mix(in srgb, var(--mud-palette-text-primary) 4%, var(--mud-palette-surface));
+            border-bottom: 1px solid var(--mud-palette-lines-default);
+            padding: 12px 14px;
+        }
+
+        .cu-table .mud-table-body .mud-table-cell {
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--mud-palette-table-lines);
+            vertical-align: middle;
+        }
+
+        .cu-table .mud-table-body .mud-table-row:last-child .mud-table-cell {
+            border-bottom: none;
+        }
+
+    .cu-col-number {
+        width: 56px;
+    }
+
+    .cu-col-actions {
+        width: 120px;
+    }
+
+    .cu-row-number {
+        color: var(--mud-palette-text-secondary);
+        font-weight: 600;
+    }
+
+    .cu-actions-cell {
+        white-space: nowrap;
+    }
+
+        .cu-actions-cell .mud-button-root,
+        .cu-actions-cell .mud-icon-button {
+            border-radius: 10px;
+        }
+
+        .cu-actions-cell .mud-tooltip-root + .mud-tooltip-root {
+            margin-inline-start: 6px;
+        }
+
+    .cu-cell-flex {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+    }
+
+    .cu-mini-avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
         flex-shrink: 0;
     }
 
-    .currency-name {
-        font-weight: 600;
+    .cu-name {
+        font-weight: 700;
+        line-height: 1.4;
     }
 
-
-    /* =================================================
-       SYMBOL
-       ================================================= */
-
-    .currency-symbol-chip {
-        min-width: 40px;
-
-        justify-content: center;
-
-        font-weight: 600;
-    }
-
-
-    /* =================================================
-       DECIMAL PLACES
-       ================================================= */
-
-    .currency-decimal {
-        display: inline-flex;
-        align-items: center;
-
-        gap: 6px;
-    }
-
-
-    /* =================================================
-       ACTIONS
-       ================================================= */
-
-    .currency-row-actions {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-
-        gap: 6px;
-    }
-
-    .currency-row-actions .mud-icon-button {
-        border-radius: 8px;
-    }
-
-
-    /* =================================================
-       EMPTY
-       ================================================= */
-
-    .currency-empty {
-        min-height: 190px;
-
+    .cu-name-wrap {
         display: flex;
         flex-direction: column;
+        min-width: 0;
+    }
 
+    .cu-desc {
+        max-width: 280px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .cu-mono {
+        font-family: Consolas, "Cascadia Mono", monospace;
+        font-size: .83rem;
+        color: var(--mud-palette-text-secondary);
+        white-space: nowrap;
+    }
+
+    .cu-amount {
+        display: inline-block;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+        .cu-amount.cu-in,
+        .cu-amount.cu-out {
+            padding: 2px 10px;
+            border-radius: 8px;
+        }
+
+    .cu-in {
+        color: var(--mud-palette-success);
+    }
+
+    .cu-out {
+        color: var(--mud-palette-error);
+    }
+
+    .cu-amount.cu-in {
+        background: color-mix(in srgb, var(--mud-palette-success) 11%, transparent);
+    }
+
+    .cu-amount.cu-out {
+        background: color-mix(in srgb, var(--mud-palette-error) 11%, transparent);
+    }
+
+    .cu-note {
+        max-width: 260px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .cu-currency-code {
+        margin-inline-start: 4px;
+        font-size: .75rem;
+        font-weight: 700;
+        color: var(--mud-palette-text-secondary);
+    }
+
+    .cu-empty {
+        display: flex;
+        flex-direction: column;
         align-items: center;
-        justify-content: center;
+        gap: 4px;
+        padding: 44px 16px;
+        text-align: center;
+    }
 
+        .cu-empty .mud-avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 20px;
+            margin-bottom: 8px;
+        }
+
+    .cu-alert {
+        border-radius: 12px;
+    }
+
+    .cu-toolbar-inner {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
         gap: 10px;
     }
 
-    .currency-empty .mud-avatar {
-        opacity: 0.45;
+    .cu-search-field {
+        width: 100%;
     }
 
+    .cu-summary {
+        display: flex;
+        align-items: center;
+    }
 
-    /* =================================================
-       PAGINATION
-       ================================================= */
+    .cu-management {
+        margin-inline-start: auto;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
 
-    .currency-pagination {
+    .cu-management-button {
+        border-radius: 12px;
+        min-height: 40px;
+        font-weight: 700;
+    }
+
+    .cu-codes {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .cu-stock {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .cu-row-actions {
         display: flex;
         align-items: center;
         justify-content: center;
-
-        padding: 12px 0;
-
-        margin-top: 12px;
-
-        direction: ltr;
+        gap: 6px;
     }
 
-
-    /* =================================================
-       TABLET
-       ================================================= */
-
-    @@media (max-width: 1100px) {
-
-        .currency-toolbar-inner {
-            flex-wrap: wrap;
+    @@media (max-width: 900px) {
+        .cu-management {
+            margin-inline-start: 0;
+            width: 100%;
         }
 
-        .currency-search {
-            width: 360px;
-        }
-
-        .currency-management-buttons {
-            margin-right: auto;
-        }
-
-        .currency-summary {
-            width: auto;
-            margin-right: 0;
+        .cu-management-button {
+            flex: 1;
         }
     }
 
+    /* ---------- Pagination ---------- */
 
-    /* =================================================
-       SMALL TABLET
-       ================================================= */
+    .cu-pagination {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 10px 14px;
+        border-radius: 16px;
+        border: 1px solid var(--mud-palette-lines-default);
+        background: var(--mud-palette-surface);
+    }
 
-    @@media (max-width: 960px) {
+    /* ---------- Responsive ---------- */
 
-        .currency-toolbar-inner {
+    @@media (max-width: 900px) {
+        .cu-toolbar {
+            align-items: stretch;
+        }
+
+        .cu-toolbar-main {
             flex-direction: column;
             align-items: stretch;
         }
 
-        .currency-search {
-            width: 100%;
-            max-width: none;
-        }
-
-        .currency-management-buttons {
-            width: 100%;
-
-            justify-content: flex-start;
-
-            flex-wrap: wrap;
-
-            margin-right: 0;
-        }
-
-        .currency-summary {
+        .cu-search, .cu-filter {
+            flex: 1 1 auto;
             width: 100%;
         }
 
-        .currency-summary .mud-chip {
-            width: 100%;
-
-            justify-content: center;
+        .cu-count {
+            align-self: flex-start;
         }
     }
-
-
-    /* =================================================
-       MOBILE
-       ================================================= */
 
     @@media (max-width: 700px) {
+        .cu-page, .mud-container.cu-page {
+            padding: 12px;
+        }
 
-        .currency-page-header {
-            flex-direction: column;
+        .cu-header {
             align-items: stretch;
-
-            padding: 16px;
         }
 
-        .currency-title-section {
-            justify-content: flex-start;
-        }
-
-        .currency-page-header .mud-button-root {
+        .cu-header-main {
             width: 100%;
         }
 
-        .currency-management-buttons {
-            display: grid;
-
-            grid-template-columns: 1fr 1fr;
-
-            gap: 8px;
-        }
-
-        .currency-management-button {
+        .cu-header-action {
             width: 100%;
-            min-width: 0;
         }
-    }
 
-
-    /* =================================================
-       SMALL MOBILE
-       ================================================= */
-
-    @@media (max-width: 450px) {
-
-        .currency-management-buttons {
+        .cu-stats {
             grid-template-columns: 1fr;
         }
 
-        .currency-info {
-            min-width: 0;
+        .cu-stat {
+            padding: 14px;
         }
+    }
+
+    .cu-symbol {
+        font-weight: 700;
+        min-width: 34px;
+        justify-content: center;
+    }
+
+    .cu-decimal {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
     }
 
 </style>
@@ -1229,4 +1233,3 @@
     }
 
 }
-

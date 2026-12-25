@@ -9,48 +9,36 @@
 
     <MudDialog>
 
-        <!-- ================================================= -->
-        <!-- HEADER                                            -->
-        <!-- ================================================= -->
+        @* HEADER *@
 
         <TitleContent>
 
-            <div class="branch-dialog-title">
+            <div class="brd-header">
 
-                <MudText Typo="Typo.h6"
-                         Class="font-weight-bold">
+                <div class="brd-header-icon">
+                    <MudIcon Icon="@Icons.Material.Filled.AccountTree" Size="Size.Small" />
+                </div>
 
-                    @(_isEditMode
-                        ? "دەستکاریکردنی لق"
-                        : "زیادکردنی لق")
-
-                </MudText>
-
-                <MudText Typo="Typo.caption"
-                         Color="Color.Secondary">
-
-                    @(_isEditMode
-                        ? "نوێکردنەوەی زانیارییەکانی لق"
-                        : "دروستکردنی لقێکی نوێ")
-
-                </MudText>
+                <div class="brd-heading">
+                    <MudText Typo="Typo.h6" Class="brd-title">
+                        @(_isEditMode ? "دەستکاریکردنی لق" : "زیادکردنی لق")
+                    </MudText>
+                    <MudText Typo="Typo.caption" Color="Color.Secondary">
+                        @(_isEditMode ? "نوێکردنەوەی زانیارییەکانی لق" : "دروستکردنی لقێکی نوێ")
+                    </MudText>
+                </div>
 
             </div>
 
         </TitleContent>
 
-
-        <!-- ================================================= -->
-        <!-- CONTENT                                           -->
-        <!-- ================================================= -->
+        @* CONTENT *@
 
         <DialogContent>
 
-            <MudPaper Class="branch-form"
-                      Elevation="0"
-                      Outlined="true">
+            <div class="brd-form">
 
-                <!-- NAME -->
+                @* NAME *@
 
                 <MudTextField @bind-Value="_model.Name"
                               Label="ناوی لق"
@@ -64,8 +52,7 @@
                               MaxLength="200"
                               Disabled="@_isProcessing" />
 
-
-                <!-- ADDRESS -->
+                @* ADDRESS *@
 
                 <MudTextField @bind-Value="_model.Address"
                               Label="ناونیشان"
@@ -78,8 +65,7 @@
                               Lines="2"
                               Disabled="@_isProcessing" />
 
-
-                <!-- PHONE -->
+                @* PHONE *@
 
                 <MudTextField @bind-Value="_model.Phone"
                               Label="تەلەفۆن"
@@ -91,14 +77,11 @@
                               MaxLength="50"
                               Disabled="@_isProcessing" />
 
+                @* STATUS *@
 
-                <!-- STATUS -->
+                <div class="brd-toggle">
 
-                <MudPaper Class="branch-status-box"
-                          Elevation="0"
-                          Outlined="true">
-
-                    <div class="branch-status-content">
+                    <div class="brd-toggle-row">
 
                         <div>
 
@@ -129,20 +112,36 @@
 
                     </div>
 
-                </MudPaper>
+                </div>
 
+            </div>
 
-                <!-- SAVE -->
+        </DialogContent>
+
+        @* ACTIONS *@
+
+        <DialogActions>
+            <div class="brd-actions">
+
+                <MudButton Color="Color.Default"
+                           Variant="Variant.Text"
+                           Disabled="@_isProcessing"
+                           OnClick="Close">
+
+                    داخستن
+
+                </MudButton>
+
+                <MudSpacer />
 
                 <MudButton Color="Color.Primary"
                            Variant="Variant.Filled"
-                           FullWidth="true"
                            Disabled="@_isProcessing"
                            StartIcon="@(_isEditMode
                                ? Icons.Material.Filled.Save
-                               : Icons.Material.Filled.Add)"
+                           : Icons.Material.Filled.Add)"
                            OnClick="SaveBranch"
-                           Class="branch-save-button">
+                           Class="brd-save">
 
                     @if (_isProcessing)
                     {
@@ -165,26 +164,7 @@
 
                 </MudButton>
 
-            </MudPaper>
-
-        </DialogContent>
-
-
-        <!-- ================================================= -->
-        <!-- ACTIONS                                           -->
-        <!-- ================================================= -->
-
-        <DialogActions>
-
-            <MudButton Color="Color.Default"
-                       Variant="Variant.Text"
-                       Disabled="@_isProcessing"
-                       OnClick="Close">
-
-                داخستن
-
-            </MudButton>
-
+            </div>
         </DialogActions>
 
     </MudDialog>
@@ -194,40 +174,117 @@
 
 <style>
 
-    .branch-dialog-title {
-        width: 100%;
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 2px;
-        direction: rtl;
-        text-align: right;
-    }
+    /* =========================================================
+           BRANCH DIALOG - dialog visual layer (prefix: brd-)
+           Theme-aware: colors come from the MudBlazor palette.
+           ========================================================= */
 
-    .branch-form {
-        display: flex;
-        flex-direction: column;
-        gap: 14px;
-        padding: 16px;
-        border-radius: 12px;
-    }
-
-    .branch-status-box {
-        padding: 12px 14px;
-        border-radius: 10px;
-    }
-
-    .branch-status-content {
+    .brd-header {
         display: flex;
         align-items: center;
         gap: 12px;
         direction: rtl;
     }
 
-    .branch-save-button {
-        min-height: 42px;
-        border-radius: 9px;
-        margin-top: 4px;
+        .brd-header-icon,
+        .brd-header .mud-avatar.mud-avatar-filled {
+            width: 42px;
+            height: 42px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            box-shadow: none;
+            color: var(--mud-palette-primary) !important;
+            background: color-mix(in srgb, var(--mud-palette-primary) 12%, transparent) !important;
+        }
+
+    .brd-heading {
+        min-width: 0;
+        text-align: start;
+    }
+
+    .brd-title {
+        font-weight: 800;
+        line-height: 1.4;
+    }
+
+    .brd-form {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        direction: rtl;
+        padding: 4px 0 0;
+    }
+
+        .brd-form .mud-form {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .brd-form .mud-input-control {
+            margin-top: 0;
+        }
+
+        .brd-form .mud-alert {
+            border-radius: 10px;
+        }
+
+    .brd-note {
+        margin: 0;
+        padding: 8px 12px;
+        border-radius: 10px;
+        color: var(--mud-palette-text-secondary);
+        background: color-mix(in srgb, var(--mud-palette-info) 8%, transparent);
+    }
+
+    .brd-toggle {
+        padding: 10px 14px;
+        border: 1px solid var(--mud-palette-lines-default);
+        border-radius: 10px;
+    }
+
+    .brd-toggle-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .brd-actions {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        direction: rtl;
+    }
+
+        .brd-actions .mud-button-root {
+            min-height: 40px;
+            padding-inline: 18px;
+            border-radius: 10px;
+            font-weight: 700;
+        }
+
+    .brd-save {
+        min-width: 170px;
+    }
+
+    @@media (max-width: 600px) {
+        .brd-actions {
+            flex-direction: column-reverse;
+            align-items: stretch;
+        }
+
+            .brd-actions .mud-button-root {
+                width: 100%;
+            }
+
+            .brd-actions .mud-spacer {
+                display: none;
+            }
     }
 
 </style>

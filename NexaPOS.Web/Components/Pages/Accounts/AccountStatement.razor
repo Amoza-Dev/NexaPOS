@@ -17,19 +17,21 @@
 <PageTitle>کەشفی حیساب</PageTitle>
 
 <MudRTLProvider RightToLeft="true">
-    <MudContainer MaxWidth="MaxWidth.False" Class="statement-page">
+    <MudContainer MaxWidth="MaxWidth.False" Class="acs-page">
 
-        @* PAGE HEADER *@
-        <MudPaper Class="statement-header" Elevation="0" Outlined="true">
-            <div class="header-content">
-                <MudAvatar Color="Color.Primary" Size="Size.Large" Variant="Variant.Filled">
+        @* ===================== HEADER ===================== *@
+        <div class="acs-header">
+
+            <div class="acs-header-main">
+                <MudAvatar Color="Color.Primary" Size="Size.Large" Variant="Variant.Filled" Class="acs-header-avatar">
                     <MudIcon Icon="@Icons.Material.Filled.ReceiptLong" />
                 </MudAvatar>
 
-                <div class="header-text">
-                    <MudText Typo="Typo.h5" Class="header-title">
+                <div class="acs-header-text">
+                    <MudText Typo="Typo.h5" Class="acs-title">
                         کەشفی حیساب
                     </MudText>
+
                     <MudText Typo="Typo.body2" Color="Color.Secondary">
                         بەدواداچوونی مامەڵەکان و بینینی بارودۆخی دارایی حیساب
                     </MudText>
@@ -40,19 +42,22 @@
                        Color="Color.Primary"
                        StartIcon="@Icons.Material.Filled.Refresh"
                        OnClick="LoadStatementAsync"
-                       Disabled="@(_isLoading || !_selectedAccountId.HasValue)">
+                       Disabled="@(_isLoading || !_selectedAccountId.HasValue)"
+                       Class="acs-refresh">
                 نوێکردنەوە
             </MudButton>
-        </MudPaper>
 
-        @* SEARCH AND FILTER *@
-        <MudPaper Class="statement-toolbar" Elevation="0" Outlined="true">
+        </div>
+
+        @* ===================== TOOLBAR ===================== *@
+        <MudPaper Class="acs-card acs-toolbar" Elevation="0" Outlined="true">
+
             <MudButton Variant="Variant.Outlined"
                        Color="Color.Primary"
                        StartIcon="@Icons.Material.Filled.Search"
                        OnClick="OpenAccountSearchDialog"
                        Disabled="@_isLoading"
-                       Class="account-search-button">
+                       Class="acs-picker">
 
                 @if (_selectedAccount is null)
                 {
@@ -64,7 +69,8 @@
                 }
             </MudButton>
 
-            <div class="toolbar-actions">
+            <div class="acs-toolbar-actions">
+
                 <MudButton Variant="@(HasActiveFilter ? Variant.Filled : Variant.Outlined)"
                            Color="Color.Primary"
                            StartIcon="@Icons.Material.Filled.FilterAlt"
@@ -92,51 +98,64 @@
                                        Disabled="@_isLoading" />
                     </MudTooltip>
                 }
+
             </div>
         </MudPaper>
 
-        @* SELECTED ACCOUNT *@
+        @* ===================== SELECTED ACCOUNT ===================== *@
         @if (_selectedAccount is not null)
         {
-            <MudPaper Class="selected-account-panel" Elevation="0" Outlined="true">
-                <div class="selected-account-info">
-                    <div class="account-icon">
+            <MudPaper Class="acs-card acs-context" Elevation="0" Outlined="true">
+
+                <div class="acs-context-info">
+
+                    <div class="acs-context-icon">
                         <MudIcon Icon="@Icons.Material.Filled.AccountBalanceWallet" />
                     </div>
 
-                    <div class="account-details">
+                    <div class="acs-context-text">
                         <MudText Typo="Typo.caption" Color="Color.Secondary">
                             حیسابی هەڵبژێردراو
                         </MudText>
 
-                        <div class="account-identity">
-                            <MudText Typo="Typo.subtitle1" Class="account-number">
+                        <div class="acs-context-identity">
+                            <MudText Typo="Typo.subtitle1" Class="acs-context-number">
                                 @_selectedAccount.AccountNumber
                             </MudText>
-                            <MudText Typo="Typo.subtitle1" Class="account-name">
+
+                            <MudText Typo="Typo.subtitle1" Class="acs-context-name">
                                 @_selectedAccount.Name
+                            </MudText>
+
+                            <MudText Typo="Typo.body2" Color="Color.Primary">
+                                دراوی بنەڕەتی: @_selectedAccount.CurrencyCode
                             </MudText>
                         </div>
                     </div>
+
                 </div>
 
                 <MudChip T="string"
                          Size="Size.Small"
                          Variant="Variant.Outlined"
                          Color="@(_selectedAccount.IsActive ? Color.Success : Color.Error)"
-                         Icon="@(_selectedAccount.IsActive ? Icons.Material.Filled.CheckCircle : Icons.Material.Filled.Cancel)">
+                         Icon="@(_selectedAccount.IsActive
+                             ? Icons.Material.Filled.CheckCircle
+                     : Icons.Material.Filled.Cancel)">
                     @(_selectedAccount.IsActive ? "چالاک" : "ناچالاک")
                 </MudChip>
+
             </MudPaper>
         }
 
-        @* LOADING *@
+        @* ===================== STATES ===================== *@
         @if (_isLoading)
         {
-            <MudPaper Class="state-panel" Elevation="0" Outlined="true">
+            <MudPaper Class="acs-card acs-state" Elevation="0" Outlined="true">
                 <MudProgressCircular Color="Color.Primary"
                                      Size="Size.Large"
                                      Indeterminate="true" />
+
                 <MudText Typo="Typo.body2" Color="Color.Secondary">
                     تکایە چاوەڕێ بکە، کەشفی حیساب بار دەکرێت...
                 </MudText>
@@ -144,9 +163,13 @@
         }
         else if (!_selectedAccountId.HasValue)
         {
-            <MudPaper Class="state-panel" Elevation="0" Outlined="true">
-                <MudAvatar Size="Size.Large" Color="Color.Primary" Variant="Variant.Outlined">
-                    <MudIcon Icon="@Icons.Material.Filled.AccountBalanceWallet" Size="Size.Large" />
+            <MudPaper Class="acs-card acs-state" Elevation="0" Outlined="true">
+                <MudAvatar Size="Size.Large"
+                           Color="Color.Primary"
+                           Variant="Variant.Outlined"
+                           Class="acs-state-avatar">
+                    <MudIcon Icon="@Icons.Material.Filled.AccountBalanceWallet"
+                             Size="Size.Large" />
                 </MudAvatar>
 
                 <MudText Typo="Typo.h6">حیسابێک هەڵبژێرە</MudText>
@@ -165,9 +188,13 @@
         }
         else if (_filteredStatements.Count == 0)
         {
-            <MudPaper Class="state-panel" Elevation="0" Outlined="true">
-                <MudAvatar Size="Size.Large" Color="Color.Secondary" Variant="Variant.Outlined">
-                    <MudIcon Icon="@Icons.Material.Filled.ReceiptLong" Size="Size.Large" />
+            <MudPaper Class="acs-card acs-state" Elevation="0" Outlined="true">
+                <MudAvatar Size="Size.Large"
+                           Color="Color.Secondary"
+                           Variant="Variant.Outlined"
+                           Class="acs-state-avatar">
+                    <MudIcon Icon="@Icons.Material.Filled.ReceiptLong"
+                             Size="Size.Large" />
                 </MudAvatar>
 
                 <MudText Typo="Typo.h6">هیچ مامەڵەیەک نەدۆزرایەوە</MudText>
@@ -189,121 +216,318 @@
         }
         else
         {
-            @* RESULT INFORMATION *@
-            <div class="result-information">
-                <div class="result-title">
-                    <MudIcon Icon="@Icons.Material.Filled.ListAlt" Color="Color.Primary" />
-                    <MudText Typo="Typo.subtitle1">وردەکاری مامەڵەکان</MudText>
+            @* ===================== FINANCIAL SUMMARY ===================== *@
+            @if (_footerSummary is not null)
+            {
+                <section class="acs-summary">
+
+                    <div class="acs-section-head">
+
+                        <div class="acs-section-title">
+                            <MudIcon Icon="@Icons.Material.Filled.AccountBalance"
+                                     Color="Color.Primary" />
+
+                            <MudText Typo="Typo.subtitle1">
+                                پوختەی دارایی
+                            </MudText>
+
+                            <span class="acs-currency-tag">
+                                <MudIcon Icon="@Icons.Material.Filled.Payments" Size="Size.Small" Color="Color.Primary" />
+                                <MudText Typo="Typo.subtitle2">
+                                    @_selectedAccount.CurrencyCode
+                                </MudText>
+                            </span>
+                        </div>
+
+                    </div>
+
+                    <div class="acs-stats">
+
+                        <div class="acs-stat">
+                            <div class="acs-stat-icon acs-tone-neutral">
+                                <MudIcon Icon="@Icons.Material.Filled.History" />
+                            </div>
+                            <div class="acs-stat-body">
+                                <MudText Typo="Typo.caption" Class="acs-stat-label">
+                                    بڕی پێشوو
+                                </MudText>
+                                <MudText Typo="Typo.h6" Class="acs-stat-value">
+                                    @_footerSummary.OpeningBalance.ToString("N2")
+                                </MudText>
+                            </div>
+                        </div>
+
+                        <div class="acs-stat">
+                            <div class="acs-stat-icon acs-tone-in">
+                                <MudIcon Icon="@Icons.Material.Filled.TrendingUp" />
+                            </div>
+                            <div class="acs-stat-body">
+                                <MudText Typo="Typo.caption" Class="acs-stat-label">
+                                    کۆی هات
+                                </MudText>
+                                <MudText Typo="Typo.h6" Class="acs-stat-value acs-in">
+                                    @_footerSummary.TotalIncoming.ToString("N2")
+                                </MudText>
+                            </div>
+                        </div>
+
+                        <div class="acs-stat">
+                            <div class="acs-stat-icon acs-tone-out">
+                                <MudIcon Icon="@Icons.Material.Filled.TrendingDown" />
+                            </div>
+                            <div class="acs-stat-body">
+                                <MudText Typo="Typo.caption" Class="acs-stat-label">
+                                    کۆی دەرچوو
+                                </MudText>
+                                <MudText Typo="Typo.h6" Class="acs-stat-value acs-out">
+                                    @_footerSummary.TotalOutgoing.ToString("N2")
+                                </MudText>
+                            </div>
+                        </div>
+
+                        <div class="acs-stat acs-stat-highlight">
+                            <div class="acs-stat-icon acs-tone-primary">
+                                <MudIcon Icon="@Icons.Material.Filled.Calculate" />
+                            </div>
+                            <div class="acs-stat-body">
+                                <MudText Typo="Typo.caption" Class="acs-stat-label">
+                                    باڵانسی کۆتایی فلتەر
+                                </MudText>
+                                <MudText Typo="Typo.h6" Class="acs-stat-value acs-primary">
+                                    @_footerSummary.ClosingBalance.ToString("N2")
+                                </MudText>
+                            </div>
+                        </div>
+
+                        <div class="acs-stat acs-stat-highlight">
+                            <div class="acs-stat-icon acs-tone-primary">
+                                <MudIcon Icon="@Icons.Material.Filled.Savings" />
+                            </div>
+                            <div class="acs-stat-body">
+                                <MudText Typo="Typo.caption" Class="acs-stat-label">
+                                    باڵانسی ئێستای حیساب
+                                </MudText>
+                                <MudText Typo="Typo.h6" Class="acs-stat-value acs-primary">
+                                    @_footerSummary.CurrentBalance.ToString("N2")
+                                </MudText>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </section>
+            }
+
+            @* ===================== RESULT HEADER ===================== *@
+            <div class="acs-section-head acs-section-head-table">
+
+                <div class="acs-section-title">
+                    <MudIcon Icon="@Icons.Material.Filled.ListAlt"
+                             Color="Color.Primary" />
+
+                    <MudText Typo="Typo.subtitle1">
+                        وردەکاری مامەڵەکان
+                    </MudText>
                 </div>
 
-                <MudChip T="string" Color="Color.Default" Variant="Variant.Outlined" Size="Size.Small">
+                <MudChip T="string"
+                         Color="Color.Default"
+                         Variant="Variant.Outlined"
+                         Size="Size.Small">
                     @_totalRecords تۆمار
                 </MudChip>
+
             </div>
 
-            @* STATEMENT TABLE *@
-            <MudPaper Class="statement-table-container" Elevation="0" Outlined="true">
-                <div class="table-scroll">
-                    <MudTable Items="_pagedStatements"
+            @* ===================== TABLE ===================== *@
+            <MudPaper Class="acs-card acs-table-card" Elevation="0" Outlined="true">
+                <div class="acs-table-scroll">
+                    <MudTable T="AccountStatementDto"
+                              Items="_displayedStatements"
                               Dense="true"
                               Hover="true"
                               Striped="true"
                               Breakpoint="Breakpoint.None"
-                              Class="statement-table">
+                              Class="acs-table">
 
                         <HeaderContent>
-                            <MudTh>#</MudTh>
+                            <MudTh Class="acs-col-index">#</MudTh>
                             <MudTh>ژمارەی پسولە</MudTh>
                             <MudTh>بەروار</MudTh>
                             <MudTh>جۆری مامەڵە</MudTh>
                             <MudTh>ڕوونکردنەوە</MudTh>
-                            <MudTh>هات</MudTh>
-                            <MudTh>دەرچوو</MudTh>
-                            <MudTh>بڕی کۆتایی</MudTh>
-                            <MudTh>دراو</MudTh>
+                            <MudTh Class="acs-num">بڕی ڕەسەن / نرخی گۆڕین</MudTh>
+                            <MudTh Class="acs-num">هات (@_selectedAccount.CurrencyCode)</MudTh>
+                            <MudTh Class="acs-num">دەرچوو (@_selectedAccount.CurrencyCode)</MudTh>
+                            <MudTh Class="acs-num">باڵانس (@_selectedAccount.CurrencyCode)</MudTh>
                             <MudTh>بەکارهێنەر</MudTh>
                         </HeaderContent>
 
                         <RowTemplate>
-                            <MudTd DataLabel="#">@context.RowNumber</MudTd>
+                            @if (IsBroughtForward(context))
+                            {
+                                <MudTd DataLabel="#" Class="acs-col-index">
+                                    <MudText Typo="Typo.caption" Color="Color.Secondary">—</MudText>
+                                </MudTd>
 
-                            <MudTd DataLabel="ژمارەی پسولە">
-                                @if (!string.IsNullOrWhiteSpace(context.ReferenceNumber))
-                                {
-                                    <span class="reference-number">@context.ReferenceNumber</span>
-                                }
-                                else
-                                {
-                                    <MudText Color="Color.Secondary" Typo="Typo.caption">—</MudText>
-                                }
-                            </MudTd>
+                                <MudTd DataLabel="ژمارەی پسولە">
+                                    <span class="acs-ref">—</span>
+                                </MudTd>
 
-                            <MudTd DataLabel="بەروار">
-                                <div class="date-cell">
-                                    <MudText Typo="Typo.body2">
-                                        @context.Date.ToLocalTime().ToString("yyyy/MM/dd")
+                                <MudTd DataLabel="بەروار">
+                                    <MudText Typo="Typo.body2" Class="acs-brought-label">
+                                        پێش فلتەر
                                     </MudText>
-                                    <MudText Typo="Typo.caption" Color="Color.Secondary">
-                                        @context.Date.ToLocalTime().ToString("HH:mm")
+                                </MudTd>
+
+                                <MudTd DataLabel="جۆری مامەڵە">
+                                    <MudChip T="string"
+                                             Size="Size.Small"
+                                             Variant="Variant.Filled"
+                                             Color="Color.Info">
+                                        بڕی پێشوو
+                                    </MudChip>
+                                </MudTd>
+
+                                <MudTd DataLabel="ڕوونکردنەوە">
+                                    <MudText Typo="Typo.body2" Class="acs-description">
+                                        باڵانسی پێش دەستپێکی ماوەی فلتەر
                                     </MudText>
-                                </div>
-                            </MudTd>
+                                </MudTd>
 
-                            <MudTd DataLabel="جۆری مامەڵە">
-                                <MudChip T="string"
-                                         Size="Size.Small"
-                                         Variant="Variant.Outlined"
-                                         Color="@GetTransactionColor(context.Direction)">
-                                    @GetTransactionTypeText(context.TransactionType)
-                                </MudChip>
-                            </MudTd>
-
-                            <MudTd DataLabel="ڕوونکردنەوە">
-                                <MudText Typo="Typo.body2" Class="description-cell">
-                                    @(string.IsNullOrWhiteSpace(context.Description) ? "—" : context.Description)
-                                </MudText>
-                            </MudTd>
-
-                            <MudTd DataLabel="هات">
-                                @if (context.Direction == "هات")
-                                {
-                                    <span class="incoming-amount">@context.Amount.ToString("N2")</span>
-                                }
-                                else
-                                {
+                                <MudTd DataLabel="بڕی ڕەسەن / نرخی گۆڕین" Class="acs-num">
                                     <MudText Typo="Typo.body2" Color="Color.Secondary">—</MudText>
-                                }
-                            </MudTd>
+                                </MudTd>
 
-                            <MudTd DataLabel="دەرچوو">
-                                @if (context.Direction == "دەرچوو")
-                                {
-                                    <span class="outgoing-amount">@context.Amount.ToString("N2")</span>
-                                }
-                                else
-                                {
+                                <MudTd DataLabel="هات" Class="acs-num">
                                     <MudText Typo="Typo.body2" Color="Color.Secondary">—</MudText>
-                                }
-                            </MudTd>
+                                </MudTd>
 
-                            <MudTd DataLabel="بڕی کۆتایی">
-                                <span class="balance-amount">@context.Balance.ToString("N2")</span>
-                            </MudTd>
+                                <MudTd DataLabel="دەرچوو" Class="acs-num">
+                                    <MudText Typo="Typo.body2" Color="Color.Secondary">—</MudText>
+                                </MudTd>
 
-                            <MudTd DataLabel="دراو">
-                                <MudChip T="string"
-                                         Size="Size.Small"
-                                         Variant="Variant.Text"
-                                         Color="Color.Primary">
-                                    @context.CurrencyCode
-                                </MudChip>
-                            </MudTd>
+                                <MudTd DataLabel="باڵانس" Class="acs-num">
+                                    <span class="acs-balance">
+                                        @context.Balance.ToString("N2")
+                                    </span>
+                                </MudTd>
 
-                            <MudTd DataLabel="بەکارهێنەر">
-                                <MudText Typo="Typo.body2">
-                                    @(string.IsNullOrWhiteSpace(context.UserName) ? "—" : context.UserName)
-                                </MudText>
-                            </MudTd>
+                                <MudTd DataLabel="بەکارهێنەر" Class="acs-user-cell">
+                                    <MudText Typo="Typo.body2" Color="Color.Secondary">—</MudText>
+                                </MudTd>
+                            }
+                            else
+                            {
+                                <MudTd DataLabel="#" Class="acs-col-index">
+                                    @context.RowNumber
+                                </MudTd>
+
+                                <MudTd DataLabel="ژمارەی پسولە">
+                                    @if (!string.IsNullOrWhiteSpace(context.ReferenceNumber))
+                                    {
+                                        <span class="acs-ref acs-ref-main">
+                                            @context.ReferenceNumber
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <MudText Color="Color.Secondary"
+                                                 Typo="Typo.caption">—</MudText>
+                                    }
+                                </MudTd>
+
+                                <MudTd DataLabel="بەروار">
+                                    <div class="acs-date">
+                                        <MudText Typo="Typo.body2">
+                                            @context.Date.ToLocalTime().ToString("yyyy/MM/dd")
+                                        </MudText>
+                                        <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                            @context.Date.ToLocalTime().ToString("HH:mm")
+                                        </MudText>
+                                    </div>
+                                </MudTd>
+
+                                <MudTd DataLabel="جۆری مامەڵە">
+                                    <MudChip T="string"
+                                             Size="Size.Small"
+                                             Variant="Variant.Outlined"
+                                             Color="@GetTransactionColor(context.Direction)">
+                                        @GetTransactionTypeText(context.TransactionType)
+                                    </MudChip>
+                                </MudTd>
+
+                                <MudTd DataLabel="ڕوونکردنەوە">
+                                    <MudText Typo="Typo.body2"
+                                             Class="acs-description">
+                                        @(string.IsNullOrWhiteSpace(context.Description)
+                                            ? "—"
+                                            : context.Description)
+                                    </MudText>
+                                </MudTd>
+
+                                <MudTd DataLabel="بڕی ڕەسەن / نرخی گۆڕین" Class="acs-num">
+                                    <div class="acs-stack acs-stack-end">
+                                        <span class="acs-original">
+                                            <span class="acs-ref acs-ref-main">
+                                                @context.OriginalAmount.ToString("N2")
+                                            </span>
+                                            <MudChip T="string"
+                                                     Size="Size.Small"
+                                                     Variant="Variant.Text"
+                                                     Color="Color.Info">
+                                                @context.OriginalCurrencyCode
+                                            </MudChip>
+                                        </span>
+
+                                        <span class="acs-ref acs-ref-sub">
+                                            @context.ExchangeRate.ToString("N6")
+                                        </span>
+                                    </div>
+                                </MudTd>
+
+                                <MudTd DataLabel="هات" Class="acs-num">
+                                    @if (context.Direction == "هات")
+                                    {
+                                        <span class="acs-amount acs-in">
+                                            @context.Amount.ToString("N2")
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <MudText Typo="Typo.body2"
+                                                 Color="Color.Secondary">—</MudText>
+                                    }
+                                </MudTd>
+
+                                <MudTd DataLabel="دەرچوو" Class="acs-num">
+                                    @if (context.Direction == "دەرچوو")
+                                    {
+                                        <span class="acs-amount acs-out">
+                                            @context.Amount.ToString("N2")
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <MudText Typo="Typo.body2"
+                                                 Color="Color.Secondary">—</MudText>
+                                    }
+                                </MudTd>
+
+                                <MudTd DataLabel="باڵانس" Class="acs-num">
+                                    <span class="acs-balance">
+                                        @context.Balance.ToString("N2")
+                                    </span>
+                                </MudTd>
+
+                                <MudTd DataLabel="بەکارهێنەر" Class="acs-user-cell">
+                                    <MudText Typo="Typo.body2" Class="acs-user-name">
+                                        @(string.IsNullOrWhiteSpace(context.UserName)
+                                            ? "—"
+                                            : context.UserName)
+                                    </MudText>
+                                </MudTd>
+                            }
                         </RowTemplate>
 
                         <NoRecordsContent>
@@ -313,69 +537,12 @@
                         </NoRecordsContent>
                     </MudTable>
                 </div>
-
-                @* FINANCIAL SUMMARY *@
-                <div class="statement-summary">
-                    <div class="summary-heading">
-                        <MudIcon Icon="@Icons.Material.Filled.AccountBalance" Color="Color.Primary" />
-                        <MudText Typo="Typo.subtitle1">پوختەی دارایی</MudText>
-                    </div>
-
-                    @foreach (var summary in _footerSummaries)
-                    {
-                        <div class="currency-summary">
-                            <div class="currency-summary-header">
-                                <div class="currency-name">
-                                    <MudIcon Icon="@Icons.Material.Filled.Payments" Color="Color.Primary" />
-                                    <MudText Typo="Typo.subtitle2">@summary.CurrencyCode</MudText>
-                                </div>
-
-                                <MudChip T="string"
-                                         Size="Size.Small"
-                                         Variant="Variant.Outlined"
-                                         Color="@summary.StatusColor">
-                                    @summary.StatusText
-                                </MudChip>
-                            </div>
-
-                            <div class="summary-grid">
-                                <div class="summary-item">
-                                    <MudText Typo="Typo.caption" Color="Color.Secondary">بڕی پێشوو</MudText>
-                                    <MudText Typo="Typo.subtitle1" Class="summary-value">
-                                        @summary.OpeningBalance.ToString("N2")
-                                    </MudText>
-                                </div>
-
-                                <div class="summary-item">
-                                    <MudText Typo="Typo.caption" Color="Color.Secondary">کۆی هات</MudText>
-                                    <MudText Typo="Typo.subtitle1" Class="incoming-amount">
-                                        @summary.TotalIncoming.ToString("N2")
-                                    </MudText>
-                                </div>
-
-                                <div class="summary-item">
-                                    <MudText Typo="Typo.caption" Color="Color.Secondary">کۆی دەرچوو</MudText>
-                                    <MudText Typo="Typo.subtitle1" Class="outgoing-amount">
-                                        @summary.TotalOutgoing.ToString("N2")
-                                    </MudText>
-                                </div>
-
-                                <div class="summary-item closing-summary">
-                                    <MudText Typo="Typo.caption" Color="Color.Secondary">بڕی کۆتایی</MudText>
-                                    <MudText Typo="Typo.h6" Class="closing-value">
-                                        @summary.ClosingBalance.ToString("N2")
-                                    </MudText>
-                                </div>
-                            </div>
-                        </div>
-                    }
-                </div>
             </MudPaper>
 
-            @* PAGINATION *@
+            @* ===================== PAGINATION ===================== *@
             @if (_totalPages > 1)
             {
-                <div class="pagination-container">
+                <div class="acs-pagination">
                     <MudText Typo="Typo.caption" Color="Color.Secondary">
                         پەڕەی @_currentPage لە @_totalPages
                     </MudText>
@@ -388,93 +555,132 @@
                 </div>
             }
         }
+
     </MudContainer>
 </MudRTLProvider>
 
 <style>
-    .statement-page {
+
+    /* =========================================================
+               ACCOUNT STATEMENT - visual layer (prefix: acs-)
+               Theme-aware: every color comes from the MudBlazor palette.
+               Global : no ::deep needed, prefix prevents collisions.
+               ========================================================= */
+
+    .mud-container.acs-page {
         padding: 20px;
         display: flex;
         flex-direction: column;
-        gap: 14px;
+        gap: 16px;
     }
 
-    .statement-header,
-    .statement-toolbar,
-    .selected-account-panel,
-    .statement-table-container {
-        border-radius: 14px;
+    .acs-card {
+        border-radius: 16px;
+        background: var(--mud-palette-surface);
+        border-color: var(--mud-palette-lines-default);
     }
 
-    .statement-header {
-        padding: 18px 20px;
+
+    /* ---------- Header ---------- */
+
+    .acs-header {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 16px;
+        flex-wrap: wrap;
+        padding: 4px 2px 0;
     }
 
-    .header-content {
+    .acs-header-main {
         display: flex;
         align-items: center;
-        gap: 14px;
+        gap: 16px;
         min-width: 0;
     }
 
-    .header-text {
-        min-width: 0;
+    .acs-header-avatar {
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        box-shadow: 0 10px 22px -8px color-mix(in srgb, var(--mud-palette-primary) 55%, transparent);
     }
 
-    .header-title {
+    .acs-title {
         font-weight: 800;
-        margin-bottom: 3px;
+        line-height: 1.3;
     }
 
-    .statement-toolbar {
-        padding: 12px;
+    .acs-refresh {
+        border-radius: 12px;
+    }
+
+
+    /* ---------- Toolbar ---------- */
+
+    .acs-toolbar {
         display: flex;
         align-items: center;
         gap: 12px;
+        padding: 12px;
     }
 
-    .account-search-button {
+    .acs-picker {
         flex: 1;
-        min-width: 0;
-        min-height: 44px;
+        min-height: 48px;
         justify-content: flex-start;
-        overflow: hidden;
+        border-radius: 12px;
+        border-color: var(--mud-palette-lines-inputs);
+        color: var(--mud-palette-text-primary);
+        background: color-mix(in srgb, var(--mud-palette-text-primary) 2.5%, transparent);
     }
 
-        .account-search-button ::deep .mud-button-label {
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
+        .acs-picker:hover {
+            border-color: var(--mud-palette-primary);
+            background: color-mix(in srgb, var(--mud-palette-primary) 6%, transparent);
         }
 
-    .toolbar-actions {
+        .acs-picker .mud-button-label {
+            justify-content: flex-start;
+        }
+
+    .acs-toolbar-actions {
         display: flex;
         align-items: center;
         gap: 8px;
         flex-shrink: 0;
     }
 
-    .selected-account-panel {
-        padding: 14px 16px;
+        .acs-toolbar-actions .mud-button-root {
+            border-radius: 12px;
+            min-height: 40px;
+        }
+
+        .acs-toolbar-actions .mud-chip {
+            margin-inline-start: 8px;
+        }
+
+
+    /* ---------- Selected cashbox ---------- */
+
+    .acs-context {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 12px;
-        border-right: 4px solid var(--mud-palette-primary);
+        padding: 14px 18px;
+        border-inline-start: 4px solid var(--mud-palette-primary);
+        background: linear-gradient(90deg, color-mix(in srgb, var(--mud-palette-primary) 5%, transparent), transparent 60%), var(--mud-palette-surface);
     }
 
-    .selected-account-info {
+    .acs-context-info {
         display: flex;
         align-items: center;
-        gap: 12px;
+        gap: 14px;
         min-width: 0;
     }
 
-    .account-icon {
+    .acs-context-icon {
         width: 44px;
         height: 44px;
         flex-shrink: 0;
@@ -483,300 +689,430 @@
         justify-content: center;
         border-radius: 12px;
         color: var(--mud-palette-primary);
-        background: var(--mud-palette-action-default-hover);
+        background: color-mix(in srgb, var(--mud-palette-primary) 12%, transparent);
     }
 
-    .account-details {
+    .acs-context-text {
         min-width: 0;
     }
 
-    .account-identity {
+    .acs-context-identity {
         display: flex;
-        align-items: center;
+        align-items: baseline;
         flex-wrap: wrap;
-        gap: 8px;
+        gap: 4px 14px;
     }
 
-    .account-number {
-        font-weight: 800;
-        direction: ltr;
-    }
-
-    .account-name {
+    .acs-context-name {
         font-weight: 700;
     }
 
-    .state-panel {
-        min-height: 280px;
-        padding: 32px 20px;
+
+    /* ---------- States (loading / empty / select) ---------- */
+
+    .acs-state {
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 12px;
-        border-radius: 14px;
+        gap: 10px;
+        min-height: 280px;
+        padding: 40px 24px;
         text-align: center;
+        border-style: dashed;
     }
 
-    .result-information {
+    .acs-state-avatar {
+        width: 72px;
+        height: 72px;
+        border-radius: 22px;
+    }
+
+
+    /* ---------- Section heads ---------- */
+
+    .acs-section-head {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 12px;
+        flex-wrap: wrap;
     }
 
-    .result-title {
+    .acs-section-head-table {
+        margin-top: 4px;
+    }
+
+    .acs-section-title {
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: 10px;
     }
 
-        .result-title .mud-typography {
+        .acs-section-title .mud-typography {
             font-weight: 700;
         }
 
-    .statement-table-container {
-        overflow: hidden;
+    .acs-currency-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 3px 12px;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--mud-palette-primary) 10%, transparent);
     }
 
-    .table-scroll {
-        width: 100%;
-        overflow-x: auto;
-    }
-
-    .statement-table {
-        min-width: 1050px;
-        width: 100%;
-    }
-
-        .statement-table ::deep .mud-table-head {
-            background: var(--mud-palette-background-grey);
+        .acs-currency-tag .mud-typography {
+            font-weight: 700;
+            color: var(--mud-palette-primary);
         }
 
-            .statement-table ::deep .mud-table-head th {
-                font-weight: 700;
-                white-space: nowrap;
-                padding: 13px 12px;
-            }
-
-        .statement-table ::deep .mud-table-cell {
-            padding: 11px 12px;
-            vertical-align: middle;
-        }
-
-    .reference-number {
-        display: inline-block;
-        direction: ltr;
-        font-size: 0.85rem;
-        font-weight: 700;
-        white-space: nowrap;
-    }
-
-    .date-cell {
-        display: flex;
-        flex-direction: column;
-        white-space: nowrap;
-        line-height: 1.4;
-    }
-
-    .description-cell {
-        max-width: 230px;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-
-    .incoming-amount,
-    .outgoing-amount,
-    .balance-amount {
-        display: inline-block;
-        direction: ltr;
-        white-space: nowrap;
-        font-weight: 800;
-        font-size: 0.875rem;
-    }
-
-    .incoming-amount {
-        color: var(--mud-palette-success);
-    }
-
-    .outgoing-amount {
-        color: var(--mud-palette-error);
-    }
-
-    .balance-amount {
-        color: var(--mud-palette-text-primary);
-    }
-
-    .statement-summary {
-        padding: 16px;
-        border-top: 1px solid var(--mud-palette-divider);
+    .acs-summary {
         display: flex;
         flex-direction: column;
         gap: 12px;
     }
 
-    .summary-heading {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-    }
 
-        .summary-heading .mud-typography {
-            font-weight: 800;
-        }
+    /* ---------- Stat tiles ---------- */
 
-    .currency-summary {
-        border: 1px solid var(--mud-palette-lines-default);
-        border-radius: 12px;
-        overflow: hidden;
-    }
-
-    .currency-summary-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        padding: 10px 14px;
-        background: var(--mud-palette-background-grey);
-        border-bottom: 1px solid var(--mud-palette-lines-default);
-    }
-
-    .currency-name {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-    }
-
-        .currency-name .mud-typography {
-            font-weight: 800;
-        }
-
-    .summary-grid {
+    .acs-stats {
         display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 12px;
     }
 
-    .summary-item {
-        min-height: 78px;
-        padding: 12px 14px;
+    .acs-stat {
         display: flex;
-        flex-direction: column;
-        justify-content: center;
-        gap: 5px;
-        border-left: 1px solid var(--mud-palette-lines-default);
+        align-items: center;
+        gap: 14px;
+        padding: 16px 18px;
+        border-radius: 16px;
+        background: var(--mud-palette-surface);
+        border: 1px solid var(--mud-palette-lines-default);
+        transition: box-shadow .2s ease, transform .2s ease, border-color .2s ease;
     }
 
-        .summary-item:last-child {
-            border-left: none;
+        .acs-stat:hover {
+            transform: translateY(-2px);
+            border-color: color-mix(in srgb, var(--mud-palette-primary) 35%, var(--mud-palette-lines-default));
+            box-shadow: 0 12px 24px -14px color-mix(in srgb, var(--mud-palette-dark) 40%, transparent);
         }
 
-    .summary-value {
-        font-weight: 700;
+    .acs-stat-highlight {
+        background: linear-gradient(135deg, color-mix(in srgb, var(--mud-palette-primary) 9%, var(--mud-palette-surface)), var(--mud-palette-surface));
+        border-color: color-mix(in srgb, var(--mud-palette-primary) 28%, var(--mud-palette-lines-default));
     }
 
-    .closing-summary {
-        background: var(--mud-palette-action-default-hover);
+    .acs-stat-icon {
+        width: 44px;
+        height: 44px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 14px;
     }
 
-    .closing-value {
-        font-weight: 900;
+    .acs-tone-neutral {
+        color: var(--mud-palette-info);
+        background: color-mix(in srgb, var(--mud-palette-info) 12%, transparent);
+    }
+
+    .acs-tone-in {
+        color: var(--mud-palette-success);
+        background: color-mix(in srgb, var(--mud-palette-success) 12%, transparent);
+    }
+
+    .acs-tone-out {
+        color: var(--mud-palette-error);
+        background: color-mix(in srgb, var(--mud-palette-error) 12%, transparent);
+    }
+
+    .acs-tone-primary {
+        color: var(--mud-palette-primary);
+        background: color-mix(in srgb, var(--mud-palette-primary) 13%, transparent);
+    }
+
+    .acs-stat-body {
+        min-width: 0;
+    }
+
+    .acs-stat-label {
+        display: block;
+        color: var(--mud-palette-text-secondary);
+    }
+
+    .acs-stat-value {
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.35;
+        word-break: break-word;
+    }
+
+    .acs-in {
+        color: var(--mud-palette-success);
+    }
+
+    .acs-out {
+        color: var(--mud-palette-error);
+    }
+
+    .acs-primary {
         color: var(--mud-palette-primary);
     }
 
-    .pagination-container {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 18px;
-        padding: 8px 0 16px;
-        direction: ltr;
+
+    /* ---------- Table ---------- */
+
+    .acs-table-card {
+        overflow: hidden;
     }
 
-    @@media (max-width: 768px) {
-        .statement-page {
-            padding: 12px;
-            gap: 12px;
+    /* The PAGE owns vertical scrolling. This wrapper only scrolls sideways,
+           and only when the viewport is narrower than the table. */
+    .acs-table-scroll {
+        width: 100%;
+        overflow-x: auto;
+        direction: rtl;
+        overscroll-behavior-x: contain;
+    }
+
+    .acs-table {
+        direction: rtl;
+        width: 100%;
+        min-width: 1120px;
+        background: transparent;
+        box-shadow: none;
+    }
+
+        /* MudTable must not create a second scroll area */
+        .acs-table .mud-table-container {
+            overflow: visible;
         }
 
-        .statement-header {
-            align-items: stretch;
+        .acs-table .mud-table-root {
+            width: 100%;
+            table-layout: auto;
+        }
+
+        .acs-table .mud-table-head .mud-table-cell {
+            white-space: nowrap;
+            font-size: .76rem;
+            font-weight: 700;
+            color: var(--mud-palette-text-secondary);
+            background: color-mix(in srgb, var(--mud-palette-text-primary) 4%, var(--mud-palette-surface));
+            border-bottom: 1px solid var(--mud-palette-lines-default);
+            padding: 12px 14px;
+        }
+
+        .acs-table .mud-table-body .mud-table-cell {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--mud-palette-table-lines);
+            vertical-align: middle;
+        }
+
+        .acs-table .mud-table-body .mud-table-row:last-child .mud-table-cell {
+            border-bottom: none;
+        }
+
+        /* amounts are aligned to one edge so the columns read as a ledger */
+        .acs-table .mud-table-cell.acs-num {
+            text-align: end;
+            white-space: nowrap;
+        }
+
+        .acs-table .mud-table-cell.acs-col-index {
+            width: 48px;
+            text-align: center;
+            color: var(--mud-palette-text-secondary);
+            font-weight: 600;
+        }
+
+    .acs-stack {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+        line-height: 1.35;
+    }
+
+    .acs-user-cell {
+        white-space: nowrap;
+    }
+
+    .acs-user-name {
+        display: inline-block;
+        white-space: nowrap;
+    }
+
+    .acs-ref {
+        font-family: Consolas, "Cascadia Mono", monospace;
+        font-size: .82rem;
+        color: var(--mud-palette-text-secondary);
+        white-space: nowrap;
+    }
+
+    .acs-ref-main {
+        font-weight: 600;
+        color: var(--mud-palette-text-primary);
+    }
+
+    .acs-ref-sub {
+        font-size: .74rem;
+        opacity: .85;
+    }
+
+    .acs-date {
+        display: flex;
+        flex-direction: column;
+        line-height: 1.35;
+        white-space: nowrap;
+    }
+
+    .acs-description {
+        min-width: 160px;
+        max-width: 280px;
+        line-height: 1.6;
+        white-space: normal;
+        word-break: break-word;
+    }
+
+    .acs-amount,
+    .acs-balance {
+        display: inline-block;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    .acs-amount {
+        padding: 2px 10px;
+        border-radius: 8px;
+    }
+
+        .acs-amount.acs-in {
+            background: color-mix(in srgb, var(--mud-palette-success) 11%, transparent);
+        }
+
+        .acs-amount.acs-out {
+            background: color-mix(in srgb, var(--mud-palette-error) 11%, transparent);
+        }
+
+    .acs-balance {
+        color: var(--mud-palette-text-primary);
+    }
+
+    .acs-brought-label {
+        font-weight: 700;
+        color: var(--mud-palette-info);
+    }
+
+
+    /* ---------- Pagination ---------- */
+
+    .acs-pagination {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 10px 14px;
+        border-radius: 16px;
+        border: 1px solid var(--mud-palette-lines-default);
+        background: var(--mud-palette-surface);
+    }
+
+
+    /* ---------- Responsive ---------- */
+
+    @@media (max-width: 900px) {
+
+        .acs-toolbar {
             flex-direction: column;
-            padding: 15px;
+            align-items: stretch;
         }
 
-            .statement-header > button {
-                width: 100%;
+        .acs-toolbar-actions {
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+
+            .acs-toolbar-actions .mud-button-root:first-child {
+                flex: 1;
             }
 
-        .statement-toolbar {
-            align-items: stretch;
-            flex-direction: column;
+        .acs-stats {
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        }
+    }
+
+    @@media (max-width: 600px) {
+
+        .mud-container.acs-page {
+            padding: 12px;
         }
 
-        .account-search-button {
+        .acs-header {
+            align-items: stretch;
+        }
+
+        .acs-header-main {
             width: 100%;
         }
 
-        .toolbar-actions {
-            justify-content: flex-start;
+        .acs-refresh {
+            width: 100%;
         }
 
-        .selected-account-panel {
+        .acs-context {
+            flex-direction: column;
             align-items: flex-start;
         }
 
-        .account-identity {
+        .acs-stats {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .acs-stat {
+            padding: 12px;
+            gap: 10px;
+            flex-direction: column;
             align-items: flex-start;
-            flex-direction: column;
-            gap: 0;
         }
 
-        .summary-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-
-        .summary-item {
-            border-bottom: 1px solid var(--mud-palette-lines-default);
-        }
-
-            .summary-item:nth-child(2) {
-                border-left: none;
-            }
-
-            .summary-item:nth-last-child(-n+2) {
-                border-bottom: none;
-            }
-
-        .pagination-container {
-            flex-direction: column;
-            gap: 8px;
+        .acs-pagination {
+            justify-content: center;
         }
     }
 
-    @@media (max-width: 420px) {
-        .statement-page {
-            padding: 8px;
-        }
+    /* ---------- account statement specifics ---------- */
 
-        .selected-account-panel {
-            padding: 11px;
-        }
-
-        .summary-grid {
-            grid-template-columns: 1fr;
-        }
-
-        .summary-item,
-        .summary-item:nth-child(2) {
-            border-left: none;
-            border-bottom: 1px solid var(--mud-palette-lines-default);
-        }
-
-            .summary-item:last-child {
-                border-bottom: none;
-            }
+    .acs-stack-end {
+        align-items: flex-end;
     }
+
+    .acs-header-text {
+        min-width: 0;
+    }
+
+    .acs-context-number {
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        color: var(--mud-palette-text-secondary);
+    }
+
+    .acs-original {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        white-space: nowrap;
+    }
+
+    .acs-context-identity .mud-typography-body2 {
+        white-space: nowrap;
+    }
+
 </style>
 
 @code {
@@ -788,11 +1124,12 @@
     private List<AccountStatementDto> _statements = new();
     private List<AccountStatementDto> _filteredStatements = new();
     private List<AccountStatementDto> _pagedStatements = new();
+    private List<AccountStatementDto> _displayedStatements = new();
 
-    // FOOTER
-    private List<CurrencyFooterSummary> _footerSummaries = new();
+    // SUMMARY
+    private StatementFooterSummary? _footerSummary;
 
-    // FILTER
+    // FILTERS
     private FinancialTransactionType? _selectedTransactionType;
     private DateTime? _fromDate;
     private DateTime? _toDate;
@@ -903,8 +1240,8 @@
         _fromDate = null;
         _toDate = null;
         _selectedTransactionType = null;
-        _currentPage = 1;
 
+        _currentPage = 1;
         ApplyFilters();
     }
 
@@ -946,13 +1283,17 @@
         if (_fromDate.HasValue)
         {
             var from = _fromDate.Value.Date;
-            query = query.Where(x => x.Date.ToLocalTime().Date >= from);
+
+            query = query.Where(x =>
+                x.Date.ToLocalTime().Date >= from);
         }
 
         if (_toDate.HasValue)
         {
             var to = _toDate.Value.Date;
-            query = query.Where(x => x.Date.ToLocalTime().Date <= to);
+
+            query = query.Where(x =>
+                x.Date.ToLocalTime().Date <= to);
         }
 
         if (_selectedTransactionType.HasValue)
@@ -966,7 +1307,7 @@
             .ThenBy(x => x.RowNumber)
             .ToList();
 
-        BuildFooterSummaries();
+        BuildFooterSummary();
 
         _totalRecords = _filteredStatements.Count;
 
@@ -980,10 +1321,58 @@
         if (_currentPage < 1)
             _currentPage = 1;
 
+        UpdatePagedStatements();
+    }
+
+    // UPDATE DISPLAYED ROWS
+    private void UpdatePagedStatements()
+    {
         _pagedStatements = _filteredStatements
             .Skip((_currentPage - 1) * PageSize)
             .Take(PageSize)
             .ToList();
+
+        _displayedStatements = new List<AccountStatementDto>();
+
+        // Add brought-forward row only on the first page when a filter is active.
+        if (HasActiveFilter &&
+            _currentPage == 1 &&
+            _footerSummary is not null)
+        {
+            _displayedStatements.Add(CreateBroughtForwardRow(
+                _footerSummary.OpeningBalance));
+        }
+
+        _displayedStatements.AddRange(_pagedStatements);
+    }
+
+    // CREATE BROUGHT-FORWARD ROW
+    private AccountStatementDto CreateBroughtForwardRow(decimal balance)
+    {
+        return new AccountStatementDto
+        {
+            RowNumber = 0,
+            TransactionId = Guid.Empty,
+            ReferenceNumber = "__BROUGHT_FORWARD__",
+            Date = DateTime.MinValue,
+            TransactionType = FinancialTransactionType.OpeningBalance,
+            Description = "باڵانسی پێشوو",
+            Amount = 0,
+            OriginalAmount = 0,
+            OriginalCurrencyId = Guid.Empty,
+            OriginalCurrencyCode = _selectedAccount?.CurrencyCode ?? string.Empty,
+            ExchangeRate = 1,
+            Direction = string.Empty,
+            CreatedBy = null,
+            Balance = balance,
+            CurrencyCode = _selectedAccount?.CurrencyCode ?? string.Empty,
+            UserName = string.Empty
+        };
+    }
+
+    private bool IsBroughtForward(AccountStatementDto row)
+    {
+        return row.ReferenceNumber == "__BROUGHT_FORWARD__";
     }
 
     // CLEAR STATEMENT
@@ -992,66 +1381,65 @@
         _statements.Clear();
         _filteredStatements.Clear();
         _pagedStatements.Clear();
-        _footerSummaries.Clear();
+        _displayedStatements.Clear();
+
+        _footerSummary = null;
 
         _totalRecords = 0;
         _totalPages = 0;
         _currentPage = 1;
     }
 
-    // BUILD FOOTER SUMMARIES
-    private void BuildFooterSummaries()
+    // BUILD SUMMARY
+    private void BuildFooterSummary()
     {
-        _footerSummaries.Clear();
+        _footerSummary = null;
 
-        var currencies = _filteredStatements
-            .GroupBy(x => new
-            {
-                x.CurrencyId,
-                x.CurrencyCode
-            })
+        if (_filteredStatements.Count == 0)
+            return;
+
+        var allRows = _statements
+            .OrderBy(x => x.Date)
+            .ThenBy(x => x.RowNumber)
             .ToList();
 
-        foreach (var currency in currencies)
+        var filteredRows = _filteredStatements
+            .OrderBy(x => x.Date)
+            .ThenBy(x => x.RowNumber)
+            .ToList();
+
+        var firstFilteredRow = filteredRows[0];
+
+        // Balance immediately before the first matching transaction.
+        var openingBalance = firstFilteredRow.Direction == "هات"
+            ? firstFilteredRow.Balance - firstFilteredRow.Amount
+            : firstFilteredRow.Balance + firstFilteredRow.Amount;
+
+        var totalIncoming = filteredRows
+            .Where(x => x.Direction == "هات")
+            .Sum(x => x.Amount);
+
+        var totalOutgoing = filteredRows
+            .Where(x => x.Direction == "دەرچوو")
+            .Sum(x => x.Amount);
+
+        // Balance after the last transaction matching the active filter.
+        var filteredClosingBalance = filteredRows[^1].Balance;
+
+        // Current balance is always taken from the latest transaction,
+        // independently from the active filters.
+        var currentBalance = allRows.Count > 0
+            ? allRows[^1].Balance
+            : 0m;
+
+        _footerSummary = new StatementFooterSummary
         {
-            var rows = currency
-                .OrderBy(x => x.Date)
-                .ThenBy(x => x.RowNumber)
-                .ToList();
-
-            var incoming = rows
-                .Where(x => x.Direction == "هات")
-                .Sum(x => x.Amount);
-
-            var outgoing = rows
-                .Where(x => x.Direction == "دەرچوو")
-                .Sum(x => x.Amount);
-
-            decimal opening = 0;
-
-            if (rows.Count > 0)
-            {
-                var firstRow = rows[0];
-
-                opening = firstRow.Direction == "هات"
-                    ? firstRow.Balance - firstRow.Amount
-                    : firstRow.Balance + firstRow.Amount;
-            }
-
-            var closing = rows.Count > 0
-                ? rows[^1].Balance
-                : 0;
-
-            _footerSummaries.Add(new CurrencyFooterSummary
-            {
-                CurrencyId = currency.Key.CurrencyId,
-                CurrencyCode = currency.Key.CurrencyCode,
-                OpeningBalance = opening,
-                TotalIncoming = incoming,
-                TotalOutgoing = outgoing,
-                ClosingBalance = closing
-            });
-        }
+            OpeningBalance = openingBalance,
+            TotalIncoming = totalIncoming,
+            TotalOutgoing = totalOutgoing,
+            ClosingBalance = filteredClosingBalance,
+            CurrentBalance = currentBalance
+        };
     }
 
     // PAGINATION
@@ -1061,11 +1449,7 @@
             return;
 
         _currentPage = page;
-
-        _pagedStatements = _filteredStatements
-            .Skip((_currentPage - 1) * PageSize)
-            .Take(PageSize)
-            .ToList();
+        UpdatePagedStatements();
     }
 
     // TRANSACTION TYPE TEXT
@@ -1074,6 +1458,7 @@
         return type switch
         {
             FinancialTransactionType.OpeningBalance => "بڕی سەرەتایی",
+            FinancialTransactionType.OpeningBalanceCredit => "بڕی سەرەتایی - دەرچوو",
             FinancialTransactionType.Purchase => "کڕین",
             FinancialTransactionType.PurchaseDiscount => "داشکاندنی کڕین",
             FinancialTransactionType.Sale => "فرۆشتن",
@@ -1098,28 +1483,17 @@
             : Color.Error;
     }
 
-    // FOOTER MODEL
-    private sealed class CurrencyFooterSummary
+    // SUMMARY MODEL
+    private sealed class StatementFooterSummary
     {
-        public Guid CurrencyId { get; set; }
-        public string CurrencyCode { get; set; } = string.Empty;
         public decimal OpeningBalance { get; set; }
+
         public decimal TotalIncoming { get; set; }
+
         public decimal TotalOutgoing { get; set; }
+
         public decimal ClosingBalance { get; set; }
 
-        public string StatusText =>
-            ClosingBalance > 0
-                ? "قەرزدارە"
-                : ClosingBalance < 0
-                    ? "قەرزدارین"
-                    : "یەکسانە";
-
-        public Color StatusColor =>
-            ClosingBalance > 0
-                ? Color.Error
-                : ClosingBalance < 0
-                    ? Color.Warning
-                    : Color.Success;
+        public decimal CurrentBalance { get; set; }
     }
 }

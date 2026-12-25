@@ -32,9 +32,10 @@ public class CreateAccountDto
 
     public decimal OpeningBalance { get; set; }
 
-    public Guid? OpeningBalanceCurrencyId { get; set; }
-
-    public decimal? OpeningBalanceExchangeRate { get; set; }
+    // =========================================================
+    // CURRENCY
+    // =========================================================
+    public Guid CurrencyId { get; set; }
 
     // =========================================================
     // STATUS
@@ -52,3 +53,4 @@ public class CreateAccountDto
 
     public Guid? BranchId { get; set; }
 }
+

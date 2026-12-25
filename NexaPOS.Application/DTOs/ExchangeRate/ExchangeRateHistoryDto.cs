@@ -1,4 +1,5 @@
-﻿namespace NexaPOS.Application.DTOs.ExchangeRate;
+﻿
+namespace NexaPOS.Application.DTOs.ExchangeRate;
 
 public class ExchangeRateHistoryDto
 {
@@ -6,9 +7,7 @@ public class ExchangeRateHistoryDto
 
     public Guid ExchangeRateId { get; set; }
 
-    public string FromCurrencyCode { get; set; } = string.Empty;
-
-    public string ToCurrencyCode { get; set; } = string.Empty;
+    public string CurrencyCode { get; set; } = string.Empty;
 
     public decimal OldRate { get; set; }
 

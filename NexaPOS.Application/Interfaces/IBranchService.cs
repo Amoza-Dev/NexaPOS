@@ -26,4 +26,7 @@ public interface IBranchService
     Task DeleteBranchAsync(
         Guid id,
         CancellationToken cancellationToken = default);
+
+    Task<BranchDto?> GetCurrentUserBranchAsync(
+    CancellationToken cancellationToken = default);
 }

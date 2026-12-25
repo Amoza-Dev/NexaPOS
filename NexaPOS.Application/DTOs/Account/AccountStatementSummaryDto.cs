@@ -2,6 +2,7 @@
 
 public class AccountStatementSummaryDto
 {
+    // Account Base Currency
     public Guid CurrencyId { get; set; }
 
     public string CurrencyCode { get; set; } = string.Empty;

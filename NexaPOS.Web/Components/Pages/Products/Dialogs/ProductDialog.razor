@@ -1,124 +1,166 @@
 ﻿@using MudBlazor
+@using Microsoft.AspNetCore.Components.Forms
 @using NexaPOS.Application.DTOs.Category
 @using NexaPOS.Application.DTOs.Product
 @using NexaPOS.Application.DTOs.Unit
 @using NexaPOS.Application.Interfaces
+@using NexaPOS.Web.Services
 
 @inject IProductService ProductService
 @inject IUnitService UnitService
 @inject ICategoryService CategoryService
+@inject ProductImageStorage ImageStorage
+@inject FluentValidation.IValidator<CreateProductDto> CreateProductValidator
+@inject FluentValidation.IValidator<UpdateProductDto> UpdateProductValidator
 
 <MudRTLProvider RightToLeft="true">
-
-    <MudDialog>
-
-        <!-- ========================================================= -->
-        <!-- HEADER -->
-        <!-- ========================================================= -->
+    <MudDialog Class="product-dialog">
 
         <TitleContent>
-
-            <div class="nexa-product-header">
-
-                <div class="nexa-product-header-icon">
-                    <MudIcon Icon="@Icons.Material.Filled.Inventory2"
-                             Size="Size.Medium" />
+            <div class="pd-topbar">
+                <div class="pd-topbar-icon">
+                    <MudIcon Icon="@Icons.Material.Filled.Inventory2" Size="Size.Large" />
                 </div>
 
-                <div class="nexa-product-header-info">
-
-                    <MudText Typo="Typo.subtitle1"
-                             Class="font-weight-bold">
+                <div class="pd-topbar-content">
+                    <MudText Typo="Typo.h6" Class="pd-dialog-title">
                         @DialogTitle
                     </MudText>
-
-                    <MudText Typo="Typo.caption"
-                             Color="Color.Secondary">
-                        بەڕێوەبردنی زانیاری، یەکە، نرخ و بارکۆدی بەرهەم
+                    <MudText Typo="Typo.caption" Class="pd-dialog-subtitle">
+                        بەڕێوەبردنی زانیاری و نرخ و بارکۆدی بەرهەم
                     </MudText>
-
                 </div>
-
             </div>
-
         </TitleContent>
 
-
-        <!-- ========================================================= -->
-        <!-- CONTENT -->
-        <!-- ========================================================= -->
-
         <DialogContent>
-
-            <div class="nexa-product-dialog">
+            <div class="pd-body">
 
                 @if (!string.IsNullOrWhiteSpace(_errorMessage))
                 {
                     <MudAlert Severity="Severity.Error"
-                              Variant="Variant.Outlined"
+                              Variant="Variant.Filled"
                               Dense="true"
                               ShowIcon="true"
-                              Class="nexa-product-error">
-
+                              Class="pd-error">
                         @_errorMessage
-
                     </MudAlert>
                 }
 
+                <div class="pd-main-grid">
 
-                <div class="nexa-product-layout">
+                    @* LEFT SIDE - PRODUCT INFORMATION *@
 
+                    <section class="pd-information">
 
-                    <!-- ================================================= -->
-                    <!-- RIGHT : PRODUCT INFORMATION -->
-                    <!-- ================================================= -->
-
-                    <div class="nexa-product-info-panel">
-
-                        <div class="nexa-panel-header">
-
-                            <div class="nexa-panel-header-icon">
-
-                                <MudIcon Icon="@Icons.Material.Filled.Info"
-                                         Size="Size.Small" />
-
+                        <div class="pd-section-title">
+                            <div class="pd-section-icon">
+                                <MudIcon Icon="@Icons.Material.Filled.Description" />
                             </div>
-
                             <div>
-
-                                <MudText Typo="Typo.subtitle2"
-                                         Class="font-weight-bold">
-                                    زانیارییە سەرەکییەکان
+                                <MudText Typo="Typo.subtitle1" Class="pd-heading">
+                                    زانیاریی بەرهەم
                                 </MudText>
-
-                                <MudText Typo="Typo.caption"
-                                         Color="Color.Secondary">
-                                    زانیاری بنەڕەتیی بەرهەم
+                                <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                    ناساندن و زانیاریی سەرەکی
                                 </MudText>
-
                             </div>
-
                         </div>
 
+                        @* IMAGE AND NAME *@
 
-                        <div class="nexa-info-fields">
+                        <div class="pd-product-identity">
 
-                            <!-- NAME -->
+                            <div class="pd-image-area">
 
-                            <MudTextField @bind-Value="_model.Name"
-                                          Label="ناوی بەرهەم"
-                                          Placeholder="بۆ نموونە پێپسی"
-                                          HelperText="ناوی سەرەکیی بەرهەم"
-                                          HelperTextOnFocus="true"
-                                          Clearable="true"
-                                          Variant="Variant.Outlined"
-                                          Margin="Margin.Dense"
-                                          Required="true"
-                                          RequiredError="تکایە ناوی بەرهەم بنووسە"
-                                          FullWidth="true" />
+                                <div class="pd-image-frame">
+                                    <MudImage Src="@DisplayedImage"
+                                              Alt="وێنەی بەرهەم"
+                                              ObjectFit="ObjectFit.Contain"
+                                              Class="pd-product-image" />
+                                </div>
 
+                                <div class="pd-image-controls">
 
-                            <!-- CATEGORY -->
+                                    <label class="pd-upload-button" title="هەڵبژاردنی وێنە">
+                                        <MudIcon Icon="@Icons.Material.Filled.AddPhotoAlternate"
+                                                 Size="Size.Small" />
+
+                                        <InputFile OnChange="OnImageSelectedAsync"
+                                                   accept="image/jpeg,image/png,image/webp"
+                                                   disabled="@_isSaving"
+                                                   class="pd-file-input" />
+                                    </label>
+
+                                    <MudIconButton Icon="@Icons.Material.Filled.DeleteOutline"
+                                                   Color="Color.Error"
+                                                   Size="Size.Small"
+                                                   Title="لابردنی وێنە"
+                                                   Disabled="@(_isSaving || !HasImageToRemove)"
+                                                   OnClick="RemoveImage" />
+                                </div>
+
+                                <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                    JPG / PNG / WEBP
+                                </MudText>
+
+                                @if (_selectedImage is not null)
+                                {
+                                    <MudChip T="string" Size="Size.Small" Color="Color.Success" Variant="Variant.Text">
+                                        وێنەی نوێ
+                                    </MudChip>
+                                }
+                                else if (_removeImage)
+                                {
+                                    <MudChip T="string" Size="Size.Small" Color="Color.Warning" Variant="Variant.Text">
+                                        لادەبرێت
+                                    </MudChip>
+                                }
+                            </div>
+
+                            <div class="pd-identity-fields">
+
+                                <div class="pd-field-label">
+                                    <MudText Typo="Typo.body2" Class="pd-label">
+                                        ناوی بەرهەم
+                                    </MudText>
+                                    <MudText Typo="Typo.caption" Color="Color.Error">
+                                        پێویستە
+                                    </MudText>
+                                </div>
+
+                                <MudTextField @bind-Value="_model.Name"
+                                              Placeholder="ناوی بەرهەم بنووسە..."
+                                              Variant="Variant.Outlined"
+                                              Margin="Margin.Dense"
+                                              Required="true"
+                                              RequiredError="تکایە ناوی بەرهەم بنووسە"
+                                              FullWidth="true"
+                                              Clearable="true"
+                                              Class="pd-input" />
+
+                                <div class="pd-name-hint">
+                                    <MudIcon Icon="@Icons.Material.Outlined.Info" Size="Size.Small" />
+                                    <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                        ناوی سەرەکیی بەرهەم
+                                    </MudText>
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <MudDivider Class="pd-divider" />
+
+                        @* CATEGORY *@
+
+                        <div class="pd-form-section">
+
+                            <div class="pd-form-section-heading">
+                                <MudIcon Icon="@Icons.Material.Filled.Category" />
+                                <MudText Typo="Typo.subtitle2" Class="pd-heading">
+                                    پۆلێنکردن و کۆد
+                                </MudText>
+                            </div>
 
                             <MudSelect T="Guid?"
                                        @bind-Value="_model.CategoryId"
@@ -130,176 +172,149 @@
                                        FullWidth="true"
                                        AnchorOrigin="Origin.BottomRight">
 
-                                @foreach (var category in _categories)
+                                @foreach (var category in _categories.Where(x => x.IsActive || x.Id == _model.CategoryId))
                                 {
-                                    <MudSelectItem T="Guid?"
-                                                   Value="@category.Id">
-
+                                    <MudSelectItem T="Guid?" Value="@category.Id">
                                         @category.Name
-
                                     </MudSelectItem>
                                 }
-
                             </MudSelect>
 
+                            @* SKU AND MINIMUM STOCK *@
 
-                            <!-- SKU -->
+                            <div class="pd-two-fields">
 
-                            <div>
+                                <div>
+                                    <MudTextField @bind-Value="_model.SKU"
+                                                  @bind-Value:after="CheckSkuAsync"
+                                                  Error="@(_skuError is not null)"
+                                                  Label="کۆدی دەستی بەرهەم (SKU)"
+                                                  Placeholder="PRD-001"
+                                                  Variant="Variant.Outlined"
+                                                  Margin="Margin.Dense"
+                                                  FullWidth="true" />
 
-                                <MudTextField @bind-Value="_model.SKU"
-                                              @bind-Value:after="CheckSkuAsync"
-                                              Error="@(_skuError is not null)"
-                                              Label="کۆدی دەستی بەرهەم"
-                                              Placeholder="PRD-001"
-                                              HelperText="کۆدی تایبەتی بەرهەم"
-                                              HelperTextOnFocus="true"
-                                              Variant="Variant.Outlined"
-                                              Margin="Margin.Dense"
-                                              FullWidth="true" />
+                                    @if (_skuError is not null)
+                                    {
+                                        <MudText Typo="Typo.caption" Color="Color.Error">
+                                            @_skuError
+                                        </MudText>
+                                    }
+                                    else
+                                    {
+                                        <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                            کۆدی تایبەتی بەرهەم
+                                        </MudText>
+                                    }
+                                </div>
 
-                                @if (_skuError is not null)
-                                {
-                                    <MudText Typo="Typo.caption"
-                                             Color="Color.Error"
-                                             Class="mt-1 d-block">
-                                        @_skuError
-                                    </MudText>
-                                }
+                                <MudNumericField T="decimal"
+                                                 @bind-Value="_model.MinimumStock"
+                                                 Label="کەمترین ئاستی کۆگا"
+                                                 Variant="Variant.Outlined"
+                                                 Margin="Margin.Dense"
+                                                 Min="0"
+                                                 Format="0.###"
+                                                 HideSpinButtons="true"
+                                                 FullWidth="true" />
 
                             </div>
-
-
-                            <!-- MINIMUM STOCK -->
-
-                            <MudNumericField T="decimal"
-                                             @bind-Value="_model.MinimumStock"
-                                             Label="کەمترین ئاستی کۆگا"
-                                             Placeholder="0"
-                                             HelperText="بۆ ئاگادارکردنەوەی کەمی کاڵا"
-                                             HelperTextOnFocus="true"
-                                             Variant="Variant.Outlined"
-                                             Margin="Margin.Dense"
-                                             Min="0"
-                                             Format="0.###"
-                                             HideSpinButtons="true"
-                                             FullWidth="true" />
-
                         </div>
 
+                        <MudDivider Class="pd-divider" />
 
-                        <!-- DESCRIPTION -->
+                        @* DESCRIPTION *@
 
-                        <div class="nexa-description-field">
+                        <div class="pd-form-section">
+                            <div class="pd-form-section-heading">
+                                <MudIcon Icon="@Icons.Material.Outlined.Notes" />
+                                <MudText Typo="Typo.subtitle2" Class="pd-heading">
+                                    وەسف و تێبینی
+                                </MudText>
+                            </div>
 
                             <MudTextField @bind-Value="_model.Description"
-                                          Label="وەسف و تێبینی"
-                                          Placeholder="وەسفی بەرهەم..."
-                                          HelperText="هەر تێبینییەکی پەیوەندیدار بە بەرهەم"
-                                          HelperTextOnFocus="true"
+                                          Placeholder="وەسفێکی کورت لەبارەی بەرهەم..."
                                           Variant="Variant.Outlined"
                                           Margin="Margin.Dense"
-                                          Lines="4"
+                                          Lines="3"
                                           FullWidth="true"
                                           Clearable="true" />
-
                         </div>
 
-
-                        <!-- ACTIVE -->
+                        @* ACTIVE STATUS *@
 
                         @if (IsEditMode)
                         {
-                            <div class="nexa-status-row">
-
-                                <div class="nexa-status-info">
-
-                                    <div class="nexa-status-icon @(_isActive ? "active" : "inactive")">
-
-                                        <MudIcon Icon="@(
-                                            _isActive
-                                                ? Icons.Material.Filled.CheckCircle
-                                                : Icons.Material.Filled.Block)"
-                                                 Size="Size.Small" />
-
-                                    </div>
-
-                                    <div>
-
-                                        <MudText Typo="Typo.body2"
-                                                 Class="font-weight-bold">
-                                            دۆخی بەرهەم
-                                        </MudText>
-
-                                        <MudText Typo="Typo.caption"
-                                                 Color="Color.Secondary">
-
-                                            @(_isActive
-                                                ? "ئەم بەرهەمە لە سیستەمدا چالاکە"
-                                                : "ئەم بەرهەمە لە سیستەمدا ناچالاکە")
-
-                                        </MudText>
-
-                                    </div>
-
+                            <div class="pd-status-card">
+                                <div class="pd-status-leading @(_isActive ? "pd-status-active" : "pd-status-inactive")">
+                                    <MudIcon Icon="@(_isActive
+                                                       ? Icons.Material.Filled.CheckCircle
+                                                   : Icons.Material.Filled.Block)" />
                                 </div>
 
+                                <div class="pd-status-text">
+                                    <MudText Typo="Typo.body2" Class="pd-heading">
+                                        دۆخی بەرهەم
+                                    </MudText>
+                                    <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                        @(_isActive ? "بەرهەم چالاکە" : "بەرهەم ناچالاکە")
+                                    </MudText>
+                                </div>
+
+                                <MudSpacer />
 
                                 <MudSwitch T="bool"
                                            Value="_isActive"
                                            ValueChanged="OnActiveChanged"
-                                           Color="Color.Primary"
+                                           Color="Color.Success"
                                            Size="Size.Small" />
-
                             </div>
                         }
 
-                    </div>
+                    </section>
 
+                    @* RIGHT SIDE - UNITS AND BARCODES *@
 
+                    <section class="pd-management">
 
-                    <!-- ================================================= -->
-                    <!-- LEFT : TABS -->
-                    <!-- ================================================= -->
-
-                    <div class="nexa-product-tabs-panel">
+                        <div class="pd-section-title">
+                            <div class="pd-section-icon">
+                                <MudIcon Icon="@Icons.Material.Filled.Tune" />
+                            </div>
+                            <div>
+                                <MudText Typo="Typo.subtitle1" Class="pd-heading">
+                                    وردەکارییەکانی بەرهەم
+                                </MudText>
+                                <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                    یەکە، نرخ و بارکۆد
+                                </MudText>
+                            </div>
+                        </div>
 
                         <MudTabs Rounded="false"
-                                 Border="false"
+                                 Border="true"
                                  Elevation="0"
                                  Color="Color.Primary"
                                  Dense="true"
-                                 Class="nexa-product-tabs">
+                                 Class="pd-tabs">
 
-
-                            <!-- ================================================= -->
-                            <!-- UNITS -->
-                            <!-- ================================================= -->
+                            @* UNITS TAB *@
 
                             <MudTabPanel Text="یەکە و نرخ"
                                          Icon="@Icons.Material.Filled.Straighten">
 
-                                <div class="nexa-tab-content">
+                                <div class="pd-tab-content">
 
-
-                                    <!-- TOOLBAR -->
-
-                                    <div class="nexa-tab-toolbar">
-
+                                    <div class="pd-tab-header">
                                         <div>
-
-                                            <MudText Typo="Typo.subtitle2"
-                                                     Class="font-weight-bold">
+                                            <MudText Typo="Typo.subtitle2" Class="pd-heading">
                                                 یەکەکانی بەرهەم
                                             </MudText>
-
-                                            <MudText Typo="Typo.caption"
-                                                     Color="Color.Secondary">
-                                                یەکە و نرخەکانی بەرهەم بەڕێوەببە
+                                            <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                                یەکەی بنەڕەتی و یەکەکانی فرۆشتن
                                             </MudText>
-
                                         </div>
-
 
                                         <MudButton Variant="Variant.Filled"
                                                    Color="Color.Primary"
@@ -307,92 +322,61 @@
                                                    StartIcon="@Icons.Material.Filled.Add"
                                                    Disabled="@(_units.Count > 0 && _model.Units.Count >= _units.Count)"
                                                    OnClick="AddUnit">
-
-                                            زیادکردن
-
+                                            زیادکردنی یەکە
                                         </MudButton>
-
                                     </div>
-
-
-                                    <!-- EMPTY -->
 
                                     @if (_model.Units.Count == 0)
                                     {
-                                        <div class="nexa-empty">
-
-                                            <MudIcon Icon="@Icons.Material.Filled.Straighten"
-                                                     Size="Size.Large"
-                                                     Color="Color.Secondary" />
-
-                                            <MudText Typo="Typo.body2">
-                                                هیچ یەکەیەک زیاد نەکراوە
+                                        <div class="pd-empty-state">
+                                            <div class="pd-empty-icon">
+                                                <MudIcon Icon="@Icons.Material.Filled.Straighten" />
+                                            </div>
+                                            <MudText Typo="Typo.body2" Class="pd-heading">
+                                                هیچ یەکەیەک نییە
                                             </MudText>
-
-                                            <MudText Typo="Typo.caption"
-                                                     Color="Color.Secondary">
-                                                یەکەی بنەڕەتی بەرهەم زیاد بکە
+                                            <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                                بۆ دەستپێکردن یەکەیەک زیاد بکە
                                             </MudText>
-
                                         </div>
                                     }
                                     else
                                     {
-
-                                        <!-- UNIT LIST -->
-
-                                        <div class="nexa-unit-list">
+                                        <div class="pd-unit-list">
 
                                             @foreach (var unit in _model.Units)
                                             {
-                                                <div class="nexa-unit-card">
+                                                <div class="pd-unit-card">
 
+                                                    <div class="pd-card-heading">
 
-                                                    <!-- UNIT HEADER -->
-
-                                                    <div class="nexa-unit-top">
-
-                                                        <div class="d-flex align-center gap-2">
-
-                                                            <div class="nexa-unit-number">
+                                                        <div class="pd-unit-heading-info">
+                                                            <span class="pd-index">
                                                                 @(_model.Units.IndexOf(unit) + 1)
-                                                            </div>
+                                                            </span>
 
-                                                            <MudText Typo="Typo.body2"
-                                                                     Class="font-weight-bold">
-
+                                                            <MudText Typo="Typo.body2" Class="pd-heading">
                                                                 یەکەی فرۆشتن
-
                                                             </MudText>
-
 
                                                             @if (unit.IsBaseUnit)
                                                             {
-                                                                <span class="nexa-base-badge">
+                                                                <span class="pd-base-label">
+                                                                    <MudIcon Icon="@Icons.Material.Filled.Star" Size="Size.Small" />
                                                                     بنەڕەتی
                                                                 </span>
                                                             }
-
                                                         </div>
 
-
-                                                        <MudIconButton Icon="@Icons.Material.Filled.DeleteOutline"
+                                                        <MudIconButton Icon="@Icons.Material.Outlined.Delete"
                                                                        Color="Color.Error"
                                                                        Size="Size.Small"
                                                                        Title="سڕینەوەی یەکە"
                                                                        Disabled="@(_model.Units.Count == 1)"
                                                                        OnClick="@(() => RemoveUnit(unit))" />
-
                                                     </div>
 
-
-
-                                                    <!-- UNIT FIELDS -->
-
-                                                    <div class="nexa-unit-fields">
-
-
-                                                        <!-- UNIT TYPE -->
+                                                    <div class="pd-unit-grid">
 
                                                         <MudSelect T="Guid?"
                                                                    Value="unit.UnitId"
@@ -403,27 +387,19 @@
                                                                    FullWidth="true"
                                                                    AnchorOrigin="Origin.BottomRight">
 
-                                                            <MudSelectItem T="Guid?"
-                                                                           Value="@((Guid?)null)">
+                                                            <MudSelectItem T="Guid?" Value="@((Guid?)null)">
                                                                 — هەڵبژێرە —
                                                             </MudSelectItem>
 
-                                                            @foreach (var availableUnit in _units)
+                                                            @foreach (var availableUnit in _units.Where(x => x.IsActive || _model.Units.Any(u => u.UnitId == x.Id)))
                                                             {
                                                                 <MudSelectItem T="Guid?"
                                                                                Value="@availableUnit.Id"
                                                                                Disabled="@IsUnitAlreadyUsed(availableUnit.Id, unit)">
-
                                                                     @availableUnit.Name
-
                                                                 </MudSelectItem>
                                                             }
-
                                                         </MudSelect>
-
-
-
-                                                        <!-- CONVERSION -->
 
                                                         <MudNumericField T="decimal"
                                                                          @bind-Value="unit.ConversionFactor"
@@ -435,10 +411,6 @@
                                                                          Disabled="unit.IsBaseUnit"
                                                                          FullWidth="true" />
 
-
-
-                                                        <!-- COST -->
-
                                                         <MudNumericField T="decimal"
                                                                          @bind-Value="unit.CostPrice"
                                                                          @bind-Value:after="@(() => CostPriceChanged(unit))"
@@ -448,10 +420,6 @@
                                                                          Min="0"
                                                                          Disabled="@(!unit.IsBaseUnit && _autoCalculatePrices)"
                                                                          FullWidth="true" />
-
-
-
-                                                        <!-- SELLING -->
 
                                                         <MudNumericField T="decimal"
                                                                          @bind-Value="unit.SellingPrice"
@@ -465,806 +433,853 @@
 
                                                     </div>
 
-
-
-                                                    <!-- UNIT FOOTER -->
-
-                                                    <div class="nexa-unit-footer">
-
+                                                    <div class="pd-unit-bottom">
                                                         <MudCheckBox T="bool"
                                                                      Value="unit.IsBaseUnit"
                                                                      ValueChanged="@(value => BaseUnitChanged(unit, value))"
                                                                      Color="Color.Primary"
                                                                      Size="Size.Small">
-
-                                                            <MudText Typo="Typo.caption"
-                                                                     Class="font-weight-bold">
-
+                                                            <MudText Typo="Typo.caption" Class="pd-heading">
                                                                 یەکەی بنەڕەتی
-
                                                             </MudText>
-
                                                         </MudCheckBox>
-
 
                                                         @if (!unit.IsBaseUnit && _autoCalculatePrices)
                                                         {
-                                                            <MudText Typo="Typo.caption"
-                                                                     Color="Color.Secondary">
-
-                                                                نرخ خۆکارانە حیساب دەکرێت
-
-                                                            </MudText>
+                                                            <span class="pd-auto-label">
+                                                                <MudIcon Icon="@Icons.Material.Filled.AutoMode" Size="Size.Small" />
+                                                                نرخی خۆکار
+                                                            </span>
                                                         }
-
                                                     </div>
 
                                                 </div>
                                             }
-
                                         </div>
                                     }
 
-
-
-                                    <!-- AUTO PRICE -->
-
                                     @if (_model.Units.Count > 1)
                                     {
-                                        <div class="nexa-auto-price">
-
-                                            <div>
-
-                                                <MudText Typo="Typo.body2"
-                                                         Class="font-weight-bold">
-
-                                                    حیسابکردنی خۆکاری نرخ
-
-                                                </MudText>
-
-                                                <MudText Typo="Typo.caption"
-                                                         Color="Color.Secondary">
-
-                                                    نرخەکانی یەکە لاوەکییەکان بە فاکتەری یەکەی بنەڕەتی حیساب دەکرێن
-
-                                                </MudText>
-
+                                        <div class="pd-auto-card">
+                                            <div class="pd-auto-icon">
+                                                <MudIcon Icon="@Icons.Material.Filled.Calculate" />
                                             </div>
 
+                                            <div class="pd-auto-content">
+                                                <MudText Typo="Typo.body2" Class="pd-heading">
+                                                    حیسابکردنی خۆکاری نرخ
+                                                </MudText>
+                                                <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                                    نرخی یەکە لاوەکییەکان بە فاکتەر حیساب دەکرێت
+                                                </MudText>
+                                            </div>
 
                                             <MudSwitch T="bool"
                                                        Value="_autoCalculatePrices"
                                                        ValueChanged="OnAutoCalculatePricesChanged"
                                                        Color="Color.Primary"
                                                        Size="Size.Small" />
-
                                         </div>
                                     }
 
                                 </div>
-
                             </MudTabPanel>
 
-
-
-                            <!-- ================================================= -->
-                            <!-- BARCODES -->
-                            <!-- ================================================= -->
+                            @* BARCODE TAB *@
 
                             <MudTabPanel Text="بارکۆد"
                                          Icon="@Icons.Material.Filled.QrCode2">
 
-                                <div class="nexa-tab-content">
+                                <div class="pd-tab-content">
 
-
-                                    <!-- TOOLBAR -->
-
-                                    <div class="nexa-tab-toolbar">
-
+                                    <div class="pd-tab-header">
                                         <div>
-
-                                            <MudText Typo="Typo.subtitle2"
-                                                     Class="font-weight-bold">
-
+                                            <MudText Typo="Typo.subtitle2" Class="pd-heading">
                                                 بارکۆدەکانی بەرهەم
-
                                             </MudText>
-
-                                            <MudText Typo="Typo.caption"
-                                                     Color="Color.Secondary">
-
-                                                بارکۆدی دەستی یان خۆکار زیاد بکە
-
+                                            <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                                بارکۆدی دەستی یان دروستکردنی خۆکار
                                             </MudText>
-
                                         </div>
 
-
-                                        <div class="nexa-barcode-toolbar-actions">
-
+                                        <div class="pd-toolbar-buttons">
                                             <MudButton Variant="Variant.Outlined"
                                                        Color="Color.Secondary"
                                                        Size="Size.Small"
                                                        StartIcon="@Icons.Material.Filled.AutoAwesome"
                                                        OnClick="GenerateBarcode">
-
-                                                بارکۆدی خۆکار
-
+                                                خۆکار
                                             </MudButton>
-
 
                                             <MudButton Variant="Variant.Filled"
                                                        Color="Color.Primary"
                                                        Size="Size.Small"
                                                        StartIcon="@Icons.Material.Filled.Add"
                                                        OnClick="AddBarcode">
-
                                                 زیادکردن
-
                                             </MudButton>
-
                                         </div>
-
                                     </div>
-
-
-
-                                    <!-- EMPTY -->
 
                                     @if (_model.Barcodes.Count == 0)
                                     {
-                                        <div class="nexa-empty">
-
-                                            <MudIcon Icon="@Icons.Material.Filled.QrCode2"
-                                                     Size="Size.Large"
-                                                     Color="Color.Secondary" />
-
-                                            <MudText Typo="Typo.body2">
-
-                                                هیچ بارکۆدێک زیاد نەکراوە
-
+                                        <div class="pd-empty-state">
+                                            <div class="pd-empty-icon">
+                                                <MudIcon Icon="@Icons.Material.Filled.QrCode2" />
+                                            </div>
+                                            <MudText Typo="Typo.body2" Class="pd-heading">
+                                                بارکۆدێک زیاد نەکراوە
                                             </MudText>
-
-                                            <MudText Typo="Typo.caption"
-                                                     Color="Color.Secondary">
-
-                                                بارکۆدی دەستی یان خۆکار زیاد بکە
-
+                                            <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                                بارکۆدی بەرهەم زیاد بکە یان خۆکار دروستی بکە
                                             </MudText>
-
                                         </div>
                                     }
                                     else
                                     {
-
-                                        <!-- BARCODE LIST -->
-
-                                        <div class="nexa-barcode-list">
+                                        <div class="pd-barcode-list">
 
                                             @foreach (var barcode in _model.Barcodes)
                                             {
-                                                <div class="nexa-barcode-card">
+                                                <div class="pd-barcode-card">
 
+                                                    <div class="pd-barcode-card-top">
+                                                        <span class="pd-index">
+                                                            @(_model.Barcodes.IndexOf(barcode) + 1)
+                                                        </span>
 
-                                                    <div class="nexa-barcode-number">
+                                                        <MudText Typo="Typo.caption" Class="pd-heading">
+                                                            بارکۆدی بەرهەم
+                                                        </MudText>
 
-                                                        @(_model.Barcodes.IndexOf(barcode) + 1)
+                                                        <MudSpacer />
 
+                                                        <MudIconButton Icon="@Icons.Material.Outlined.Delete"
+                                                                       Color="Color.Error"
+                                                                       Size="Size.Small"
+                                                                       Title="سڕینەوەی بارکۆد"
+                                                                       OnClick="@(() => RemoveBarcode(barcode))" />
                                                     </div>
 
+                                                    <div class="pd-barcode-fields">
 
-                                                    <MudTextField @bind-Value="barcode.Name"
-                                                                  Label="ناوی جۆر"
-                                                                  Placeholder="بۆ نموونە Chocolate"
-                                                                  Variant="Variant.Outlined"
-                                                                  Margin="Margin.Dense"
-                                                                  FullWidth="true"
-                                                                  Required="true" />
-
-
-                                                    <div class="nexa-barcode-field">
-
-                                                        <MudTextField @bind-Value="barcode.Barcode"
-                                                                      @bind-Value:after="@(() => CheckBarcodeAsync(barcode))"
-                                                                      Error="@(GetBarcodeError(barcode) is not null)"
-                                                                      Label="بارکۆد"
-                                                                      Placeholder="ژمارەی بارکۆد"
+                                                        <MudTextField @bind-Value="barcode.Name"
+                                                                      Label="ناوی جۆر"
+                                                                      Placeholder="بۆ نموونە Chocolate"
                                                                       Variant="Variant.Outlined"
                                                                       Margin="Margin.Dense"
                                                                       FullWidth="true"
                                                                       Required="true" />
 
-                                                        @if (GetBarcodeError(barcode) is { } barcodeError)
-                                                        {
-                                                            <MudText Typo="Typo.caption"
-                                                                     Color="Color.Error"
-                                                                     Class="mt-1 d-block">
-                                                                @barcodeError
-                                                            </MudText>
-                                                        }
+                                                        <div>
+                                                            <MudTextField @bind-Value="barcode.Barcode"
+                                                                          @bind-Value:after="@(() => CheckBarcodeAsync(barcode))"
+                                                                          Error="@(GetBarcodeError(barcode) is not null)"
+                                                                          Label="ژمارەی بارکۆد"
+                                                                          Placeholder="ژمارەی بارکۆد"
+                                                                          Variant="Variant.Outlined"
+                                                                          Margin="Margin.Dense"
+                                                                          FullWidth="true"
+                                                                          Required="true" />
+
+                                                            @if (GetBarcodeError(barcode) is { } barcodeError)
+                                                            {
+                                                                <MudText Typo="Typo.caption" Color="Color.Error">
+                                                                    @barcodeError
+                                                                </MudText>
+                                                            }
+                                                        </div>
 
                                                     </div>
-
-
-                                                    <MudIconButton Icon="@Icons.Material.Filled.DeleteOutline"
-                                                                   Color="Color.Error"
-                                                                   Size="Size.Small"
-                                                                   Title="سڕینەوەی بارکۆد"
-                                                                   OnClick="@(() => RemoveBarcode(barcode))" />
-
                                                 </div>
                                             }
-
                                         </div>
                                     }
 
                                 </div>
-
                             </MudTabPanel>
 
                         </MudTabs>
-
-                    </div>
+                    </section>
 
                 </div>
-
             </div>
-
         </DialogContent>
 
-
-
-        <!-- ========================================================= -->
-        <!-- ACTIONS -->
-        <!-- ========================================================= -->
-
         <DialogActions>
-
-            <div class="nexa-product-actions">
-
+            <div class="pd-footer">
                 <MudButton Variant="Variant.Text"
                            Color="Color.Default"
-                           Size="Size.Small"
                            Disabled="_isSaving"
+                           StartIcon="@Icons.Material.Filled.Close"
                            OnClick="Cancel">
-
                     داخستن
-
                 </MudButton>
 
+                <MudSpacer />
 
                 <MudButton Variant="Variant.Filled"
                            Color="Color.Primary"
-                           Size="Size.Small"
                            StartIcon="@Icons.Material.Filled.Save"
                            Disabled="_isSaving"
-                           OnClick="SaveAsync">
+                           OnClick="SaveAsync"
+                           Class="pd-save-button">
 
                     @if (_isSaving)
                     {
                         <MudProgressCircular Indeterminate="true"
-                                              Size="Size.Small"
-                                              Class="me-1" />
-
-                        <span>
-                            پاشەکەوتکردن...
-                        </span>
+                                             Size="Size.Small"
+                                             Class="me-2" />
+                        <span>پاشەکەوتکردن...</span>
                     }
                     else
                     {
-                        <span>
-                            پاشەکەوتکردن
-                        </span>
+                        <span>پاشەکەوتکردن</span>
                     }
-
                 </MudButton>
-
             </div>
-
         </DialogActions>
 
     </MudDialog>
-
 </MudRTLProvider>
-
-
 
 <style>
 
-/* ========================================================= */
-/* MAIN */
-/* ========================================================= */
+    /* DIALOG */
 
-.nexa-product-dialog {
-    width: 100%;
-}
-
-.nexa-product-layout {
-    display: grid;
-    grid-template-columns: minmax(320px, .85fr) minmax(460px, 1.15fr);
-    gap: 14px;
-    direction: rtl;
-    width: 100%;
-}
-
-
-/* ========================================================= */
-/* HEADER */
-/* ========================================================= */
-
-.nexa-product-header {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    direction: rtl;
-}
-
-.nexa-product-header-icon {
-    width: 42px;
-    height: 42px;
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: rgba(108, 63, 212, .10);
-    color: #6C3FD4;
-}
-
-.nexa-product-header-info {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-}
-
-
-/* ========================================================= */
-/* INFO PANEL */
-/* ========================================================= */
-
-.nexa-product-info-panel {
-    min-width: 0;
-    border: 1px solid var(--mud-palette-lines-default);
-    border-radius: 14px;
-    padding: 16px;
-    background: var(--mud-palette-surface);
-}
-
-.nexa-panel-header {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    direction: rtl;
-    margin-bottom: 16px;
-}
-
-.nexa-panel-header-icon {
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: rgba(108, 63, 212, .09);
-    color: #6C3FD4;
-}
-
-.nexa-info-fields {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 10px;
-}
-
-.nexa-description-field {
-    margin-top: 10px;
-}
-
-.nexa-status-row {
-    margin-top: 14px;
-    padding: 12px;
-    border: 1px solid var(--mud-palette-lines-default);
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-}
-
-.nexa-status-info {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.nexa-status-icon {
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.nexa-status-icon.active {
-    background: rgba(46, 125, 50, .10);
-    color: #2e7d32;
-}
-
-.nexa-status-icon.inactive {
-    background: rgba(211, 47, 47, .10);
-    color: #d32f2f;
-}
-
-
-/* ========================================================= */
-/* TABS PANEL */
-/* ========================================================= */
-
-.nexa-product-tabs-panel {
-    min-width: 0;
-    height: 560px;
-    overflow: hidden;
-    border: 1px solid var(--mud-palette-lines-default);
-    border-radius: 14px;
-    background: var(--mud-palette-surface);
-}
-
-.nexa-product-tabs {
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-}
-
-.nexa-product-tabs .mud-tabs-panels {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-    overflow-x: hidden;
-    scrollbar-width: thin;
-}
-
-.nexa-product-tabs .mud-tab-panel {
-    min-height: 100%;
-}
-
-
-/* ========================================================= */
-/* TAB CONTENT */
-/* ========================================================= */
-
-.nexa-tab-content {
-    padding: 14px;
-}
-
-.nexa-tab-toolbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 14px;
-    direction: rtl;
-}
-
-.nexa-barcode-toolbar-actions {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-}
-
-
-/* ========================================================= */
-/* EMPTY */
-/* ========================================================= */
-
-.nexa-empty {
-    min-height: 260px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    color: var(--mud-palette-text-secondary);
-}
-
-
-/* ========================================================= */
-/* UNIT */
-/* ========================================================= */
-
-.nexa-unit-list {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.nexa-unit-card {
-    border: 1px solid var(--mud-palette-lines-default);
-    border-radius: 12px;
-    padding: 12px;
-    background: var(--mud-palette-background);
-}
-
-.nexa-unit-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 10px;
-}
-
-.nexa-unit-number {
-    width: 27px;
-    height: 27px;
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: rgba(108, 63, 212, .10);
-    color: #6C3FD4;
-    font-size: 12px;
-    font-weight: 700;
-}
-
-.nexa-base-badge {
-    display: inline-flex;
-    align-items: center;
-    padding: 3px 8px;
-    border-radius: 20px;
-    background: rgba(108, 63, 212, .10);
-    color: #6C3FD4;
-    font-size: 11px;
-    font-weight: 700;
-}
-
-.nexa-unit-fields {
-    display: grid;
-    grid-template-columns: 1.3fr .8fr 1fr 1fr;
-    gap: 8px;
-}
-
-.nexa-unit-footer {
-    margin-top: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-}
-
-
-/* ========================================================= */
-/* AUTO PRICE */
-/* ========================================================= */
-
-.nexa-auto-price {
-    margin-top: 12px;
-    padding: 11px 12px;
-    border-radius: 12px;
-    border: 1px solid rgba(108, 63, 212, .18);
-    background: rgba(108, 63, 212, .045);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-}
-
-
-/* ========================================================= */
-/* BARCODE */
-/* ========================================================= */
-
-.nexa-barcode-list {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.nexa-barcode-card {
-    display: grid;
-    grid-template-columns: 34px minmax(120px, .8fr) minmax(160px, 1fr) 36px;
-    align-items: start;
-    gap: 8px;
-    padding: 10px;
-    border: 1px solid var(--mud-palette-lines-default);
-    border-radius: 12px;
-    background: var(--mud-palette-background);
-}
-
-.nexa-barcode-field {
-    min-width: 0;
-}
-
-/* ئەم دوو توخمە لەگەڵ خانەی input ڕێک دەبن، تەنانەت ئەگەر پەیامی هەڵە دەرکەوێت */
-.nexa-barcode-card .nexa-barcode-number {
-    margin-top: 6px;
-}
-
-.nexa-barcode-card .mud-icon-button {
-    margin-top: 2px;
-}
-
-.nexa-barcode-number {
-    width: 28px;
-    height: 28px;
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: rgba(25, 118, 210, .10);
-    color: #1976D2;
-    font-size: 12px;
-    font-weight: 700;
-}
-
-
-/* ========================================================= */
-/* ERROR */
-/* ========================================================= */
-
-.nexa-product-error {
-    margin-bottom: 12px;
-}
-
-
-/* ========================================================= */
-/* ACTIONS */
-/* ========================================================= */
-
-.nexa-product-actions {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 8px;
-    direction: rtl;
-}
-
-
-/* ========================================================= */
-/* RESPONSIVE */
-/* ========================================================= */
-
-@@media (max-width: 1100px) {
-
-    .nexa-product-layout {
-        grid-template-columns:
-            minmax(300px, .85fr)
-            minmax(400px, 1.15fr);
+    .product-dialog {
+        direction: rtl;
     }
 
-    .nexa-unit-fields {
-        grid-template-columns: 1fr 1fr;
-    }
-
-}
-
-
-@@media (max-width: 900px) {
-
-    .nexa-product-layout {
-        grid-template-columns: 1fr;
-    }
-
-    .nexa-product-tabs-panel {
-        height: 500px;
-    }
-
-}
-
-
-@@media (max-width: 600px) {
-
-    .nexa-product-tabs-panel {
-        height: 470px;
-    }
-
-    .nexa-tab-toolbar {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-
-    .nexa-barcode-toolbar-actions {
+    .pd-body {
         width: 100%;
+        direction: rtl;
+        padding: 2px 0;
     }
 
-    .nexa-barcode-toolbar-actions .mud-button {
-        flex: 1;
+    .pd-error {
+        margin-bottom: 14px;
+        border-radius: 10px;
     }
 
-    .nexa-unit-fields {
-        grid-template-columns: 1fr;
+    /* HEADER */
+
+    .pd-topbar {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        width: 100%;
+        direction: rtl;
+        padding: 4px 2px;
     }
 
-    .nexa-unit-footer {
-        align-items: flex-start;
+    .pd-topbar-icon {
+        width: 44px;
+        height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        border-radius: 13px;
+        color: var(--mud-palette-primary);
+        background: color-mix(in srgb, var(--mud-palette-primary) 12%, transparent);
+    }
+
+    .pd-topbar-content {
+        min-width: 0;
+    }
+
+    .pd-dialog-title {
+        font-weight: 800;
+        line-height: 1.5;
+    }
+
+    .pd-dialog-subtitle {
+        display: block;
+        margin-top: 1px;
+    }
+
+    /* MAIN GRID */
+
+    .pd-main-grid {
+        display: grid;
+        grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr);
+        gap: 20px;
+        align-items: start;
+        direction: rtl;
+    }
+
+    .pd-information,
+    .pd-management {
+        min-width: 0;
+    }
+
+    .pd-information {
+        padding-inline-start: 18px;
+        border-inline-start: 1px solid var(--mud-palette-lines-default);
+    }
+
+    .pd-management {
+        min-width: 0;
+    }
+
+    /* SECTION HEADING */
+
+    .pd-section-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 17px;
+    }
+
+    .pd-section-icon {
+        width: 37px;
+        height: 37px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        border-radius: 11px;
+        color: var(--mud-palette-primary);
+        background: color-mix(in srgb, var(--mud-palette-primary) 10%, transparent);
+    }
+
+    .pd-heading {
+        font-weight: 700 !important;
+    }
+
+    /* PRODUCT IDENTITY */
+
+    .pd-product-identity {
+        display: grid;
+        grid-template-columns: 112px minmax(0, 1fr);
+        gap: 15px;
+        align-items: start;
+        direction: ltr;
+    }
+
+    .pd-image-area {
+        display: flex;
         flex-direction: column;
+        align-items: center;
+        gap: 5px;
+        min-width: 0;
+        direction: rtl;
     }
 
-    .nexa-barcode-card {
-        grid-template-columns: 30px 1fr 34px;
+    .pd-image-frame {
+        width: 108px;
+        height: 108px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        border: 1px solid var(--mud-palette-lines-default);
+        border-radius: 13px;
+        background: color-mix(in srgb, var(--mud-palette-text-primary) 3%, var(--mud-palette-surface));
     }
 
-    .nexa-barcode-card .mud-input-control {
-        grid-column: span 2;
+    .pd-product-image {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        padding: 5px;
     }
 
-    .nexa-barcode-card .nexa-barcode-field {
-        grid-column: span 2;
+    .pd-image-controls {
+        display: flex;
+        align-items: center;
+        gap: 6px;
     }
 
-    .nexa-barcode-card .nexa-barcode-number {
-        grid-column: 1;
-        grid-row: 1;
+    .pd-upload-button {
+        position: relative;
+        width: 31px;
+        height: 31px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        border: 1px solid color-mix(in srgb, var(--mud-palette-primary) 40%, transparent);
+        border-radius: 8px;
+        color: var(--mud-palette-primary);
+        cursor: pointer;
+        transition: background .15s ease;
     }
 
-    .nexa-barcode-card .mud-icon-button {
-        grid-column: 3;
-        grid-row: 1;
+        .pd-upload-button:hover {
+            background: color-mix(in srgb, var(--mud-palette-primary) 10%, transparent);
+        }
+
+    .pd-file-input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        cursor: pointer;
     }
 
-}
+    .pd-image-controls .mud-icon-button {
+        width: 31px;
+        height: 31px;
+        border: 1px solid color-mix(in srgb, var(--mud-palette-error) 30%, transparent);
+        border-radius: 8px;
+    }
 
+    .pd-identity-fields {
+        min-width: 0;
+        direction: rtl;
+        padding-top: 3px;
+    }
 
-/* ========================================================= */
-/* RTL */
-/* ========================================================= */
+    .pd-field-label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 5px;
+    }
 
-.nexa-product-dialog,
-.nexa-product-dialog * {
-    direction: rtl;
-}
+    .pd-label {
+        font-weight: 700;
+    }
+
+    .pd-name-hint {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        margin-top: 5px;
+    }
+
+    .pd-divider {
+        margin-block: 17px;
+    }
+
+    /* FORM SECTIONS */
+
+    .pd-form-section {
+        display: flex;
+        flex-direction: column;
+        gap: 11px;
+        min-width: 0;
+    }
+
+    .pd-form-section-heading {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--mud-palette-primary);
+    }
+
+        .pd-form-section-heading .mud-icon-root {
+            font-size: 19px;
+        }
+
+    .pd-two-fields {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        align-items: start;
+    }
+
+    /* STATUS */
+
+    .pd-status-card {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 16px;
+        padding: 11px 12px;
+        border: 1px solid var(--mud-palette-lines-default);
+        border-radius: 11px;
+        background: color-mix(in srgb, var(--mud-palette-text-primary) 2%, var(--mud-palette-surface));
+    }
+
+    .pd-status-leading {
+        width: 34px;
+        height: 34px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 9px;
+    }
+
+    .pd-status-active {
+        color: var(--mud-palette-success);
+        background: color-mix(in srgb, var(--mud-palette-success) 12%, transparent);
+    }
+
+    .pd-status-inactive {
+        color: var(--mud-palette-text-secondary);
+        background: color-mix(in srgb, var(--mud-palette-text-primary) 8%, transparent);
+    }
+
+    .pd-status-text {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    /* TABS */
+
+    .pd-tabs {
+        border-radius: 11px;
+        overflow: hidden;
+    }
+
+        .pd-tabs .mud-tabs-toolbar {
+            background: color-mix(in srgb, var(--mud-palette-text-primary) 3%, var(--mud-palette-surface));
+        }
+
+        .pd-tabs .mud-tab {
+            min-height: 45px;
+            font-weight: 600;
+        }
+
+        .pd-tabs .mud-tabs-panels {
+            padding: 13px 11px;
+        }
+
+    .pd-tab-content {
+        display: flex;
+        flex-direction: column;
+        gap: 13px;
+        min-width: 0;
+    }
+
+    .pd-tab-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--mud-palette-lines-default);
+    }
+
+        .pd-tab-header > div:first-child {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .pd-tab-header .mud-button-root {
+            min-height: 33px;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+    .pd-toolbar-buttons {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    /* EMPTY STATE */
+
+    .pd-empty-state {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 175px;
+        padding: 20px 12px;
+        text-align: center;
+        border: 1px dashed var(--mud-palette-lines-inputs);
+        border-radius: 11px;
+        background: color-mix(in srgb, var(--mud-palette-text-primary) 2%, transparent);
+    }
+
+    .pd-empty-icon {
+        width: 43px;
+        height: 43px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 3px;
+        border-radius: 13px;
+        color: var(--mud-palette-text-secondary);
+        background: color-mix(in srgb, var(--mud-palette-text-primary) 6%, transparent);
+        font-size: 23px;
+    }
+
+    /* UNIT CARDS */
+
+    .pd-unit-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .pd-unit-card {
+        min-width: 0;
+        padding: 11px;
+        border: 1px solid var(--mud-palette-lines-default);
+        border-radius: 11px;
+        background: var(--mud-palette-surface);
+        transition: border-color .15s ease;
+    }
+
+        .pd-unit-card:hover {
+            border-color: color-mix(in srgb, var(--mud-palette-primary) 40%, var(--mud-palette-lines-default));
+        }
+
+    .pd-card-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 10px;
+    }
+
+    .pd-unit-heading-info {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+    }
+
+    .pd-index {
+        width: 25px;
+        height: 25px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        border-radius: 8px;
+        color: var(--mud-palette-primary);
+        background: color-mix(in srgb, var(--mud-palette-primary) 10%, transparent);
+        font-size: .75rem;
+        font-weight: 800;
+    }
+
+    .pd-base-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        padding: 3px 7px;
+        border-radius: 6px;
+        color: var(--mud-palette-success);
+        background: color-mix(in srgb, var(--mud-palette-success) 10%, transparent);
+        font-size: .68rem;
+        font-weight: 700;
+    }
+
+    .pd-unit-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+    }
+
+    .pd-unit-bottom {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 9px;
+        padding-top: 8px;
+        border-top: 1px solid var(--mud-palette-lines-default);
+    }
+
+    .pd-auto-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        color: var(--mud-palette-primary);
+        font-size: .7rem;
+    }
+
+    .pd-auto-card {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 11px;
+        border: 1px solid color-mix(in srgb, var(--mud-palette-primary) 18%, transparent);
+        border-radius: 10px;
+        background: color-mix(in srgb, var(--mud-palette-primary) 5%, transparent);
+    }
+
+    .pd-auto-icon {
+        width: 34px;
+        height: 34px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        border-radius: 9px;
+        color: var(--mud-palette-primary);
+        background: color-mix(in srgb, var(--mud-palette-primary) 10%, transparent);
+    }
+
+    .pd-auto-content {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        min-width: 0;
+    }
+
+    /* BARCODE */
+
+    .pd-barcode-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .pd-barcode-card {
+        min-width: 0;
+        padding: 10px;
+        border: 1px solid var(--mud-palette-lines-default);
+        border-radius: 10px;
+        background: var(--mud-palette-surface);
+    }
+
+    .pd-barcode-card-top {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 8px;
+    }
+
+    .pd-barcode-fields {
+        display: grid;
+        grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+        gap: 9px;
+        align-items: start;
+    }
+
+    /* FOOTER */
+
+    .pd-footer {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        direction: rtl;
+        padding-top: 3px;
+    }
+
+        .pd-footer .mud-button-root {
+            min-height: 39px;
+            padding-inline: 17px;
+            border-radius: 9px;
+            font-weight: 700;
+        }
+
+    .pd-save-button {
+        min-width: 145px;
+    }
+
+    /* RESPONSIVE */
+
+    @@media (max-width: 1050px) {
+        .pd-main-grid {
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        .pd-information {
+            padding-inline-start: 0;
+            padding-bottom: 18px;
+            border-inline-start: none;
+            border-bottom: 1px solid var(--mud-palette-lines-default);
+        }
+    }
+
+    @@media (max-width: 600px) {
+
+        .pd-product-identity {
+            grid-template-columns: 88px minmax(0, 1fr);
+            gap: 10px;
+        }
+
+        .pd-image-frame {
+            width: 84px;
+            height: 84px;
+        }
+
+        .pd-two-fields,
+        .pd-unit-grid,
+        .pd-barcode-fields {
+            grid-template-columns: 1fr;
+        }
+
+        .pd-tab-header {
+            align-items: flex-start;
+        }
+
+        .pd-toolbar-buttons {
+            width: 100%;
+        }
+
+            .pd-toolbar-buttons .mud-button-root {
+                flex: 1;
+            }
+
+        .pd-footer .mud-button-root {
+            min-height: 37px;
+            padding-inline: 11px;
+        }
+
+        .pd-save-button {
+            min-width: 125px;
+        }
+    }
 
 </style>
 
-
-
 @code {
-
     [CascadingParameter]
     private IMudDialogInstance MudDialog { get; set; } = default!;
 
-
     [Parameter]
     public Guid? ProductId { get; set; }
-
 
     private CreateProductDto _model = new()
     {
         Name = string.Empty
     };
 
-
     private bool _isActive = true;
-
     private bool _isSaving;
-
     private bool _autoCalculatePrices = true;
 
     private string? _errorMessage;
-
     private string? _skuError;
 
     private readonly Dictionary<ProductBarcodeDto, string> _barcodeErrors =
         new(ReferenceEqualityComparer.Instance);
 
-
     private List<UnitDto> _units = new();
-
     private List<CategoryDto> _categories = new();
 
+    private string? _currentImagePath;
+    private string? _previewImageUrl;
+    private IBrowserFile? _selectedImage;
+    private bool _removeImage;
+
+    private const string DefaultImagePath = "/images/default-product.png";
+
+    private string DisplayedImage =>
+        _previewImageUrl ??
+        (_removeImage
+            ? DefaultImagePath
+            : (!string.IsNullOrWhiteSpace(_currentImagePath)
+                ? _currentImagePath
+                : DefaultImagePath));
+
+    private bool HasImageToRemove =>
+        _selectedImage is not null ||
+        (!_removeImage && !string.IsNullOrWhiteSpace(_currentImagePath));
 
     private bool IsEditMode => ProductId.HasValue;
-
 
     private string DialogTitle =>
         IsEditMode
             ? "دەستکاریکردنی بەرهەم"
             : "زیادکردنی بەرهەمی نوێ";
-
-
-
-    // =========================================================
-    // INITIALIZE
-    // =========================================================
 
     protected override async Task OnInitializedAsync()
     {
@@ -1273,13 +1288,9 @@
             await LoadDataAsync();
 
             if (ProductId.HasValue)
-            {
                 await LoadProductAsync(ProductId.Value);
-            }
             else
-            {
                 AddUnit();
-            }
         }
         catch (Exception ex)
         {
@@ -1287,24 +1298,11 @@
         }
     }
 
-
-
-    // =========================================================
-    // LOAD DATA
-    // =========================================================
-
     private async Task LoadDataAsync()
     {
         _units = await UnitService.GetAllUnitsAsync();
-
         _categories = await CategoryService.GetAllCategoriesAsync();
     }
-
-
-
-    // =========================================================
-    // LOAD PRODUCT
-    // =========================================================
 
     private async Task LoadProductAsync(Guid id)
     {
@@ -1324,59 +1322,151 @@
             CategoryId = product.CategoryId,
             MinimumStock = product.MinimumStock,
 
-            Units = product.Units
-                .Select(x => new ProductUnitDto
-                {
-                    Id = x.Id,
-                    UnitId = x.UnitId,
-                    ConversionFactor = x.ConversionFactor,
-                    IsBaseUnit = x.IsBaseUnit,
-                    CostPrice = x.CostPrice,
-                    SellingPrice = x.SellingPrice
-                })
-                .ToList(),
+            Units = product.Units.Select(x => new ProductUnitDto
+            {
+                Id = x.Id,
+                UnitId = x.UnitId,
+                ConversionFactor = x.ConversionFactor,
+                IsBaseUnit = x.IsBaseUnit,
+                CostPrice = x.CostPrice,
+                SellingPrice = x.SellingPrice
+            }).ToList(),
 
-            Barcodes = product.Barcodes
-                .Select(x => new ProductBarcodeDto
-                {
-                    Id = x.Id,
-                    Name = x.Name,
-                    Barcode = x.Barcode
-                })
-                .ToList()
+            Barcodes = product.Barcodes.Select(x => new ProductBarcodeDto
+            {
+                Id = x.Id,
+                Name = x.Name,
+                Barcode = x.Barcode
+            }).ToList()
         };
 
+        _currentImagePath = product.MainImagePath;
         _isActive = product.IsActive;
-
-        // لە دۆخی دەستکاریکردن نرخە کۆنەکان بە خۆکار نانووسرێنەوە.
-        // بەکارهێنەر خۆی دەتوانێت switch ـەکە بکاتەوە.
         _autoCalculatePrices = false;
-
-        // گرنگ:
-        // لێرە RecalculateAllPrices() ناکەین.
-        // نرخە کۆنەکان نابێت تەنها بە کردنەوەی Edit بگۆڕدرێن.
     }
 
+    // PRODUCT IMAGE
 
+    private async Task OnImageSelectedAsync(InputFileChangeEventArgs e)
+    {
+        _errorMessage = null;
 
-    // =========================================================
+        var file = e.File;
+
+        if (file is null)
+            return;
+
+        if (file.Size <= 0 || file.Size > 2 * 1024 * 1024)
+        {
+            _errorMessage = "قەبارەی وێنە نابێت لە 2MB زیاتر بێت.";
+            return;
+        }
+
+        var extension = Path.GetExtension(file.Name).ToLowerInvariant();
+
+        if (extension is not (".jpg" or ".jpeg" or ".png" or ".webp"))
+        {
+            _errorMessage = "تەنها JPG، PNG و WEBP ڕێگەپێدراون.";
+            return;
+        }
+
+        try
+        {
+            await using var stream = file.OpenReadStream(2 * 1024 * 1024);
+            using var memory = new MemoryStream();
+
+            await stream.CopyToAsync(memory);
+
+            var bytes = memory.ToArray();
+
+            _selectedImage = file;
+            _removeImage = false;
+
+            var mimeType = extension switch
+            {
+                ".jpg" or ".jpeg" => "image/jpeg",
+                ".png" => "image/png",
+                ".webp" => "image/webp",
+                _ => "application/octet-stream"
+            };
+
+            _previewImageUrl =
+                $"data:{mimeType};base64,{Convert.ToBase64String(bytes)}";
+        }
+        catch (Exception ex)
+        {
+            _selectedImage = null;
+            _previewImageUrl = null;
+            _errorMessage = $"نەتوانرا وێنەکە بخوێندرێتەوە: {ex.Message}";
+        }
+    }
+
+    private void RemoveImage()
+    {
+        _selectedImage = null;
+        _previewImageUrl = null;
+        _removeImage = true;
+    }
+
+    private async Task SaveProductImageAsync(Guid productId)
+    {
+        var oldImagePath = _currentImagePath;
+
+        if (_removeImage)
+        {
+            await ProductService.UpdateProductImagePathAsync(productId, null);
+
+            _currentImagePath = null;
+            _removeImage = false;
+
+            if (!string.IsNullOrWhiteSpace(oldImagePath))
+                ImageStorage.Delete(oldImagePath);
+
+            return;
+        }
+
+        if (_selectedImage is null)
+            return;
+
+        string? newImagePath = null;
+
+        try
+        {
+            newImagePath = await ImageStorage.SaveAsync(_selectedImage);
+
+            await ProductService.UpdateProductImagePathAsync(
+                productId,
+                newImagePath);
+
+            if (!string.IsNullOrWhiteSpace(oldImagePath))
+                ImageStorage.Delete(oldImagePath);
+
+            _currentImagePath = newImagePath;
+            _selectedImage = null;
+            _previewImageUrl = null;
+        }
+        catch
+        {
+            if (!string.IsNullOrWhiteSpace(newImagePath))
+                ImageStorage.Delete(newImagePath);
+
+            throw;
+        }
+    }
+
     // ACTIVE
-    // =========================================================
 
     private void OnActiveChanged(bool value)
     {
         _isActive = value;
     }
 
-
-
-    // =========================================================
     // UNIT
-    // =========================================================
 
     private void AddUnit()
     {
         var availableUnit = _units
+            .Where(x => x.IsActive)
             .FirstOrDefault(x =>
                 !_model.Units.Any(u =>
                     u.UnitId.HasValue &&
@@ -1393,30 +1483,21 @@
 
         _model.Units.Add(newUnit);
 
-        // تەنها نرخی یەکەی نوێ حیساب دەکرێت، نەک هەموو یەکەکان
         if (_autoCalculatePrices && !newUnit.IsBaseUnit)
-        {
             RecalculateUnitPrice(newUnit);
-        }
     }
-
-
 
     private void RemoveUnit(ProductUnitDto unit)
     {
         if (_model.Units.Count <= 1)
-        {
             return;
-        }
 
         var wasBaseUnit = unit.IsBaseUnit;
-
         _model.Units.Remove(unit);
 
         if (wasBaseUnit && _model.Units.Count > 0)
         {
             var newBase = _model.Units.First();
-
             newBase.IsBaseUnit = true;
             newBase.ConversionFactor = 1;
         }
@@ -1424,11 +1505,7 @@
         RecalculateAllPrices();
     }
 
-
-
-    private bool IsUnitAlreadyUsed(
-        Guid unitId,
-        ProductUnitDto currentUnit)
+    private bool IsUnitAlreadyUsed(Guid unitId, ProductUnitDto currentUnit)
     {
         return _model.Units.Any(x =>
             x != currentUnit &&
@@ -1436,33 +1513,18 @@
             x.UnitId.Value == unitId);
     }
 
-
-
-    private void UnitChanged(
-        ProductUnitDto unit,
-        Guid? value)
+    private void UnitChanged(ProductUnitDto unit, Guid? value)
     {
         unit.UnitId = value;
-
         StateHasChanged();
     }
 
-
-
-    // =========================================================
-    // BASE UNIT
-    // =========================================================
-
-    private void BaseUnitChanged(
-        ProductUnitDto selectedUnit,
-        bool value)
+    private void BaseUnitChanged(ProductUnitDto selectedUnit, bool value)
     {
         if (value)
         {
             foreach (var unit in _model.Units)
-            {
                 unit.IsBaseUnit = unit == selectedUnit;
-            }
 
             selectedUnit.ConversionFactor = 1;
         }
@@ -1472,7 +1534,6 @@
             {
                 selectedUnit.IsBaseUnit = true;
                 selectedUnit.ConversionFactor = 1;
-
                 return;
             }
 
@@ -1481,7 +1542,6 @@
             if (!_model.Units.Any(x => x.IsBaseUnit))
             {
                 var newBase = _model.Units.First();
-
                 newBase.IsBaseUnit = true;
                 newBase.ConversionFactor = 1;
             }
@@ -1489,12 +1549,6 @@
 
         RecalculateAllPrices();
     }
-
-
-
-    // =========================================================
-    // CONVERSION
-    // =========================================================
 
     private void ConversionChanged(ProductUnitDto unit)
     {
@@ -1505,162 +1559,94 @@
         }
 
         if (unit.ConversionFactor <= 0)
-        {
             return;
-        }
 
         RecalculateUnitPrice(unit);
     }
 
-
-
-    // =========================================================
-    // COST
-    // =========================================================
-
     private void CostPriceChanged(ProductUnitDto unit)
     {
-        if (!unit.IsBaseUnit)
-        {
-            return;
-        }
-
-        RecalculateAllPrices();
+        if (unit.IsBaseUnit)
+            RecalculateAllPrices();
     }
-
-
-
-    // =========================================================
-    // SELLING
-    // =========================================================
 
     private void SellingPriceChanged(ProductUnitDto unit)
     {
-        if (!unit.IsBaseUnit)
-        {
-            return;
-        }
-
-        RecalculateAllPrices();
+        if (unit.IsBaseUnit)
+            RecalculateAllPrices();
     }
-
-
-
-    // =========================================================
-    // AUTO PRICE
-    // =========================================================
 
     private void OnAutoCalculatePricesChanged(bool value)
     {
         _autoCalculatePrices = value;
 
         if (value)
-        {
             RecalculateAllPrices();
-        }
     }
-
-
 
     private void RecalculateAllPrices()
     {
         if (!_autoCalculatePrices)
-        {
             return;
-        }
 
-        var baseUnit = _model.Units
-            .FirstOrDefault(x => x.IsBaseUnit);
+        var baseUnit = _model.Units.FirstOrDefault(x => x.IsBaseUnit);
 
         if (baseUnit is null)
-        {
             return;
-        }
 
         baseUnit.ConversionFactor = 1;
 
         foreach (var unit in _model.Units)
         {
             if (unit == baseUnit)
-            {
                 continue;
-            }
 
             RecalculateUnitPrice(unit);
         }
     }
 
-
-
     private void RecalculateUnitPrice(ProductUnitDto unit)
     {
-        var baseUnit = _model.Units
-            .FirstOrDefault(x => x.IsBaseUnit);
+        var baseUnit = _model.Units.FirstOrDefault(x => x.IsBaseUnit);
 
-        if (baseUnit is null)
-        {
+        if (baseUnit is null || unit.ConversionFactor <= 0)
             return;
-        }
-
-        if (unit.ConversionFactor <= 0)
-        {
-            return;
-        }
 
         unit.CostPrice =
-            Math.Round(
-                baseUnit.CostPrice * unit.ConversionFactor,
-                2);
+            Math.Round(baseUnit.CostPrice * unit.ConversionFactor, 2);
 
         unit.SellingPrice =
-            Math.Round(
-                baseUnit.SellingPrice * unit.ConversionFactor,
-                2);
+            Math.Round(baseUnit.SellingPrice * unit.ConversionFactor, 2);
     }
 
-
-
-    // =========================================================
     // BARCODE
-    // =========================================================
 
     private void AddBarcode()
     {
-        _model.Barcodes.Add(
-            new ProductBarcodeDto
-            {
-                Name = string.Empty,
-                Barcode = string.Empty
-            });
+        _model.Barcodes.Add(new ProductBarcodeDto
+        {
+            Name = string.Empty,
+            Barcode = string.Empty
+        });
     }
-
-
 
     private async Task GenerateBarcode()
     {
         var barcode = new ProductBarcodeDto
         {
-           Name = "بارکۆدی خۆکار",
+            Name = "بارکۆدی خۆکار",
             Barcode = GenerateUniqueEan13()
         };
 
         _model.Barcodes.Add(barcode);
-
         await CheckBarcodeAsync(barcode);
     }
-
-
 
     private void RemoveBarcode(ProductBarcodeDto barcode)
     {
         _model.Barcodes.Remove(barcode);
         _barcodeErrors.Remove(barcode);
     }
-
-
-    // =========================================================
-    // CODE EXISTENCE CHECK (SKU / BARCODE)
-    // =========================================================
 
     private string? GetBarcodeError(ProductBarcodeDto barcode)
     {
@@ -1669,21 +1655,16 @@
             : null;
     }
 
-
-    // دەگەڕێت بۆ ئەوەی بزانێت ئەم کۆدە (وەک SKU یان بارکۆد)
-    // پێشتر بۆ بەرهەمێکی تر تۆمارکراوە یان نا.
     private async Task<string?> FindCodeConflictAsync(string code)
     {
-        var existing =
-            await ProductService.GetProductByCodeAsync(
-                code,
-                ProductId);   // لە Edit بەرهەمی ئێستا دەرناخرێت
+        var existing = await ProductService.GetProductByCodeAsync(
+            code,
+            ProductId);
 
         return existing is null
             ? null
             : $"ئەم کۆدە پێشتر بۆ بەرهەمی «{existing.Name}» تۆمارکراوە.";
     }
-
 
     private async Task CheckSkuAsync()
     {
@@ -1697,17 +1678,12 @@
 
         var error = await FindCodeConflictAsync(value);
 
-        // ئەگەر لە ماوەی پشکنین بەکارهێنەر گۆڕیبێتی، ئەنجامەکە کۆنە
         if (value != _model.SKU?.Trim())
-        {
             return;
-        }
 
         _skuError = error;
-
         StateHasChanged();
     }
-
 
     private async Task CheckBarcodeAsync(ProductBarcodeDto barcode)
     {
@@ -1716,66 +1692,49 @@
         var value = barcode.Barcode?.Trim();
 
         if (string.IsNullOrWhiteSpace(value))
-        {
             return;
-        }
 
-        // دووبارەبوونەوە لەناو هەمان فۆرم
-        var duplicatedInForm =
-            _model.Barcodes.Any(x =>
-                !ReferenceEquals(x, barcode) &&
-                string.Equals(
-                    x.Barcode?.Trim(),
-                    value,
-                    StringComparison.OrdinalIgnoreCase));
+        var duplicatedInForm = _model.Barcodes.Any(x =>
+            !ReferenceEquals(x, barcode) &&
+            string.Equals(
+                x.Barcode?.Trim(),
+                value,
+                StringComparison.OrdinalIgnoreCase));
 
         if (duplicatedInForm)
         {
             _barcodeErrors[barcode] =
                 "ئەم بارکۆدە لەم لیستەدا دووبارە بووەتەوە.";
-
             return;
         }
 
-        // پشکنین لە داتابەیس
         var error = await FindCodeConflictAsync(value);
 
         if (value != barcode.Barcode?.Trim())
-        {
             return;
-        }
 
         if (error is not null)
-        {
             _barcodeErrors[barcode] = error;
-        }
 
         StateHasChanged();
     }
 
-
-    // پێش پاشەکەوتکردن هەموو کۆدەکان دووبارە دەپشکنرێن
     private async Task<bool> ValidateCodesAsync()
     {
         await CheckSkuAsync();
 
         foreach (var barcode in _model.Barcodes.ToList())
-        {
             await CheckBarcodeAsync(barcode);
-        }
 
         if (_skuError is not null || _barcodeErrors.Count > 0)
         {
             _errorMessage =
                 "کۆدی دەستی یان بارکۆدێک پێشتر تۆمارکراوە، تکایە چاکی بکە.";
-
             return false;
         }
 
         return true;
     }
-
-
 
     private string GenerateUniqueEan13()
     {
@@ -1794,267 +1753,218 @@
         return barcode;
     }
 
-
-
     private static string GenerateEan13()
     {
         var digits = new int[12];
 
         for (var i = 0; i < digits.Length; i++)
-        {
             digits[i] = Random.Shared.Next(0, 10);
-        }
 
         var sum = 0;
 
         for (var i = 0; i < digits.Length; i++)
-        {
-            sum += i % 2 == 0
-                ? digits[i]
-                : digits[i] * 3;
-        }
+            sum += i % 2 == 0 ? digits[i] : digits[i] * 3;
 
-        var checkDigit =
-            (10 - (sum % 10)) % 10;
+        var checkDigit = (10 - (sum % 10)) % 10;
 
-        return string.Concat(
-                   digits.Select(x => x.ToString()))
-               + checkDigit;
+        return string.Concat(digits.Select(x => x.ToString())) + checkDigit;
     }
 
-
-
-    // =========================================================
     // VALIDATION
-    // =========================================================
 
     private bool ValidateForm()
     {
         _errorMessage = null;
 
-
-        // NAME
-
         if (string.IsNullOrWhiteSpace(_model.Name))
         {
-            _errorMessage =
-                "تکایە ناوی بەرهەم بنووسە.";
-
+            _errorMessage = "تکایە ناوی بەرهەم بنووسە.";
             return false;
         }
-
-
-        // CATEGORY
 
         if (!_model.CategoryId.HasValue ||
             _model.CategoryId.Value == Guid.Empty)
         {
-            _errorMessage =
-                "تکایە پۆلێنی بەرهەم هەڵبژێرە.";
-
+            _errorMessage = "تکایە پۆلێنی بەرهەم هەڵبژێرە.";
             return false;
         }
-
-
-        // UNITS
 
         if (_model.Units.Count == 0)
         {
-            _errorMessage =
-                "لانیکەم یەک یەکە بۆ بەرهەم زیاد بکە.";
-
+            _errorMessage = "لانیکەم یەک یەکە بۆ بەرهەم زیاد بکە.";
             return false;
         }
 
-
-        // BASE UNIT
-
-        var baseUnits =
-            _model.Units.Count(x => x.IsBaseUnit);
-
-        if (baseUnits != 1)
+        if (_model.Units.Count(x => x.IsBaseUnit) != 1)
         {
-            _errorMessage =
-                "بەرهەم دەبێت تەنها یەک یەکەی بنەڕەتی هەبێت.";
-
+            _errorMessage = "بەرهەم دەبێت تەنها یەک یەکەی بنەڕەتی هەبێت.";
             return false;
         }
-
-
-        // UNIT ID
 
         if (_model.Units.Any(x => !x.UnitId.HasValue))
         {
-            _errorMessage =
-                "تکایە جۆری هەموو یەکەکان هەڵبژێرە.";
-
+            _errorMessage = "تکایە جۆری هەموو یەکەکان هەڵبژێرە.";
             return false;
         }
 
-
-        // DUPLICATE UNIT
-
-        var duplicateUnit =
-            _model.Units
-                .Where(x => x.UnitId.HasValue)
-                .GroupBy(x => x.UnitId!.Value)
-                .Any(g => g.Count() > 1);
+        var duplicateUnit = _model.Units
+            .Where(x => x.UnitId.HasValue)
+            .GroupBy(x => x.UnitId!.Value)
+            .Any(g => g.Count() > 1);
 
         if (duplicateUnit)
         {
             _errorMessage =
                 "هەمان یەکە نابێت زیاتر لە جارێک بۆ بەرهەم هەڵبژێردرێت.";
-
             return false;
         }
 
-
-        // CONVERSION
-
-        if (_model.Units.Any(x =>
-            x.ConversionFactor <= 0))
+        if (_model.Units.Any(x => x.ConversionFactor <= 0))
         {
-            _errorMessage =
-                "فاکتەری گۆڕین دەبێت لە سفر زیاتر بێت.";
-
+            _errorMessage = "فاکتەری گۆڕین دەبێت لە سفر زیاتر بێت.";
             return false;
         }
 
+        var hasSku = !string.IsNullOrWhiteSpace(_model.SKU);
 
-        // SKU OR BARCODE
-
-        var hasSku =
-            !string.IsNullOrWhiteSpace(_model.SKU);
-
-        var hasBarcode =
-            _model.Barcodes.Any(x =>
-                !string.IsNullOrWhiteSpace(x.Barcode));
+        var hasBarcode = _model.Barcodes.Any(x =>
+            !string.IsNullOrWhiteSpace(x.Barcode));
 
         if (!hasSku && !hasBarcode)
         {
             _errorMessage =
                 "دەبێت کۆدی دەستی یان لانیکەم یەک بارکۆد هەبێت.";
-
             return false;
         }
 
-
-        // BARCODE NAME
-
-        if (_model.Barcodes.Any(x =>
-            string.IsNullOrWhiteSpace(x.Name)))
+        if (_model.Barcodes.Any(x => string.IsNullOrWhiteSpace(x.Name)))
         {
-            _errorMessage =
-                "ناوی هەموو بارکۆدەکان دەبێت پڕ بکرێتەوە.";
-
+            _errorMessage = "ناوی هەموو بارکۆدەکان دەبێت پڕ بکرێتەوە.";
             return false;
         }
 
-
-        // BARCODE VALUE
-
-        if (_model.Barcodes.Any(x =>
-            string.IsNullOrWhiteSpace(x.Barcode)))
+        if (_model.Barcodes.Any(x => string.IsNullOrWhiteSpace(x.Barcode)))
         {
-            _errorMessage =
-                "ژمارەی هەموو بارکۆدەکان دەبێت پڕ بکرێتەوە.";
-
+            _errorMessage = "ژمارەی هەموو بارکۆدەکان دەبێت پڕ بکرێتەوە.";
             return false;
         }
 
-
-        // DUPLICATE BARCODE
-
-        var duplicateBarcode =
-            _model.Barcodes
-                .Where(x =>
-                    !string.IsNullOrWhiteSpace(x.Barcode))
-                .GroupBy(x =>
-                    x.Barcode!.Trim(),
-                    StringComparer.OrdinalIgnoreCase)
-                .Any(g => g.Count() > 1);
+        var duplicateBarcode = _model.Barcodes
+            .Where(x => !string.IsNullOrWhiteSpace(x.Barcode))
+            .GroupBy(x => x.Barcode!.Trim(), StringComparer.OrdinalIgnoreCase)
+            .Any(g => g.Count() > 1);
 
         if (duplicateBarcode)
         {
-            _errorMessage =
-                "بارکۆدی دووبارە ڕێگەپێدراو نییە.";
-
+            _errorMessage = "بارکۆدی دووبارە ڕێگەپێدراو نییە.";
             return false;
         }
 
-
-        // NEGATIVE VALUES
-
         if (_model.MinimumStock < 0 ||
-            _model.Units.Any(x =>
-                x.CostPrice < 0 ||
-                x.SellingPrice < 0))
+            _model.Units.Any(x => x.CostPrice < 0 || x.SellingPrice < 0))
         {
             _errorMessage =
                 "نرخ و کەمترین ئاستی کۆگا ناتوانن نەرێنی بن.";
-
             return false;
         }
-
 
         return true;
     }
 
-
-
-    // =========================================================
     // SAVE
-    // =========================================================
 
     private async Task SaveAsync()
     {
         if (_isSaving)
-        {
             return;
-        }
+
+        _errorMessage = null;
+        _skuError = null;
+        _barcodeErrors.Clear();
 
         if (!ValidateForm())
-        {
             return;
-        }
 
         _isSaving = true;
-        _errorMessage = null;
 
         try
         {
-            if (!await ValidateCodesAsync())
+            var normalizedName = _model.Name.Trim();
+
+            var normalizedSku = string.IsNullOrWhiteSpace(_model.SKU)
+                ? null
+                : _model.SKU.Trim();
+
+            var normalizedDescription =
+                string.IsNullOrWhiteSpace(_model.Description)
+                    ? null
+                    : _model.Description.Trim();
+
+            foreach (var barcode in _model.Barcodes)
             {
-                return;
+                barcode.Name = barcode.Name?.Trim() ?? string.Empty;
+                barcode.Barcode = barcode.Barcode?.Trim() ?? string.Empty;
             }
+
+            Guid savedProductId;
 
             if (IsEditMode)
             {
                 var updateModel = new UpdateProductDto
                 {
-                    Name = _model.Name,
-                    SKU = _model.SKU,
-                    Description = _model.Description,
+                    Name = normalizedName,
+                    SKU = normalizedSku,
+                    Description = normalizedDescription,
                     CategoryId = _model.CategoryId,
                     MinimumStock = _model.MinimumStock,
                     IsActive = _isActive,
-
                     Units = _model.Units,
                     Barcodes = _model.Barcodes
                 };
 
+                var validation =
+                    await UpdateProductValidator.ValidateAsync(updateModel);
+
+                if (!validation.IsValid)
+                {
+                    _errorMessage = validation.Errors.First().ErrorMessage;
+                    return;
+                }
+
+                if (!await ValidateCodesAsync())
+                    return;
+
+                savedProductId = ProductId!.Value;
+
                 await ProductService.UpdateProductAsync(
-                    ProductId!.Value,
+                    savedProductId,
                     updateModel);
             }
             else
             {
-                await ProductService.CreateProductAsync(
-                    _model);
+                _model.Name = normalizedName;
+                _model.SKU = normalizedSku;
+                _model.Description = normalizedDescription;
+
+                var validation =
+                    await CreateProductValidator.ValidateAsync(_model);
+
+                if (!validation.IsValid)
+                {
+                    _errorMessage = validation.Errors.First().ErrorMessage;
+                    return;
+                }
+
+                if (!await ValidateCodesAsync())
+                    return;
+
+                savedProductId =
+                    await ProductService.CreateProductAsync(_model);
             }
 
-            MudDialog.Close(
-                DialogResult.Ok(true));
+            await SaveProductImageAsync(savedProductId);
+
+            MudDialog.Close(DialogResult.Ok(true));
         }
         catch (InvalidOperationException ex)
         {
@@ -2062,8 +1972,7 @@
         }
         catch (Exception ex)
         {
-            _errorMessage =
-                $"هەڵەیەک ڕوویدا لە پاشەکەوتکردن: {ex.Message}";
+            _errorMessage = $"هەڵەیەک ڕوویدا لە پاشەکەوتکردن: {ex.Message}";
         }
         finally
         {
@@ -2071,15 +1980,8 @@
         }
     }
 
-
-
-    // =========================================================
-    // CANCEL
-    // =========================================================
-
     private void Cancel()
     {
         MudDialog.Cancel();
     }
-
 }

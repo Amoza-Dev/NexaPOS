@@ -1,3 +1,4 @@
+
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using MudBlazor;
@@ -11,9 +12,9 @@ using NexaPOS.Web.Components;
 using NexaPOS.Web.Theme;
 using FluentValidation;
 using NexaPOS.Application.Validators;
+using NexaPOS.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
-
 
 // =====================================================
 // Database
@@ -24,7 +25,6 @@ var connectionString =
     ?? throw new InvalidOperationException(
         "DefaultConnection was not found.");
 
-
 // =====================================================
 // Razor Components / Blazor
 // =====================================================
@@ -33,13 +33,11 @@ builder.Services
     .AddRazorComponents()
     .AddInteractiveServerComponents();
 
-
 // =====================================================
 // Authentication State for Blazor
 // =====================================================
 
 builder.Services.AddCascadingAuthenticationState();
-
 
 // =====================================================
 // MudBlazor
@@ -56,6 +54,11 @@ builder.Services.AddMudServices(config =>
     config.SnackbarConfiguration.VisibleStateDuration = 4000;
 });
 
+// =====================================================
+// FluentValidation
+// =====================================================
+
+builder.Services.AddValidatorsFromAssemblyContaining<CreateUnitValidator>();
 
 // =====================================================
 // Current User
@@ -66,7 +69,6 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<
     ICurrentUserService,
     CurrentUserService>();
-
 
 // =====================================================
 // DbContext Factory
@@ -87,7 +89,6 @@ builder.Services.AddDbContextFactory<ApplicationDbContext>(
     },
     ServiceLifetime.Scoped);
 
-
 // =====================================================
 // Application DbContext Abstraction
 // =====================================================
@@ -95,7 +96,6 @@ builder.Services.AddDbContextFactory<ApplicationDbContext>(
 builder.Services.AddScoped<IApplicationDbContext>(
     provider =>
         provider.GetRequiredService<ApplicationDbContext>());
-
 
 // =====================================================
 // Application Services
@@ -105,6 +105,9 @@ builder.Services.AddScoped<IApplicationDbContext>(
 builder.Services.AddScoped<
     IProductService,
     ProductService>();
+
+// Product Image Storage
+builder.Services.AddScoped<ProductImageStorage>();
 
 // Unit
 builder.Services.AddScoped<
@@ -136,8 +139,9 @@ builder.Services.AddScoped<
     IStorehouseService,
     StorehouseService>();
 
+// Branch
 builder.Services.AddScoped<
-    IBranchService, 
+    IBranchService,
     BranchService>();
 
 // Account
@@ -147,28 +151,33 @@ builder.Services.AddScoped<
 
 // Numbering
 builder.Services.AddScoped<
-    INumberingService, 
+    INumberingService,
     NumberingService>();
 
-//Shift
+// Shift
 builder.Services.AddScoped<
     IShiftService,
     ShiftService>();
 
-//cashBox
+// CashBox
 builder.Services.AddScoped<
     ICashBoxService,
     CashBoxService>();
 
-//CashBox Transaction
+// CashBox Transaction
 builder.Services.AddScoped<
     ICashBoxTransactionService,
     CashBoxTransactionService>();
 
-//CashBox Out/In
+// CashBox Out/In
 builder.Services.AddScoped<
     ICashBoxOutInService,
     CashBoxOutInService>();
+
+// CashBox Transfer
+builder.Services.AddScoped<
+    ICashBoxTransferService,
+    CashBoxTransferService>();
 
 // =====================================================
 // Authentication Services
@@ -177,7 +186,6 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<
     ILoginService,
     LoginService>();
-
 
 // =====================================================
 // Application State
@@ -204,15 +212,30 @@ builder.Services.AddScoped<
     UserService>();
 
 // =====================================================
-// Current Branch 
+// Current Branch
 // =====================================================
 
 builder.Services.AddScoped<
     ICurrentBranchContext,
     CurrentBranchContext>();
 
-builder.Services.AddScoped<NexaThemeState>();
+// =====================================================
+// Currency Conversion
+// =====================================================
 
+builder.Services.AddScoped<
+    ICurrencyConversionService,
+    CurrencyConversionService>();
+
+// =====================================================
+// Expense Type
+// =====================================================
+
+builder.Services.AddScoped<
+    IExpenseTypeService,
+    ExpenseTypeService>();
+
+builder.Services.AddScoped<NexaThemeState>();
 
 // =====================================================
 // ASP.NET Core Identity
@@ -221,33 +244,21 @@ builder.Services.AddScoped<NexaThemeState>();
 builder.Services
     .AddIdentity<ApplicationUser, ApplicationRole>(options =>
     {
-        // -------------------------------------------------
         // Password
-        // -------------------------------------------------
-
         options.Password.RequireDigit = true;
         options.Password.RequiredLength = 6;
         options.Password.RequireNonAlphanumeric = false;
         options.Password.RequireUppercase = false;
         options.Password.RequireLowercase = false;
 
-
-        // -------------------------------------------------
         // User
-        // -------------------------------------------------
-
         options.User.RequireUniqueEmail = false;
 
-
-        // -------------------------------------------------
         // Lockout
-        // -------------------------------------------------
-
         options.Lockout.AllowedForNewUsers = false;
     })
     .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddDefaultTokenProviders();
-
 
 // =====================================================
 // Cookie Configuration
@@ -261,16 +272,11 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.AccessDeniedPath = "/access-denied";
 
     options.Cookie.HttpOnly = true;
-
-    options.Cookie.SameSite =
-        SameSiteMode.Lax;
-
-    options.Cookie.SecurePolicy =
-        CookieSecurePolicy.Always;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
 
     options.SlidingExpiration = false;
 });
-
 
 // =====================================================
 // Authorization
@@ -278,13 +284,11 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 builder.Services.AddAuthorization();
 
-
 // =====================================================
 // Build
 // =====================================================
 
 var app = builder.Build();
-
 
 // =====================================================
 // Database Seeding
@@ -324,7 +328,6 @@ using (var scope = app.Services.CreateScope())
     }
 }
 
-
 // =====================================================
 // HTTP Pipeline
 // =====================================================
@@ -339,20 +342,15 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-
 app.UseStaticFiles();
-
 app.UseAntiforgery();
-
 
 // =====================================================
 // Authentication / Authorization
 // =====================================================
 
 app.UseAuthentication();
-
 app.UseAuthorization();
-
 
 // =====================================================
 // Login Endpoint
@@ -382,22 +380,12 @@ app.MapPost(
         var returnUrl =
             form["returnUrl"].ToString();
 
-
-        // -------------------------------------------------
-        // Validate Input
-        // -------------------------------------------------
-
         if (string.IsNullOrWhiteSpace(username) ||
             string.IsNullOrWhiteSpace(password))
         {
             return Results.Redirect(
                 "/login?error=InvalidCredentials");
         }
-
-
-        // -------------------------------------------------
-        // Create Login Request
-        // -------------------------------------------------
 
         var request = new LoginRequest
         {
@@ -406,18 +394,8 @@ app.MapPost(
             RememberMe = rememberMe
         };
 
-
-        // -------------------------------------------------
-        // Login
-        // -------------------------------------------------
-
         var success =
             await loginService.LoginAsync(request);
-
-
-        // -------------------------------------------------
-        // Success
-        // -------------------------------------------------
 
         if (success)
         {
@@ -433,15 +411,9 @@ app.MapPost(
             return Results.Redirect("/");
         }
 
-
-        // -------------------------------------------------
-        // Failed Login
-        // -------------------------------------------------
-
         return Results.Redirect(
             "/login?error=InvalidCredentials");
     });
-
 
 // =====================================================
 // Logout Endpoint
@@ -456,14 +428,12 @@ app.MapGet(
         return Results.Redirect("/login");
     });
 
-
 // =====================================================
 // Razor Components
 // =====================================================
 
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
-
 
 // =====================================================
 // Run

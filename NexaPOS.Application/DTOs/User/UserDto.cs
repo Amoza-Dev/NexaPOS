@@ -1,4 +1,5 @@
-﻿namespace NexaPOS.Application.DTOs.User;
+﻿
+namespace NexaPOS.Application.DTOs.User;
 
 public class UserDto
 {
@@ -15,6 +16,10 @@ public class UserDto
     public Guid? BranchId { get; set; }
 
     public string? BranchName { get; set; }
+
+    public Guid? DefaultCashBoxId { get; set; }
+
+    public string? DefaultCashBoxName { get; set; }
 
     public string? RoleName { get; set; }
 }

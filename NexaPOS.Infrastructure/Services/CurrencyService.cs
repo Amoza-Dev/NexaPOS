@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿
+using Microsoft.EntityFrameworkCore;
 using NexaPOS.Application.DTOs.Currency;
 using NexaPOS.Application.Interfaces;
 using NexaPOS.Domain.Entities;
@@ -83,14 +84,8 @@ public class CurrencyService : ICurrencyService
             dto.Code.Trim().ToUpperInvariant();
 
         if (string.IsNullOrWhiteSpace(normalizedCode))
-        {
             throw new InvalidOperationException(
                 "تکایە کۆدی دراو بنووسە.");
-        }
-
-        // -------------------------------------------------
-        // Check Duplicate Code
-        // -------------------------------------------------
 
         var codeExists = await context.Currencies
             .AnyAsync(c =>
@@ -98,61 +93,40 @@ public class CurrencyService : ICurrencyService
                 !c.IsDeleted);
 
         if (codeExists)
-        {
             throw new InvalidOperationException(
                 "ئەم کۆدی دراوە پێشتر هەیە.");
-        }
 
-        // -------------------------------------------------
-        // Set New Base Currency
-        // -------------------------------------------------
-
+        // Base currency can only be selected once.
         if (dto.IsBaseCurrency)
         {
-            var currentBaseCurrencies =
-                await context.Currencies
-                    .Where(c =>
-                        c.IsBaseCurrency &&
-                        !c.IsDeleted)
-                    .ToListAsync();
+            if (!dto.IsActive)
+                throw new InvalidOperationException(
+                    "دراوی بنەڕەت دەبێت چالاک بێت.");
 
-            foreach (var currency in currentBaseCurrencies)
-            {
-                currency.IsBaseCurrency = false;
-            }
+            var hasBaseCurrency = await context.Currencies
+                .AnyAsync(c =>
+                    c.IsBaseCurrency &&
+                    !c.IsDeleted);
 
-            // Save first because of unique filtered index.
-            await context.SaveChangesAsync();
+            if (hasBaseCurrency)
+                throw new InvalidOperationException(
+                    "دراوی بنەڕەت پێشتر دیاریکراوە و ناتوانرێت بگۆڕدرێت.");
         }
-
-        // -------------------------------------------------
-        // Create Currency
-        // -------------------------------------------------
 
         var currencyEntity = new Currency
         {
             Id = Guid.NewGuid(),
-
             Code = normalizedCode,
-
             Name = dto.Name.Trim(),
-
             Symbol = dto.Symbol.Trim(),
-
             DecimalPlaces = dto.DecimalPlaces,
-
             IsBaseCurrency = dto.IsBaseCurrency,
-
             IsActive = dto.IsActive
         };
 
         context.Currencies.Add(currencyEntity);
 
         await context.SaveChangesAsync();
-
-        // -------------------------------------------------
-        // Return DTO
-        // -------------------------------------------------
 
         return new CurrencyDto
         {
@@ -182,23 +156,15 @@ public class CurrencyService : ICurrencyService
                 !c.IsDeleted);
 
         if (currency == null)
-        {
             throw new KeyNotFoundException(
                 "دراو نەدۆزرایەوە.");
-        }
 
         var normalizedCode =
             dto.Code.Trim().ToUpperInvariant();
 
         if (string.IsNullOrWhiteSpace(normalizedCode))
-        {
             throw new InvalidOperationException(
                 "تکایە کۆدی دراو بنووسە.");
-        }
-
-        // -------------------------------------------------
-        // Check Duplicate Code
-        // -------------------------------------------------
 
         var codeExists = await context.Currencies
             .AnyAsync(c =>
@@ -207,32 +173,19 @@ public class CurrencyService : ICurrencyService
                 !c.IsDeleted);
 
         if (codeExists)
-        {
             throw new InvalidOperationException(
                 "ئەم کۆدی دراوە پێشتر بەکارهاتووە.");
-        }
 
-        // -------------------------------------------------
-        // Update Currency Information
-        //
-        // IsBaseCurrency is intentionally NOT changed here.
-        // Use SetBaseCurrencyAsync().
-        // -------------------------------------------------
+        // Base currency must remain active.
+        if (currency.IsBaseCurrency && !dto.IsActive)
+            throw new InvalidOperationException(
+                "ناتوانرێت دراوی بنەڕەت ناچالاک بکرێت.");
 
-        currency.Code =
-            normalizedCode;
-
-        currency.Name =
-            dto.Name.Trim();
-
-        currency.Symbol =
-            dto.Symbol.Trim();
-
-        currency.DecimalPlaces =
-            dto.DecimalPlaces;
-
-        currency.IsActive =
-            dto.IsActive;
+        currency.Code = normalizedCode;
+        currency.Name = dto.Name.Trim();
+        currency.Symbol = dto.Symbol.Trim();
+        currency.DecimalPlaces = dto.DecimalPlaces;
+        currency.IsActive = dto.IsActive;
 
         await context.SaveChangesAsync();
     }
@@ -252,52 +205,22 @@ public class CurrencyService : ICurrencyService
                 !c.IsDeleted);
 
         if (currency == null)
-        {
             throw new KeyNotFoundException(
                 "دراو نەدۆزرایەوە.");
-        }
-
-        // -------------------------------------------------
-        // Base Currency cannot be deleted
-        // -------------------------------------------------
 
         if (currency.IsBaseCurrency)
-        {
             throw new InvalidOperationException(
-                "ناتوانرێت دراوی سەرەکی بسڕدرێتەوە. " +
-                "سەرەتا دراوێکی تر بکە بە دراوی سەرەکی.");
-        }
-
-        // -------------------------------------------------
-        // Check Exchange Rate Usage
-        // -------------------------------------------------
+                "ناتوانرێت دراوی سەرەکی بسڕدرێتەوە.");
 
         var isUsedInExchangeRate =
             await context.ExchangeRates
                 .AnyAsync(rate =>
                     !rate.IsDeleted &&
-                    (
-                        rate.FromCurrencyId == id ||
-                        rate.ToCurrencyId == id
-                    ));
+                    rate.CurrencyId == id);
 
         if (isUsedInExchangeRate)
-        {
             throw new InvalidOperationException(
-                "ناتوانرێت ئەم دراوە بسڕدرێتەوە چونکە " +
-                "لە نرخی گۆڕینی دراو بەکارهاتووە.");
-        }
-
-        // -------------------------------------------------
-        // Soft Delete
-        //
-        // ApplicationDbContext handles:
-        // IsDeleted
-        // DeletedAt
-        // DeletedBy
-        // UpdatedAt
-        // UpdatedBy
-        // -------------------------------------------------
+                "ناتوانرێت ئەم دراوە بسڕدرێتەوە چونکە لە نرخی گۆڕینی دراو بەکارهاتووە.");
 
         context.Currencies.Remove(currency);
 
@@ -313,70 +236,32 @@ public class CurrencyService : ICurrencyService
         await using var context =
             await _contextFactory.CreateDbContextAsync();
 
-        // -------------------------------------------------
-        // Find Selected Currency
-        // -------------------------------------------------
+        var currency = await context.Currencies
+            .FirstOrDefaultAsync(c =>
+                c.Id == id &&
+                !c.IsDeleted);
 
-        var selectedCurrency =
-            await context.Currencies
-                .FirstOrDefaultAsync(c =>
-                    c.Id == id &&
-                    !c.IsDeleted);
-
-        if (selectedCurrency == null)
-        {
+        if (currency == null)
             throw new KeyNotFoundException(
                 "دراو نەدۆزرایەوە.");
-        }
 
-        // -------------------------------------------------
-        // Base Currency must be Active
-        // -------------------------------------------------
-
-        if (!selectedCurrency.IsActive)
-        {
+        if (!currency.IsActive)
             throw new InvalidOperationException(
-                "ناتوانرێت دراوی ناچالاک " +
-                "بکرێتە دراوی سەرەکی.");
-        }
+                "دراوی ناچالاک ناتوانرێت ببێتە دراوی بنەڕەت.");
 
-        // -------------------------------------------------
-        // Already Base Currency
-        // -------------------------------------------------
-
-        if (selectedCurrency.IsBaseCurrency)
-        {
+        if (currency.IsBaseCurrency)
             return;
-        }
 
-        // -------------------------------------------------
-        // Remove Current Base Currency
-        // -------------------------------------------------
+        var hasBaseCurrency = await context.Currencies
+            .AnyAsync(c =>
+                c.IsBaseCurrency &&
+                !c.IsDeleted);
 
-        var currentBaseCurrencies =
-            await context.Currencies
-                .Where(c =>
-                    c.IsBaseCurrency &&
-                    c.Id != id &&
-                    !c.IsDeleted)
-                .ToListAsync();
+        if (hasBaseCurrency)
+            throw new InvalidOperationException(
+                "دراوی بنەڕەت پێشتر دیاریکراوە و ناتوانرێت بگۆڕدرێت.");
 
-        foreach (var currency in currentBaseCurrencies)
-        {
-            currency.IsBaseCurrency = false;
-        }
-
-        // -------------------------------------------------
-        // Save first because of unique filtered index.
-        // -------------------------------------------------
-
-        await context.SaveChangesAsync();
-
-        // -------------------------------------------------
-        // Set Selected Currency as Base
-        // -------------------------------------------------
-
-        selectedCurrency.IsBaseCurrency = true;
+        currency.IsBaseCurrency = true;
 
         await context.SaveChangesAsync();
     }

@@ -1,173 +1,148 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿
+using Microsoft.EntityFrameworkCore;
 using NexaPOS.Application.DTOs.Unit;
 using NexaPOS.Application.Interfaces;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
+using NexaPOS.Domain.Entities;
 
-namespace NexaPOS.Infrastructure.Services
+namespace NexaPOS.Infrastructure.Services;
+
+public class UnitService : IUnitService
 {
-    public class UnitService : IUnitService
+    private readonly IApplicationDbContext _context;
+
+    public UnitService(IApplicationDbContext context)
     {
-        private readonly IApplicationDbContext _context;
+        _context = context;
+    }
 
-        public UnitService(IApplicationDbContext context)
+    public async Task<Guid> CreateUnitAsync(
+        CreateUnitDto request,
+        CancellationToken cancellationToken = default)
+    {
+        var name = request.Name?.Trim();
+        var symbol = request.Symbol?.Trim();
+
+        if (string.IsNullOrWhiteSpace(name))
+            throw new InvalidOperationException("ناوی یەکە پێویستە.");
+
+        if (string.IsNullOrWhiteSpace(symbol))
+            throw new InvalidOperationException("هێمای یەکە پێویستە.");
+
+        if (await ExistsByNameAsync(name, cancellationToken))
+            throw new InvalidOperationException(
+                "ئەم ناوی یەکەیە پێشتر تۆمارکراوە.");
+
+        var unit = new Unit
         {
-            _context = context;
-        }
+            Id = Guid.NewGuid(),
+            Name = name,
+            Symbol = symbol,
+            IsActive = request.IsActive,
+            IsDeleted = false
+        };
 
-        // =========================
-        // CREATE
-        // =========================
+        _context.Units.Add(unit);
 
-        public async Task<Guid> CreateUnitAsync(
-            CreateUnitDto request,
-            CancellationToken cancellationToken = default)
-        {
-            // پشکنینی دووبارە نەبوونەوەی ناو
-            if (await ExistsByNameAsync(
-                request.Name,
-                cancellationToken))
-            {
-                throw new InvalidOperationException(
-                    "ئەم ناوی یەکەیە پێشتر تۆمارکراوە.");
-            }
+        await _context.SaveChangesAsync(cancellationToken);
 
-            var unit = new Domain.Entities.Unit
-            {
-                Id = Guid.NewGuid(),
-                Name = request.Name,
-                Symbol = request.Symbol,
-                IsActive = true,
-                IsDeleted = false
-            };
+        return unit.Id;
+    }
 
-            _context.Units.Add(unit);
-
-            await _context.SaveChangesAsync(
+    public async Task UpdateUnitAsync(
+        Guid id,
+        UpdateUnitDto request,
+        CancellationToken cancellationToken = default)
+    {
+        var unit = await _context.Units
+            .FirstOrDefaultAsync(
+                u => u.Id == id && !u.IsDeleted,
                 cancellationToken);
 
-            return unit.Id;
-        }
+        if (unit == null)
+            throw new KeyNotFoundException("یەکە نەدۆزراوەتەوە.");
 
-        // =========================
-        // DELETE
-        // =========================
+        var name = request.Name?.Trim();
+        var symbol = request.Symbol?.Trim();
 
-        public async Task DeleteUnitAsync(
-            Guid id,
-            CancellationToken cancellationToken = default)
-        {
-            var unit = await _context.Units.FindAsync(
-                new object[] { id },
+        if (string.IsNullOrWhiteSpace(name))
+            throw new InvalidOperationException("ناوی یەکە پێویستە.");
+
+        if (string.IsNullOrWhiteSpace(symbol))
+            throw new InvalidOperationException("هێمای یەکە پێویستە.");
+
+        var duplicateName = await _context.Units
+            .AnyAsync(
+                u => !u.IsDeleted
+                     && u.Id != id
+                     && u.Name.ToLower() == name.ToLower(),
                 cancellationToken);
 
-            if (unit == null)
-            {
-                throw new KeyNotFoundException(
-                    "یەکە نەدۆزراوەتەوە");
-            }
+        if (duplicateName)
+            throw new InvalidOperationException(
+                "ئەم ناوی یەکەیە پێشتر بۆ یەکەیەکی تر تۆمارکراوە.");
 
-            // پشکنین دەکەین ئەگەر Unit بە Product ـێک
-            // بەستراوەتەوە
-            var isUsed = await _context.ProductUnits
-                .AnyAsync(
-                    p =>
-                        p.UnitId == id &&
-                        !p.IsDeleted,
-                    cancellationToken);
+        unit.Name = name;
+        unit.Symbol = symbol;
+        unit.IsActive = request.IsActive;
 
-            if (isUsed)
-            {
-                throw new InvalidOperationException(
-                    "ناتوانیت ئەم یەکەیە بسڕیتەوە چونکە بەستراوە بە یەکێک لە بەرهەمەکانەوە.");
-            }
+        await _context.SaveChangesAsync(cancellationToken);
+    }
 
-            // Soft Delete لەلایەن ApplicationDbContext ـەوە
-            // جێبەجێ دەکرێت
-            _context.Units.Remove(unit);
-
-            await _context.SaveChangesAsync(
-                cancellationToken);
-        }
-
-        // =========================
-        // GET ALL
-        // =========================
-
-        public async Task<List<UnitDto>> GetAllUnitsAsync(
-            CancellationToken cancellationToken = default)
-        {
-            return await _context.Units
-                .Where(u => !u.IsDeleted)
-                .Select(u => new UnitDto
-                {
-                    Id = u.Id,
-                    Name = u.Name,
-                    Symbol = u.Symbol,
-                    IsActive = u.IsActive
-                })
-                .ToListAsync(cancellationToken);
-        }
-
-        // =========================
-        // UPDATE
-        // =========================
-
-        public async Task UpdateUnitAsync(
-            Guid id,
-            UpdateUnitDto dto,
-            CancellationToken cancellationToken = default)
-        {
-            var unit = await _context.Units.FindAsync(
-                new object[] { id },
+    public async Task DeleteUnitAsync(
+        Guid id,
+        CancellationToken cancellationToken = default)
+    {
+        var unit = await _context.Units
+            .FirstOrDefaultAsync(
+                u => u.Id == id && !u.IsDeleted,
                 cancellationToken);
 
-            if (unit == null)
-            {
-                throw new KeyNotFoundException(
-                    "یەکە نەدۆزراوەتەوە");
-            }
+        if (unit == null)
+            throw new KeyNotFoundException("یەکە نەدۆزراوەتەوە.");
 
-            // پشکنینی ناوی دووبارە
-            if (
-                !string.Equals(
-                    unit.Name,
-                    dto.Name,
-                    StringComparison.OrdinalIgnoreCase)
-                &&
-                await ExistsByNameAsync(
-                    dto.Name,
-                    cancellationToken))
-            {
-                throw new InvalidOperationException(
-                    "ئەم ناوی یەکەیە پێشتر بۆ یەکەیەکی تر تۆمارکراوە.");
-            }
-
-            unit.Name = dto.Name;
-            unit.Symbol = dto.Symbol;
-            unit.IsActive = dto.IsActive;
-
-            await _context.SaveChangesAsync(
+        var isUsed = await _context.ProductUnits
+            .AnyAsync(
+                p => p.UnitId == id && !p.IsDeleted,
                 cancellationToken);
-        }
 
-        // =========================
-        // EXISTS BY NAME
-        // =========================
+        if (isUsed)
+            throw new InvalidOperationException(
+                "ناتوانیت ئەم یەکەیە بسڕیتەوە چونکە بە بەرهەمێکەوە بەستراوەتەوە.");
 
-        public async Task<bool> ExistsByNameAsync(
-            string name,
-            CancellationToken cancellationToken = default)
-        {
-            return await _context.Units
-                .AnyAsync(
-                    u =>
-                        !u.IsDeleted &&
-                        u.Name.ToLower() == name.ToLower(),
-                    cancellationToken);
-        }
+        _context.Units.Remove(unit);
+
+        await _context.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task<List<UnitDto>> GetAllUnitsAsync(
+        CancellationToken cancellationToken = default)
+    {
+        return await _context.Units
+            .Where(u => !u.IsDeleted)
+            .OrderBy(u => u.Name)
+            .Select(u => new UnitDto
+            {
+                Id = u.Id,
+                Name = u.Name,
+                Symbol = u.Symbol,
+                IsActive = u.IsActive
+            })
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<bool> ExistsByNameAsync(
+        string name,
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+            return false;
+
+        var normalizedName = name.Trim().ToLower();
+
+        return await _context.Units
+            .AnyAsync(
+                u => !u.IsDeleted
+                     && u.Name.ToLower() == normalizedName,
+                cancellationToken);
     }
 }

@@ -105,9 +105,61 @@
                                 </MudItem>
                             }
 
+                            @* Account currency *@
                             <MudItem xs="12">
-                                @if (_isEditMode)
+                                @if (_isEditMode && Account is not null)
                                 {
+                                    <MudTextField Value="@GetAccountCurrencyName()"
+                                                  Label="دراوی بنەڕەتی حیساب"
+                                                  Variant="Variant.Outlined"
+                                                  Margin="Margin.Dense"
+                                                  FullWidth="true"
+                                                  ReadOnly="true"
+                                                  Disabled="true"
+                                                  Adornment="Adornment.Start"
+                                                  AdornmentIcon="@Icons.Material.Filled.CurrencyExchange" />
+                                }
+                                else
+                                {
+                                    <MudSelect T="Guid"
+                                               @bind-Value="Model.CurrencyId"
+                                               Label="دراوی بنەڕەتی حیساب"
+                                               Placeholder="دراو هەڵبژێرە"
+                                               Variant="Variant.Outlined"
+                                               Margin="Margin.Dense"
+                                               FullWidth="true"
+                                               Required="true"
+                                               RequiredError="دراوی حیساب پێویستە دیاری بکرێت"
+                                               Disabled="@(_isProcessing || _isLoadingCurrencies)">
+
+                                        @if (_isLoadingCurrencies)
+                                        {
+                                            <MudSelectItem T="Guid" Value="@(Guid.Empty)" Disabled="true">
+                                                بارکردنی دراوەکان...
+                                            </MudSelectItem>
+                                        }
+                                        else if (_currencies.Count == 0)
+                                        {
+                                            <MudSelectItem T="Guid" Value="@(Guid.Empty)" Disabled="true">
+                                                هیچ دراوێک بەردەست نییە
+                                            </MudSelectItem>
+                                        }
+                                        else
+                                        {
+                                            @foreach (var currency in _currencies)
+                                            {
+                                                <MudSelectItem T="Guid" Value="@currency.Id">
+                                                    @currency.Code - @currency.Name
+                                                </MudSelectItem>
+                                            }
+                                        }
+                                    </MudSelect>
+                                }
+                            </MudItem>
+
+                            @if (_isEditMode && Account is not null)
+                            {
+                                <MudItem xs="12">
                                     <MudTextField Value="@GetCurrentBranchName()"
                                                   Label="لق"
                                                   Variant="Variant.Outlined"
@@ -117,11 +169,13 @@
                                                   Disabled="true"
                                                   Adornment="Adornment.Start"
                                                   AdornmentIcon="@Icons.Material.Filled.Business" />
-                                }
-                                else if (_isAdmin &&
-                                         !CurrentBranchContext.IsAllBranches &&
-                                         CurrentBranchContext.BranchId.HasValue)
-                                {
+                                </MudItem>
+                            }
+                            else if (_isAdmin &&
+                                     !CurrentBranchContext.IsAllBranches &&
+                                     CurrentBranchContext.BranchId.HasValue)
+                            {
+                                <MudItem xs="12">
                                     <MudAlert Severity="Severity.Info"
                                               Variant="Variant.Outlined"
                                               Dense="true">
@@ -129,18 +183,22 @@
                                         <strong>@GetCurrentBranchName()</strong>
                                         تۆمار دەکرێت.
                                     </MudAlert>
-                                }
-                                else if (!_isAdmin)
-                                {
+                                </MudItem>
+                            }
+                            else if (!_isAdmin)
+                            {
+                                <MudItem xs="12">
                                     <MudAlert Severity="Severity.Info"
                                               Variant="Variant.Outlined"
                                               Dense="true">
                                         حیسابەکە بە شێوەی خۆکارانە بۆ
                                         لقی بەکارهێنەرەکە تۆمار دەکرێت.
                                     </MudAlert>
-                                }
-                                else
-                                {
+                                </MudItem>
+                            }
+                            else
+                            {
+                                <MudItem xs="12">
                                     <MudSelect T="Guid?"
                                                @bind-Value="Model.BranchId"
                                                Label="لق"
@@ -175,8 +233,8 @@
                                             }
                                         }
                                     </MudSelect>
-                                }
-                            </MudItem>
+                                </MudItem>
+                            }
 
                             <MudItem xs="12">
                                 <MudTextField @bind-Value="Model.Notes"
@@ -270,48 +328,23 @@
                                         باڵانسی سەرەتایی
                                     </MudText>
                                     <MudText Typo="Typo.caption" Color="Color.Secondary">
-                                        بڕ و دراوی باڵانسی سەرەتایی دیاری بکە
+                                        بڕی باڵانسی سەرەتایی بە دراوی بنەڕەتی حیساب
                                     </MudText>
                                 </div>
                             </div>
 
                             <MudGrid Spacing="2">
-
-                                <MudItem xs="12" sm="6">
+                                <MudItem xs="12">
                                     <MudNumericField T="decimal"
                                                      @bind-Value="Model.OpeningBalance"
                                                      Label="بڕی سەرەتایی"
                                                      Placeholder="0"
                                                      Variant="Variant.Outlined"
                                                      Margin="Margin.Dense"
-                                                     Min="0m"
                                                      Step="0.01m"
                                                      FullWidth="true"
                                                      Disabled="@_isProcessing" />
                                 </MudItem>
-
-                                <MudItem xs="12" sm="6">
-                                    <MudSelect T="Guid?"
-                                               @bind-Value="Model.OpeningBalanceCurrencyId"
-                                               Label="دراوی بڕی سەرەتایی"
-                                               Placeholder="دراو هەڵبژێرە"
-                                               Variant="Variant.Outlined"
-                                               Margin="Margin.Dense"
-                                               FullWidth="true"
-                                               Required="true"
-                                               RequiredError="دراوی بڕی سەرەتایی پێویستە"
-                                               Disabled="@(_isProcessing || !_currencies.Any())">
-
-                                        @foreach (var currency in _currencies)
-                                        {
-                                            <MudSelectItem T="Guid?"
-                                                           Value="@((Guid?)currency.Id)">
-                                                @currency.Code - @currency.Name
-                                            </MudSelectItem>
-                                        }
-                                    </MudSelect>
-                                </MudItem>
-
                             </MudGrid>
                         </div>
                     }
@@ -347,7 +380,7 @@
                                FullWidth="true"
                                Size="Size.Large"
                                Class="account-save-button"
-                               Disabled="@(_isProcessing || _isLoadingBranches)"
+                               Disabled="@(_isProcessing || _isLoadingBranches || _isLoadingCurrencies)"
                                OnClick="SaveAccountAsync">
 
                         @if (_isProcessing)
@@ -538,6 +571,7 @@
     private bool _isEditMode;
     private bool _isAdmin;
     private bool _isLoadingBranches;
+    private bool _isLoadingCurrencies;
 
     private List<CurrencyDto> _currencies = new();
     private List<BranchDto> _branches = new();
@@ -564,20 +598,18 @@
                 IsOther = Account.IsOther,
                 IsActive = Account.IsActive,
                 BranchId = Account.BranchId,
-                OpeningBalance = 0,
-                OpeningBalanceCurrencyId = null,
-                OpeningBalanceExchangeRate = null
+                CurrencyId = Account.CurrencyId,
+                OpeningBalance = 0
             };
+        }
+        else
+        {
+            await LoadCurrenciesAsync();
         }
 
         await LoadBranchesAsync();
 
         ApplyCurrentBranch();
-
-        if (!_isEditMode)
-        {
-            await LoadCurrenciesAsync();
-        }
     }
 
     private void ApplyCurrentBranch()
@@ -660,6 +692,45 @@
         }
     }
 
+    private async Task LoadCurrenciesAsync()
+    {
+        try
+        {
+            _isLoadingCurrencies = true;
+
+            var currencies = await CurrencyService.GetAllAsync();
+
+            _currencies = currencies.ToList();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add(
+                $"هەڵە لە وەرگرتنی دراوەکان: {ex.Message}",
+                Severity.Error);
+        }
+        finally
+        {
+            _isLoadingCurrencies = false;
+        }
+    }
+
+    private string GetAccountCurrencyName()
+    {
+        if (Account is null)
+            return string.Empty;
+
+        var code = Account.CurrencyCode;
+        var name = Account.CurrencyName;
+
+        if (string.IsNullOrWhiteSpace(code))
+            return name ?? string.Empty;
+
+        if (string.IsNullOrWhiteSpace(name))
+            return code;
+
+        return $"{code} - {name}";
+    }
+
     private string GetCurrentBranchNameForNonAdmin()
     {
         if (Account is not null &&
@@ -669,21 +740,6 @@
         }
 
         return "لقی من";
-    }
-
-    private async Task LoadCurrenciesAsync()
-    {
-        try
-        {
-            var currencies = await CurrencyService.GetAllAsync();
-            _currencies = currencies.ToList();
-        }
-        catch (Exception ex)
-        {
-            Snackbar.Add(
-                $"هەڵە لە وەرگرتنی دراوەکان: {ex.Message}",
-                Severity.Error);
-        }
     }
 
     private string GetCurrentBranchName()
@@ -738,6 +794,15 @@
 
             if (!_isEditMode)
             {
+                if (Model.CurrencyId == Guid.Empty)
+                {
+                    Snackbar.Add(
+                        "تکایە دراوی بنەڕەتی حیساب دیاری بکە.",
+                        Severity.Warning);
+
+                    return;
+                }
+
                 if (!_isAdmin)
                 {
                     if (!CurrentBranchContext.BranchId.HasValue)
@@ -760,15 +825,6 @@
                 {
                     Snackbar.Add(
                         "تکایە لقێک دیاری بکە.",
-                        Severity.Warning);
-
-                    return;
-                }
-
-                if (!Model.OpeningBalanceCurrencyId.HasValue)
-                {
-                    Snackbar.Add(
-                        "دراوی بڕی سەرەتایی پێویستە دیاری بکرێت.",
                         Severity.Warning);
 
                     return;

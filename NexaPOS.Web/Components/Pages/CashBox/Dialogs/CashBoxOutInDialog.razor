@@ -14,14 +14,14 @@
 
         @* TITLE *@
         <TitleContent>
-            <div class="outin-dialog-header">
+            <div class="aod-header">
 
                 <MudAvatar Color="Color.Primary" Size="Size.Large">
                     <MudIcon Icon="@Icons.Material.Filled.SwapVert"
                              Size="Size.Medium" />
                 </MudAvatar>
 
-                <div>
+                <div class="aod-heading">
                     <MudText Typo="Typo.h6" Class="font-weight-bold">
                         @(_isEdit ? "دەستکاریکردنی مامەڵە" : "زیادکردنی مامەڵەی نوێ")
                     </MudText>
@@ -39,14 +39,14 @@
         @* CONTENT *@
         <DialogContent>
 
-            <MudPaper Class="outin-dialog-form" Elevation="0">
+            <MudPaper Class="aod-form" Elevation="0">
 
                 <MudForm @ref="_form">
 
                     @* BASIC INFORMATION *@
-                    <div class="form-section">
+                    <div class="aod-section">
 
-                        <div class="section-heading">
+                        <div class="aod-section-head">
                             <MudIcon Icon="@Icons.Material.Filled.Info"
                                      Color="Color.Primary"
                                      Size="Size.Small" />
@@ -57,7 +57,6 @@
                             </MudText>
                         </div>
 
-                        <MudDivider Class="section-divider" />
 
                         <MudGrid Spacing="3">
 
@@ -111,7 +110,7 @@
                                 @* CASHBOX CURRENCY *@
                                 @if (SelectedCashBox is not null)
                                 {
-                                    <MudPaper Class="cashbox-currency-info"
+                                    <MudPaper Class="aod-currency"
                                               Outlined="true"
                                               Elevation="0">
 
@@ -122,7 +121,7 @@
                                                      Size="Size.Small" />
                                         </MudAvatar>
 
-                                        <div class="currency-info-text">
+                                        <div class="aod-currency-text">
                                             <MudText Typo="Typo.caption"
                                                      Color="Color.Secondary">
                                                 دراوی ئەم خەزێنە
@@ -153,9 +152,9 @@
                     </div>
 
                     @* AMOUNT AND DATE *@
-                    <div class="form-section">
+                    <div class="aod-section">
 
-                        <div class="section-heading">
+                        <div class="aod-section-head">
                             <MudIcon Icon="@Icons.Material.Filled.Payments"
                                      Color="Color.Primary"
                                      Size="Size.Small" />
@@ -166,7 +165,6 @@
                             </MudText>
                         </div>
 
-                        <MudDivider Class="section-divider" />
 
                         <MudGrid Spacing="3">
 
@@ -205,9 +203,9 @@
                     </div>
 
                     @* NOTE *@
-                    <div class="form-section">
+                    <div class="aod-section">
 
-                        <div class="section-heading">
+                        <div class="aod-section-head">
                             <MudIcon Icon="@Icons.Material.Filled.Notes"
                                      Color="Color.Primary"
                                      Size="Size.Small" />
@@ -218,7 +216,6 @@
                             </MudText>
                         </div>
 
-                        <MudDivider Class="section-divider" />
 
                         <MudTextField T="string"
                                       Label="تێبینی مامەڵە"
@@ -239,7 +236,7 @@
                                           : Severity.Warning)"
                               Variant="Variant.Outlined"
                               Dense="true"
-                              Class="mt-3">
+                              Class="aod-note">
 
                         @if (_type == CashBoxTransactionType.CashIn)
                         {
@@ -256,34 +253,6 @@
 
                     </MudAlert>
 
-                    @* SAVE BUTTON *@
-                    <MudButton Color="Color.Primary"
-                               Variant="Variant.Filled"
-                               FullWidth="true"
-                               Size="Size.Large"
-                               Class="outin-save-button"
-                               StartIcon="@Icons.Material.Filled.Save"
-                               OnClick="SaveAsync"
-                               Disabled="_isSaving || _isLoading">
-
-                        @if (_isSaving)
-                        {
-                            <MudProgressCircular Size="Size.Small"
-                                                 Indeterminate="true"
-                                                 Class="me-2" />
-
-                            <span>تکایە چاوەڕێ بکە...</span>
-                        }
-                        else
-                        {
-                            <span>
-                                @(_isEdit
-                                    ? "پاشەکەوتکردنی گۆڕانکارییەکان"
-                                    : "پاشەکەوتکردنی مامەڵە")
-                            </span>
-                        }
-
-                    </MudButton>
 
                 </MudForm>
 
@@ -293,17 +262,48 @@
 
         @* ACTIONS *@
         <DialogActions>
+            <div class="aod-actions">
 
-            <MudButton Color="Color.Default"
-                       Variant="Variant.Text"
-                       StartIcon="@Icons.Material.Filled.Close"
-                       OnClick="Cancel"
-                       Disabled="_isSaving">
+                <MudButton Color="Color.Default"
+                           Variant="Variant.Text"
+                           StartIcon="@Icons.Material.Filled.Close"
+                           OnClick="Cancel"
+                           Disabled="_isSaving">
 
-                پاشگەزبوونەوە
+                    پاشگەزبوونەوە
 
-            </MudButton>
+                </MudButton>
 
+
+                <MudSpacer />
+
+                <MudButton Color="Color.Primary"
+                           Variant="Variant.Filled"
+                           Class="aod-save"
+                           StartIcon="@Icons.Material.Filled.Save"
+                           OnClick="SaveAsync"
+                           Disabled="_isSaving || _isLoading">
+
+                    @if (_isSaving)
+                    {
+                        <MudProgressCircular Size="Size.Small"
+                                             Indeterminate="true"
+                                             Class="me-2" />
+
+                        <span>تکایە چاوەڕێ بکە...</span>
+                    }
+                    else
+                    {
+                        <span>
+                            @(_isEdit
+                                ? "پاشەکەوتکردنی گۆڕانکارییەکان"
+                                : "پاشەکەوتکردنی مامەڵە")
+                        </span>
+                    }
+
+                </MudButton>
+
+            </div>
         </DialogActions>
 
     </MudDialog>
@@ -312,82 +312,140 @@
 
 <style>
 
-    /* DIALOG HEADER */
-    .outin-dialog-header {
+    /* =========================================================
+           ADD OUT/IN DIALOG - dialog visual layer (prefix: aod-)
+           Theme-aware: colors come from the MudBlazor palette.
+           ========================================================= */
+
+    /* ---------- Header ---------- */
+
+    .aod-header {
         display: flex;
         align-items: center;
         gap: 12px;
-        padding: 8px 4px;
         direction: rtl;
     }
 
-    /* FORM */
-    .outin-dialog-form {
-        padding: 8px 4px;
-        border-radius: 12px;
+        .aod-header .mud-avatar.mud-avatar-filled {
+            width: 42px;
+            height: 42px;
+            flex-shrink: 0;
+            border-radius: 12px;
+            box-shadow: none;
+            color: var(--mud-palette-primary) !important;
+            background: color-mix(in srgb, var(--mud-palette-primary) 12%, transparent) !important;
+        }
+
+    .aod-heading {
+        min-width: 0;
+        text-align: start;
+    }
+
+        .aod-heading .mud-typography-h6,
+        .aod-heading .mud-typography-subtitle1 {
+            font-weight: 800;
+            line-height: 1.4;
+        }
+
+    /* ---------- Content ---------- */
+
+    .aod-form,
+    .aod-content {
         direction: rtl;
+        padding: 4px 0 0;
     }
 
-    /* SECTIONS */
-    .form-section {
-        margin-bottom: 22px;
+        .aod-form.mud-paper {
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            padding: 4px 0 0;
+        }
+
+    /* sections: no nested cards, only a hairline between them */
+    .aod-section + .aod-section {
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid var(--mud-palette-lines-default);
     }
 
-    .section-heading {
+    .aod-section-head {
         display: flex;
         align-items: center;
-        gap: 9px;
-        margin-bottom: 12px;
+        gap: 8px;
+        margin-bottom: 14px;
     }
 
-    .section-divider {
-        margin-bottom: 16px;
+        .aod-section-head > .mud-icon-root:first-child {
+            font-size: 1.15rem;
+            color: var(--mud-palette-primary);
+        }
+
+        .aod-section-head .mud-typography {
+            font-size: .9rem;
+            font-weight: 700;
+            color: var(--mud-palette-text-primary);
+        }
+
+    .aod-section .mud-alert,
+    .aod-note {
+        border-radius: 10px;
     }
 
-    /* CASHBOX CURRENCY */
-    .cashbox-currency-info {
+    .aod-note {
+        margin-top: 12px;
+    }
+
+    /* ---------- Actions (same footer in every dialog) ---------- */
+
+    .aod-actions {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        direction: rtl;
+    }
+
+        .aod-actions .mud-button-root {
+            min-height: 40px;
+            padding-inline: 18px;
+            border-radius: 10px;
+            font-weight: 700;
+        }
+
+    .aod-save {
+        min-width: 170px;
+    }
+
+    @@media (max-width: 600px) {
+        .aod-actions {
+            flex-direction: column-reverse;
+            align-items: stretch;
+        }
+
+            .aod-actions .mud-button-root {
+                width: 100%;
+            }
+
+            .aod-actions .mud-spacer {
+                display: none;
+            }
+    }
+
+    .aod-currency {
         display: flex;
         align-items: center;
         gap: 10px;
-        padding: 9px 12px;
         margin-top: 10px;
-        border-radius: 9px;
-        direction: rtl;
-        background-color: var(--mud-palette-background-grey);
+        padding: 8px 12px;
+        border-radius: 10px;
+        background: color-mix(in srgb, var(--mud-palette-primary) 6%, transparent);
     }
 
-    .currency-info-text {
+    .aod-currency-text {
         display: flex;
         flex-direction: column;
-        gap: 1px;
-    }
-
-    /* SAVE BUTTON */
-    .outin-save-button {
-        margin-top: 18px;
-        min-height: 44px;
-        border-radius: 9px;
-        font-weight: 700;
-    }
-
-    /* RESPONSIVE */
-    @@media (max-width: 600px) {
-
-        .outin-dialog-form {
-            padding: 4px 0;
-        }
-
-        .form-section {
-            margin-bottom: 18px;
-        }
-
-        .outin-dialog-header {
-            gap: 9px;
-        }
-
-        .cashbox-currency-info {
-            padding: 8px;
-        }
+        line-height: 1.35;
     }
 
 </style>

@@ -9,67 +9,42 @@
 
     <MudDialog>
 
-        <!-- ========================= -->
-        <!-- HEADER -->
-        <!-- ========================= -->
+        @* HEADER *@
 
         <TitleContent>
 
-            <div style="
-                width:100%;
-                display:flex;
-                align-items:center;
-                justify-content:flex-start;
-                direction:rtl;
-                gap:12px;">
+            <div class="bcd-header">
 
-                <MudAvatar Color="Color.Primary"
-                           Size="Size.Medium">
+                <div class="bcd-header-icon">
+                    <MudIcon Icon="@Icons.Material.Filled.CurrencyExchange" Size="Size.Small" />
+                </div>
 
-                    <MudIcon Icon="@Icons.Material.Filled.CurrencyExchange"
-                             Size="Size.Small" />
-
-                </MudAvatar>
-
-                <div style="text-align:right;">
-
-                    <MudText Typo="Typo.h6"
-                             Class="font-weight-bold">
-
+                <div class="bcd-heading">
+                    <MudText Typo="Typo.h6" Class="bcd-title">
                         دیاریکردنی دراوی سەرەکی
-
                     </MudText>
-
-                    <MudText Typo="Typo.caption"
-                             Color="Color.Secondary">
-
+                    <MudText Typo="Typo.caption" Color="Color.Secondary">
                         دراوی سەرەکی سیستەم هەڵبژێرە
-
                     </MudText>
-
                 </div>
 
             </div>
 
         </TitleContent>
 
-
-        <!-- ========================= -->
-        <!-- CONTENT -->
-        <!-- ========================= -->
+        @* CONTENT *@
 
         <DialogContent>
 
             @if (currencies is null)
             {
-                <div class="d-flex flex-column align-center justify-center pa-6">
+                <div class="bcd-state">
 
                     <MudProgressCircular Indeterminate="true"
                                          Color="Color.Primary"
                                          Size="Size.Medium" />
 
-                    <MudText Typo="Typo.body2"
-                             Class="mt-3">
+                    <MudText Typo="Typo.body2">
 
                         چاوەڕێ بکە...
 
@@ -89,28 +64,17 @@
             }
             else
             {
-                <MudPaper Class="pa-4"
-                          Elevation="0"
-                          Outlined="true">
+                <div class="bcd-form">
 
-                    <!-- Current Base Currency -->
+                    @* Current Base Currency *@
 
                     @if (CurrentBaseCurrency is not null)
                     {
-                        <MudPaper Class="pa-3 mb-3"
-                                  Elevation="0"
-                                  Outlined="true">
+                        <div class="bcd-current">
 
-                            <div style="
-                                display:flex;
-                                align-items:center;
-                                justify-content:space-between;
-                                direction:rtl;">
+                            <div class="bcd-current-row">
 
-                                <div style="
-                                    display:flex;
-                                    align-items:center;
-                                    gap:10px;">
+                                <div class="bcd-current-info">
 
                                     <MudIcon Icon="@Icons.Material.Filled.AccountBalanceWallet"
                                              Color="Color.Primary"
@@ -130,7 +94,7 @@
 
                                             @CurrentBaseCurrency.Name
 
-                                            <span style="opacity:.6;">
+                                            <span class="bcd-code">
                                                 (@CurrentBaseCurrency.Code)
                                             </span>
 
@@ -151,11 +115,10 @@
 
                             </div>
 
-                        </MudPaper>
+                        </div>
                     }
 
-
-                    <!-- Select -->
+                    @* Select *@
 
                     <MudSelect T="Guid"
                                @bind-Value="selectedCurrencyId"
@@ -182,64 +145,202 @@
 
                     </MudSelect>
 
-
-                    <!-- Info -->
+                    @* Info *@
 
                     <MudText Typo="Typo.caption"
                              Color="Color.Secondary"
-                             Class="mt-2">
+                             Class="bcd-info">
 
                         دراوی هەڵبژێردراو دەبێتە دراوی سەرەکی سیستەم.
 
                     </MudText>
 
-                </MudPaper>
+                </div>
             }
 
         </DialogContent>
 
-
-        <!-- ========================= -->
-        <!-- ACTIONS -->
-        <!-- ========================= -->
+        @* ACTIONS *@
 
         <DialogActions>
+            <div class="bcd-actions">
 
-            <MudButton Variant="Variant.Text"
-                       Color="Color.Default"
-                       Disabled="@isSaving"
-                       OnClick="Cancel">
+                <MudButton Variant="Variant.Text"
+                           Color="Color.Default"
+                           Disabled="@isSaving"
+                           OnClick="Cancel">
 
-                داخستن
+                    داخستن
 
-            </MudButton>
+                </MudButton>
 
-            <MudButton Color="Color.Primary"
-                       Variant="Variant.Filled"
-                       StartIcon="@Icons.Material.Filled.Save"
-                       Disabled="@(isSaving || selectedCurrencyId == Guid.Empty)"
-                       OnClick="Save">
+                <MudSpacer />
 
-                @if (isSaving)
-                {
-                    <MudProgressCircular Indeterminate="true"
-                                         Size="Size.Small"
-                                         Class="mr-2" />
+                <MudButton Color="Color.Primary"
+                           Class="bcd-save"
+                           Variant="Variant.Filled"
+                           StartIcon="@Icons.Material.Filled.Save"
+                           Disabled="@(isSaving || selectedCurrencyId == Guid.Empty)"
+                           OnClick="Save">
 
-                    <span>پاشەکەوتکردن...</span>
-                }
-                else
-                {
-                    <span>پاشەکەوتکردن</span>
-                }
+                    @if (isSaving)
+                    {
+                        <MudProgressCircular Indeterminate="true"
+                                             Size="Size.Small"
+                                             Class="bcd-spinner" />
 
-            </MudButton>
+                        <span>پاشەکەوتکردن...</span>
+                    }
+                    else
+                    {
+                        <span>پاشەکەوتکردن</span>
+                    }
 
+                </MudButton>
+
+            </div>
         </DialogActions>
 
     </MudDialog>
 
 </MudRTLProvider>
+<style>
+
+    /* =========================================================
+           BASE CURRENCY DIALOG - dialog visual layer (prefix: bcd-)
+           Theme-aware: colors come from the MudBlazor palette.
+           ========================================================= */
+
+    .bcd-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        direction: rtl;
+    }
+
+    .bcd-header-icon {
+        width: 42px;
+        height: 42px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        color: var(--mud-palette-primary);
+        background: color-mix(in srgb, var(--mud-palette-primary) 12%, transparent);
+    }
+
+    .bcd-heading {
+        min-width: 0;
+        text-align: start;
+    }
+
+    .bcd-title {
+        font-weight: 800;
+        line-height: 1.4;
+    }
+
+    .bcd-form {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        direction: rtl;
+        padding: 4px 0 0;
+    }
+
+        .bcd-form .mud-input-control {
+            margin-top: 0;
+        }
+
+        .bcd-form .mud-grid {
+            margin-top: 0;
+        }
+
+        .bcd-form .mud-alert {
+            border-radius: 10px;
+        }
+
+    .bcd-toggle,
+    .bcd-current {
+        padding: 10px 14px;
+        border: 1px solid var(--mud-palette-lines-default);
+        border-radius: 10px;
+    }
+
+    .bcd-toggle-row,
+    .bcd-current-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        direction: rtl;
+    }
+
+    .bcd-toggle-info,
+    .bcd-current-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .bcd-code {
+        opacity: .6;
+    }
+
+    .bcd-info {
+        color: var(--mud-palette-text-secondary);
+    }
+
+    .bcd-state {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        padding: 32px 16px;
+        color: var(--mud-palette-text-secondary);
+    }
+
+    .bcd-spinner {
+        margin-inline-end: 8px;
+    }
+
+    .bcd-actions {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        direction: rtl;
+    }
+
+        .bcd-actions .mud-button-root {
+            min-height: 40px;
+            padding-inline: 18px;
+            border-radius: 10px;
+            font-weight: 700;
+        }
+
+    .bcd-save {
+        min-width: 170px;
+    }
+
+    @@media (max-width: 600px) {
+        .bcd-actions {
+            flex-direction: column-reverse;
+            align-items: stretch;
+        }
+
+            .bcd-actions .mud-button-root {
+                width: 100%;
+            }
+
+            .bcd-actions .mud-spacer {
+                display: none;
+            }
+    }
+
+</style>
+
 
 
 @code {

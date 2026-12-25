@@ -269,10 +269,15 @@ public class CashBoxService : ICashBoxService
 
         // GENERATE OPENING BALANCE NUMBER
 
-        var transactionNumber =
+        var OpenAccount =
             await _numberingService.GetNextCodeAsync(
                 cashBoxBranchId.Value,
-                NumberingType.CashBoxOpeningBalance);
+                NumberingType.AccountOpeningBalance);
+
+        var transactionNumber =
+            await _numberingService.GetNextCodeAsync(
+        cashBoxBranchId.Value,
+        NumberingType.CashBoxTransaction);
 
         // CREATE CASHBOX
 
@@ -296,7 +301,7 @@ public class CashBoxService : ICashBoxService
                 TransactionType =
                     CashBoxTransactionType.OpeningBalance,
                 TransactionNumber = transactionNumber,
-                InvoiceNumber = transactionNumber,
+                InvoiceNumber = OpenAccount,
                 Amount = dto.OpeningBalance,
                 TransactionDate = dto.OpeningBalanceDate,
                 Description = "بڕی سەرەتایی خەزێنە"

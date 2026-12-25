@@ -1,0 +1,564 @@
+﻿@using MudBlazor
+@using NexaPOS.Application.DTOs.ExpenseType
+@using NexaPOS.Application.Interfaces
+
+@inject IExpenseTypeService ExpenseTypeService
+@inject FluentValidation.IValidator<CreateExpenseTypeDto> CreateValidator
+@inject FluentValidation.IValidator<UpdateExpenseTypeDto> UpdateValidator
+@inject ISnackbar Snackbar
+
+<MudRTLProvider RightToLeft="true">
+
+    <MudDialog>
+
+        <TitleContent>
+            <div class="etd-header">
+
+                <MudAvatar Color="Color.Primary"
+                           Variant="Variant.Filled"
+                           Size="Size.Large">
+                    <MudIcon Icon="@Icons.Material.Filled.ReceiptLong"
+                             Size="Size.Medium" />
+                </MudAvatar>
+
+                <div class="etd-heading">
+                    <MudText Typo="Typo.h6" Class="etd-title">
+                        @(_isEditMode ? "دەستکاریکردنی جۆری خەرجی" : "زیادکردنی جۆری خەرجی")
+                    </MudText>
+
+                    <MudText Typo="Typo.caption" Color="Color.Secondary">
+                        @(_isEditMode
+                            ? "زانیاری جۆری خەرجییەکە دەستکاری بکە"
+                            : "زانیاری جۆری خەرجی نوێیەکە پڕبکەرەوە")
+                    </MudText>
+                </div>
+
+            </div>
+        </TitleContent>
+
+        <DialogContent>
+
+            <MudPaper Class="etd-form"
+                      Elevation="0"
+                      Outlined="true">
+
+                <MudForm @ref="_form">
+
+                    @* BASIC INFORMATION *@
+
+                    <div class="etd-section">
+
+                        <div class="etd-section-head">
+
+                            <MudIcon Icon="@Icons.Material.Filled.Receipt"
+                                     Color="Color.Primary"
+                                     Size="Size.Small" />
+
+                            <MudText Typo="Typo.subtitle2">
+                                زانیارییە سەرەکییەکان
+                            </MudText>
+
+                        </div>
+
+                        <MudGrid Spacing="2">
+
+                            <MudItem xs="12">
+
+                                <MudTextField T="string"
+                                              @bind-Value="_model.Name"
+                                              Label="ناوی جۆری خەرجی"
+                                              Placeholder="ناوی جۆری خەرجی بنووسە"
+                                              Variant="Variant.Outlined"
+                                              Margin="Margin.Dense"
+                                              FullWidth="true"
+                                              Required="true"
+                                              RequiredError="ناوی جۆری خەرجی پێویستە"
+                                              MaxLength="100"
+                                              Counter="100"
+                                              Disabled="@_isProcessing" />
+
+                            </MudItem>
+
+                            <MudItem xs="12">
+
+                                <MudTextField T="string"
+                                              @bind-Value="_model.Description"
+                                              Label="تێبینی"
+                                              Placeholder="تێبینییەکان..."
+                                              Variant="Variant.Outlined"
+                                              Margin="Margin.Dense"
+                                              FullWidth="true"
+                                              Lines="3"
+                                              MaxLength="500"
+                                              Disabled="@_isProcessing" />
+
+                            </MudItem>
+
+                        </MudGrid>
+
+                    </div>
+
+                    @* STATUS *@
+
+                    <div class="etd-section">
+
+                        <div class="etd-section-head">
+
+                            <MudIcon Icon="@Icons.Material.Filled.ToggleOn"
+                                     Color="Color.Primary"
+                                     Size="Size.Small" />
+
+                            <MudText Typo="Typo.subtitle2">
+                                دۆخی جۆری خەرجی
+                            </MudText>
+
+                        </div>
+
+                        <div class="etd-status">
+
+                            <div class="etd-status-info">
+
+                                <MudIcon Icon="@Icons.Material.Filled.CheckCircle"
+                                         Color="@(_model.IsActive ? Color.Success : Color.Default)"
+                                         Size="Size.Medium" />
+
+                                <div>
+
+                                    <MudText Typo="Typo.body2"
+                                             Class="etd-status-title">
+                                        @(_model.IsActive ? "چالاکە" : "ناچالاکە")
+                                    </MudText>
+
+                                    <MudText Typo="Typo.caption"
+                                             Color="Color.Secondary">
+                                        @(_model.IsActive
+                                            ? "ئەم جۆری خەرجییە دەتوانرێت بەکاربهێنرێت."
+                                            : "ئەم جۆری خەرجییە بەکارناهێنرێت.")
+                                    </MudText>
+
+                                </div>
+
+                            </div>
+
+                            <MudSwitch T="bool"
+                                       @bind-Value="_model.IsActive"
+                                       Color="Color.Success"
+                                       Disabled="@_isProcessing" />
+
+                        </div>
+
+                        @if (!_isEditMode)
+                        {
+                            <MudAlert Severity="MudBlazor.Severity.Info"
+                                      Variant="Variant.Text"
+                                      Dense="true"
+                                      Class="etd-note">
+
+                                جۆری خەرجی نوێ بە شێوەی بنەڕەتی چالاک تۆمار دەکرێت.
+
+                            </MudAlert>
+                        }
+
+                    </div>
+
+                </MudForm>
+
+            </MudPaper>
+
+        </DialogContent>
+
+        <DialogActions>
+
+            <div class="etd-actions">
+
+                <MudButton Variant="Variant.Text"
+                           Color="Color.Default"
+                           Disabled="@_isProcessing"
+                           OnClick="Close">
+
+                    داخستن
+
+                </MudButton>
+
+                <MudSpacer />
+
+                <MudButton Variant="Variant.Filled"
+                           Color="Color.Primary"
+                           Class="etd-save"
+                           Disabled="@_isProcessing"
+                           OnClick="SaveAsync">
+
+                    @if (_isProcessing)
+                    {
+                        <MudProgressCircular Indeterminate="true"
+                                             Size="Size.Small"
+                                             Class="me-2" />
+
+                        <span>چاوەڕێ بکە...</span>
+                    }
+                    else
+                    {
+                        <MudIcon Icon="@Icons.Material.Filled.Save"
+                                 Size="Size.Small"
+                                 Class="me-2" />
+
+                        <span>
+                            @(_isEditMode
+                                ? "پاشەکەوتکردنی گۆڕانکاری"
+                                : "پاشەکەوتکردنی جۆری خەرجی")
+                        </span>
+                    }
+
+                </MudButton>
+
+            </div>
+
+        </DialogActions>
+
+    </MudDialog>
+
+</MudRTLProvider>
+
+<style>
+
+    /* ================================
+           EXPENSE TYPE DIALOG
+           Prefix: etd-
+           ================================ */
+
+    .etd-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        direction: rtl;
+    }
+
+        .etd-header .mud-avatar.mud-avatar-filled {
+            width: 42px;
+            height: 42px;
+            flex-shrink: 0;
+            border-radius: 12px;
+            box-shadow: none;
+            color: var(--mud-palette-primary) !important;
+            background: color-mix(in srgb, var(--mud-palette-primary) 12%, transparent) !important;
+        }
+
+    .etd-heading {
+        min-width: 0;
+        text-align: start;
+    }
+
+    .etd-title {
+        font-weight: 800;
+        line-height: 1.4;
+    }
+
+    /* CONTENT */
+
+    .etd-form {
+        direction: rtl;
+        padding: 4px 0 0;
+    }
+
+        .etd-form.mud-paper {
+            background: transparent;
+            border: none;
+            box-shadow: none;
+        }
+
+    /* SECTIONS */
+
+    .etd-section + .etd-section {
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid var(--mud-palette-lines-default);
+    }
+
+    .etd-section-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 14px;
+    }
+
+        .etd-section-head > .mud-icon-root:first-child {
+            font-size: 1.15rem;
+            color: var(--mud-palette-primary);
+        }
+
+        .etd-section-head .mud-typography {
+            font-size: .9rem;
+            font-weight: 700;
+            color: var(--mud-palette-text-primary);
+        }
+
+    /* STATUS */
+
+    .etd-status {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 14px;
+        border: 1px solid var(--mud-palette-lines-default);
+        border-radius: 10px;
+    }
+
+    .etd-status-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .etd-status-title {
+        font-weight: 700;
+    }
+
+    .etd-note {
+        margin-top: 12px;
+        border-radius: 10px;
+    }
+
+    /* ACTIONS */
+
+    .etd-actions {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        direction: rtl;
+    }
+
+        .etd-actions .mud-button-root {
+            min-height: 40px;
+            padding-inline: 18px;
+            border-radius: 10px;
+            font-weight: 700;
+        }
+
+    .etd-save {
+        min-width: 190px;
+    }
+
+    @@media (max-width: 600px) {
+
+        .etd-actions {
+            flex-direction: column-reverse;
+            align-items: stretch;
+        }
+
+            .etd-actions .mud-button-root {
+                width: 100%;
+            }
+
+            .etd-actions .mud-spacer {
+                display: none;
+            }
+    }
+
+</style>
+
+@code {
+
+    // DIALOG
+
+    [CascadingParameter]
+    private IMudDialogInstance MudDialog { get; set; } = null!;
+
+
+    // PARAMETERS
+
+    [Parameter]
+    public Guid? ExpenseTypeId { get; set; }
+
+
+    // MODEL
+
+    private ExpenseTypeFormModel _model = new();
+
+
+    // STATE
+
+    private MudForm? _form;
+
+    private bool _isProcessing;
+    private bool _isEditMode;
+
+
+    // INITIALIZATION
+
+    protected override async Task OnInitializedAsync()
+    {
+        _isEditMode = ExpenseTypeId.HasValue;
+
+        if (!_isEditMode)
+            return;
+
+        try
+        {
+            var expenseTypes =
+                await ExpenseTypeService.GetAllExpenseTypesAsync();
+
+            var expenseType = expenseTypes.FirstOrDefault(
+                x => x.Id == ExpenseTypeId.Value);
+
+            if (expenseType is null)
+            {
+                Snackbar.Add(
+                    "جۆری خەرجی نەدۆزرایەوە.",
+                    MudBlazor.Severity.Warning);
+
+                MudDialog.Cancel();
+                return;
+            }
+
+            _model = new ExpenseTypeFormModel
+            {
+                Name = expenseType.Name,
+                Description = expenseType.Description,
+                IsActive = expenseType.IsActive
+            };
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add(
+                $"هەڵە لە بارکردنی زانیاری: {ex.Message}",
+                MudBlazor.Severity.Error);
+
+            MudDialog.Cancel();
+        }
+    }
+
+
+    // SAVE
+
+    private async Task SaveAsync()
+    {
+        if (_isProcessing)
+            return;
+
+        try
+        {
+            _isProcessing = true;
+
+            if (_form is not null)
+            {
+                await _form.Validate();
+
+                if (!_form.IsValid)
+                    return;
+            }
+
+            if (string.IsNullOrWhiteSpace(_model.Name))
+            {
+                Snackbar.Add(
+                    "ناوی جۆری خەرجی پێویستە.",
+                    MudBlazor.Severity.Warning);
+
+                return;
+            }
+
+            // CREATE
+
+            if (!_isEditMode)
+            {
+                var request = new CreateExpenseTypeDto
+                {
+                    Name = _model.Name.Trim(),
+                    Description = _model.Description?.Trim()
+                };
+
+                var validation =
+                    await CreateValidator.ValidateAsync(request);
+
+                if (!validation.IsValid)
+                {
+                    Snackbar.Add(
+                        validation.Errors.First().ErrorMessage,
+                        MudBlazor.Severity.Warning);
+
+                    return;
+                }
+
+                await ExpenseTypeService.CreateExpenseTypeAsync(request);
+
+                Snackbar.Add(
+                    "جۆری خەرجی بە سەرکەوتوویی زیادکرا.",
+                    MudBlazor.Severity.Success);
+            }
+
+            // UPDATE
+
+            else
+            {
+                var request = new UpdateExpenseTypeDto
+                {
+                    Id = ExpenseTypeId!.Value,
+                    Name = _model.Name.Trim(),
+                    Description = _model.Description?.Trim(),
+                    IsActive = _model.IsActive
+                };
+
+                var validation =
+                    await UpdateValidator.ValidateAsync(request);
+
+                if (!validation.IsValid)
+                {
+                    Snackbar.Add(
+                        validation.Errors.First().ErrorMessage,
+                        MudBlazor.Severity.Warning);
+
+                    return;
+                }
+
+                await ExpenseTypeService.UpdateExpenseTypeAsync(
+                    ExpenseTypeId.Value,
+                    request);
+
+                Snackbar.Add(
+                    "جۆری خەرجی بە سەرکەوتوویی نوێکرایەوە.",
+                    MudBlazor.Severity.Success);
+            }
+
+            MudDialog.Close(DialogResult.Ok(true));
+        }
+        catch (InvalidOperationException ex)
+        {
+            Snackbar.Add(ex.Message, MudBlazor.Severity.Warning);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add(
+                $"هەڵە لە پاشەکەوتکردن: {ex.Message}",
+                MudBlazor.Severity.Error);
+        }
+        finally
+        {
+            _isProcessing = false;
+        }
+    }
+
+
+    // CLOSE
+
+    private void Close()
+    {
+        if (_isProcessing)
+            return;
+
+        MudDialog.Cancel();
+    }
+
+
+    // FORM MODEL
+
+    private sealed class ExpenseTypeFormModel
+    {
+        public string Name { get; set; } = string.Empty;
+
+        public string? Description { get; set; }
+
+        public bool IsActive { get; set; } = true;
+    }
+
+}

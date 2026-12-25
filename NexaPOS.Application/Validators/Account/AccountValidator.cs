@@ -39,14 +39,8 @@ public class AccountValidator
             .WithMessage(
                 "دەبێت لانیکەم یەک جۆری حیساب دیاری بکرێت.");
 
-        RuleFor(x => x.OpeningBalance)
-            .GreaterThanOrEqualTo(0)
-            .WithMessage(
-                "بڕی کردنەوەی حیساب نابێت کەمتر لە سفر بێت.");
-
-        RuleFor(x => x.OpeningBalanceCurrencyId)
-            .NotNull()
-            .WithMessage(
-                "دراوی بڕی سەرەتایی پێویستە دیاری بکرێت.");
+        RuleFor(x => x.CurrencyId)
+            .NotEmpty()
+            .WithMessage("دراوی حیساب پێویستە.");
     }
 }

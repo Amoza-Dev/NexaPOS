@@ -1,150 +1,109 @@
 ﻿@using MudBlazor
-@using NexaPOS.Domain.Enums
-
-@inject ISnackbar Snackbar
+@using NexaPOS.Application.DTOs.CashBox
 
 <MudRTLProvider RightToLeft="true">
 
     <MudDialog>
 
         <TitleContent>
-            <div class="cashbox-statement-filter-header">
 
-                <MudAvatar Color="Color.Primary"
-                           Variant="Variant.Filled"
-                           Size="Size.Medium">
+            <div class="cfs-header">
 
-                    <MudIcon Icon="@Icons.Material.Filled.FilterAlt"
-                             Size="Size.Small" />
-
+                <MudAvatar Color="Color.Primary" Variant="Variant.Filled" Size="Size.Medium">
+                    <MudIcon Icon="@Icons.Material.Filled.FilterAlt" Size="Size.Small" />
                 </MudAvatar>
 
-                <div class="cashbox-statement-filter-title">
-
-                    <MudText Typo="Typo.subtitle1"
-                             Class="font-weight-bold">
-                        فلتەری مامەڵەکانی خەزێنە
+                <div class="cfs-heading">
+                    <MudText Typo="Typo.h6" Class="cfs-title">
+                        فلتەری خەزێنەکان
                     </MudText>
 
-                    <MudText Typo="Typo.caption"
-                             Color="Color.Secondary">
-                        فلتەرکردنی مامەڵە داراییەکانی خەزێنە
+                    <MudText Typo="Typo.caption" Color="Color.Secondary">
+                        فلتەرکردنی خەزێنەکان بەپێی دۆخ، دراو و خەزێنە
                     </MudText>
-
                 </div>
 
             </div>
+
         </TitleContent>
 
         <DialogContent>
 
-            <div class="cashbox-filter-dialog-content">
+            <div class="cfs-content">
 
-                <MudStack Spacing="3">
+                @* STATUS + CURRENCY *@
+                <div class="cfs-section">
 
-                    <!-- DATE RANGE -->
+                    <div class="cfs-section-head">
+                        <MudIcon Icon="@Icons.Material.Filled.Tune" Size="Size.Small" />
+                        <MudText Typo="Typo.subtitle2">دۆخ و دراو</MudText>
+                    </div>
 
-                    <MudGrid Spacing="2">
+                    <MudStack Spacing="3">
 
-                        <MudItem xs="12" sm="6">
+                        @* STATUS FILTER *@
+                        <MudSelect T="string"
+                                   @bind-Value="_status"
+                                   Label="دۆخی خەزێنە"
+                                   Variant="Variant.Outlined"
+                                   Margin="Margin.Dense">
 
-                            <MudDatePicker Label="لە بەرواری"
-                                           Variant="Variant.Outlined"
-                                           Margin="Margin.Dense"
-                                           DateFormat="yyyy/MM/dd"
-                                           @bind-Date="_fromDate"
-                                           Clearable="true"
-                                           Adornment="Adornment.Start"
-                                           AdornmentIcon="@Icons.Material.Filled.Event" />
+                            <MudSelectItem Value="@("All")">هەموو خەزێنەکان</MudSelectItem>
+                            <MudSelectItem Value="@("Active")">چالاک</MudSelectItem>
+                            <MudSelectItem Value="@("Inactive")">ناچالاک</MudSelectItem>
 
-                        </MudItem>
+                        </MudSelect>
 
-                        <MudItem xs="12" sm="6">
+                        @* CURRENCY FILTER *@
+                        <MudSelect T="string"
+                                   @bind-Value="_currency"
+                                   Label="جۆری دراو"
+                                   Variant="Variant.Outlined"
+                                   Margin="Margin.Dense">
 
-                            <MudDatePicker Label="تا بەرواری"
-                                           Variant="Variant.Outlined"
-                                           Margin="Margin.Dense"
-                                           DateFormat="yyyy/MM/dd"
-                                           @bind-Date="_toDate"
-                                           Clearable="true"
-                                           Adornment="Adornment.Start"
-                                           AdornmentIcon="@Icons.Material.Filled.Event" />
+                            <MudSelectItem Value="@("All")">هەموو دراوەکان</MudSelectItem>
 
-                        </MudItem>
+                            @foreach (var currency in Currencies)
+                            {
+                                <MudSelectItem Value="@currency">
+                                    @currency
+                                </MudSelectItem>
+                            }
 
-                    </MudGrid>
+                        </MudSelect>
 
-                    <!-- TRANSACTION TYPE -->
+                    </MudStack>
 
-                    <MudSelect T="CashBoxTransactionType?"
-                               Label="جۆری مامەڵە"
+                </div>
+
+                @* CASHBOX *@
+                <div class="cfs-section">
+
+                    <div class="cfs-section-head">
+                        <MudIcon Icon="@Icons.Material.Filled.AccountBalanceWallet" Size="Size.Small" />
+                        <MudText Typo="Typo.subtitle2">خەزێنە</MudText>
+                    </div>
+
+                    @* CASHBOX FILTER *@
+                    <MudSelect T="string"
+                               @bind-Value="_cashBoxId"
+                               Label="خەزێنە"
                                Variant="Variant.Outlined"
                                Margin="Margin.Dense"
-                               Dense="true"
-                               @bind-Value="_transactionType"
-                               Adornment="Adornment.Start"
-                               AdornmentIcon="@Icons.Material.Filled.SwapHoriz"
-                               AnchorOrigin="Origin.BottomCenter"
                                Clearable="true">
 
-                        <MudSelectItem T="CashBoxTransactionType?"
-                                       Value="@((CashBoxTransactionType?)null)">
-                            هەموو جۆرەکان
-                        </MudSelectItem>
+                        <MudSelectItem Value="@("All")">هەموو خەزێنەکان</MudSelectItem>
 
-                        <MudSelectItem T="CashBoxTransactionType?"
-                                       Value="@CashBoxTransactionType.OpeningBalance">
-                            بڕی سەرەتایی
-                        </MudSelectItem>
-
-                        <MudSelectItem T="CashBoxTransactionType?"
-                                       Value="@CashBoxTransactionType.CashIn">
-                            پارەی هاتوو
-                        </MudSelectItem>
-
-                        <MudSelectItem T="CashBoxTransactionType?"
-                                       Value="@CashBoxTransactionType.CashOut">
-                            پارەی دەرچوو
-                        </MudSelectItem>
-
-                        <MudSelectItem T="CashBoxTransactionType?"
-                                       Value="@CashBoxTransactionType.Sales">
-                            فرۆشتن
-                        </MudSelectItem>
-
-                        <MudSelectItem T="CashBoxTransactionType?"
-                                       Value="@CashBoxTransactionType.PurchasePayment">
-                            پارەدانی کڕین
-                        </MudSelectItem>
-
-                        <MudSelectItem T="CashBoxTransactionType?"
-                                       Value="@CashBoxTransactionType.Expense">
-                            خەرجی
-                        </MudSelectItem>
-
-                        <MudSelectItem T="CashBoxTransactionType?"
-                                       Value="@CashBoxTransactionType.TransferIn">
-                            گواستنەوەی هاتوو
-                        </MudSelectItem>
-
-                        <MudSelectItem T="CashBoxTransactionType?"
-                                       Value="@CashBoxTransactionType.TransferOut">
-                            گواستنەوەی دەرچوو
-                        </MudSelectItem>
-
-                        <MudSelectItem T="CashBoxTransactionType?"
-                                       Value="@CashBoxTransactionType.CustomerPayment">
-                            پارەی وەرگیراو لە کڕیار
-                        </MudSelectItem>
-
-                        <MudSelectItem T="CashBoxTransactionType?"
-                                       Value="@CashBoxTransactionType.CustomerRefund">
-                            گەڕاندنەوەی پارە بۆ کڕیار
-                        </MudSelectItem>
+                        @foreach (var cashBox in CashBoxes)
+                        {
+                            <MudSelectItem Value="@cashBox.Id.ToString()">
+                                @cashBox.Name
+                            </MudSelectItem>
+                        }
 
                     </MudSelect>
 
-                </MudStack>
+                </div>
 
             </div>
 
@@ -152,31 +111,26 @@
 
         <DialogActions>
 
-            <div class="cashbox-filter-dialog-actions">
+            <div class="cfs-actions">
 
-                <MudButton Variant="Variant.Text"
-                           Color="Color.Default"
-                           Size="Size.Small"
+                <MudButton Color="Color.Default"
+                           Variant="Variant.Text"
                            OnClick="Cancel">
-                    داخستن
+                    پاشگەزبوونەوە
                 </MudButton>
 
                 <MudSpacer />
 
-                <MudButton Variant="Variant.Outlined"
-                           Color="Color.Error"
-                           Size="Size.Small"
-                           StartIcon="@Icons.Material.Filled.Clear"
-                           OnClick="ClearFilters">
+                <MudButton Color="Color.Secondary"
+                           Variant="Variant.Outlined"
+                           OnClick="ResetFilters">
                     پاککردنەوە
                 </MudButton>
 
-                <MudButton Variant="Variant.Filled"
-                           Color="Color.Primary"
-                           Size="Size.Small"
-                           StartIcon="@Icons.Material.Filled.FilterAlt"
+                <MudButton Color="Color.Primary"
+                           Variant="Variant.Filled"
                            OnClick="ApplyFilters">
-                    پیشاندان
+                    جێبەجێکردن
                 </MudButton>
 
             </div>
@@ -189,135 +143,159 @@
 
 <style>
 
-    .cashbox-statement-filter-header {
-        width: 100%;
+    /* =========================================================
+           CASHBOX STATUS FILTER DIALOG - visual layer (prefix: cfs-)
+           Theme-aware: colors come from the MudBlazor palette.
+           ========================================================= */
+
+    .cfs-header {
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: 12px;
         direction: rtl;
-        padding: 2px 0;
     }
 
-    .cashbox-statement-filter-title {
-        flex: 1;
+        .cfs-header .mud-avatar.mud-avatar-filled {
+            width: 42px;
+            height: 42px;
+            flex-shrink: 0;
+            border-radius: 12px;
+            box-shadow: none;
+            color: var(--mud-palette-primary) !important;
+            background: color-mix(in srgb, var(--mud-palette-primary) 12%, transparent) !important;
+        }
+
+    .cfs-heading {
         min-width: 0;
-        text-align: right;
+        text-align: start;
     }
 
-    .cashbox-filter-dialog-content {
-        padding: 8px 0 4px;
+    .cfs-title {
+        font-weight: 800;
+        line-height: 1.4;
+    }
+
+    .cfs-content {
         direction: rtl;
+        padding: 4px 0 0;
     }
 
-    .cashbox-filter-dialog-actions {
+    .cfs-section + .cfs-section {
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid var(--mud-palette-lines-default);
+    }
+
+    .cfs-section-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 14px;
+    }
+
+        .cfs-section-head > .mud-icon-root:first-child {
+            font-size: 1.15rem;
+            color: var(--mud-palette-primary);
+        }
+
+        .cfs-section-head .mud-typography {
+            font-weight: 700;
+            color: var(--mud-palette-text-primary);
+        }
+
+    .cfs-section .mud-input-control {
+        margin-top: 0;
+    }
+
+    .cfs-actions {
         width: 100%;
         display: flex;
         align-items: center;
         gap: 8px;
-        padding: 4px 8px;
         direction: rtl;
+    }
+
+        .cfs-actions .mud-button-root {
+            min-height: 40px;
+            padding-inline: 18px;
+            border-radius: 10px;
+            font-weight: 700;
+        }
+
+    @@media (max-width: 600px) {
+        .cfs-actions {
+            flex-direction: column-reverse;
+            align-items: stretch;
+        }
+
+            .cfs-actions .mud-button-root {
+                width: 100%;
+            }
+
+            .cfs-actions .mud-spacer {
+                display: none;
+            }
     }
 
 </style>
 
 @code {
-
-    // PARAMETERS
-
     [CascadingParameter]
     private IMudDialogInstance MudDialog { get; set; } = default!;
 
     [Parameter]
-    public DateTime? FromDate { get; set; }
+    public List<CashBoxDto> CashBoxes { get; set; } = new();
 
     [Parameter]
-    public DateTime? ToDate { get; set; }
+    public string Status { get; set; } = "All";
 
     [Parameter]
-    public CashBoxTransactionType? TransactionType { get; set; }
+    public string Currency { get; set; } = "All";
 
+    [Parameter]
+    public string CashBoxId { get; set; } = "All";
 
-    // FILTER VALUES
+    private string _status = "All";
+    private string _currency = "All";
+    private string _cashBoxId = "All";
 
-    private DateTime? _fromDate;
-
-    private DateTime? _toDate;
-
-    private CashBoxTransactionType? _transactionType;
-
-
-    // INITIALIZE
+    private List<string> Currencies =>
+        CashBoxes
+            .Where(x => !string.IsNullOrWhiteSpace(x.CurrencyCode))
+            .Select(x => x.CurrencyCode)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(x => x)
+            .ToList();
 
     protected override void OnInitialized()
     {
-        _fromDate = FromDate;
-        _toDate = ToDate;
-        _transactionType = TransactionType;
+        _status = Status;
+        _currency = Currency;
+        _cashBoxId = CashBoxId;
     }
-
-
-    // APPLY FILTERS
 
     private void ApplyFilters()
     {
-        if (_fromDate.HasValue &&
-            _toDate.HasValue &&
-            _fromDate.Value.Date > _toDate.Value.Date)
+        MudDialog.Close(DialogResult.Ok(new Dictionary<string, string>
         {
-            Snackbar.Add(
-                "بەرواری دەستپێک نابێت لە بەرواری کۆتایی گەورەتر بێت.",
-                Severity.Warning);
-
-            return;
-        }
-
-        MudDialog.Close(
-            DialogResult.Ok(
-                new CashBoxFilterResult
-                {
-                    FromDate = _fromDate,
-                    ToDate = _toDate,
-                    TransactionType = _transactionType
-                }));
+            ["Status"] = _status,
+            ["Currency"] = _currency,
+            ["CashBoxId"] = _cashBoxId
+        }));
     }
 
-
-    // CLEAR FILTERS
-
-    private void ClearFilters()
+    private void ResetFilters()
     {
-        _fromDate = null;
-        _toDate = null;
-        _transactionType = null;
-
-        MudDialog.Close(
-            DialogResult.Ok(
-                new CashBoxFilterResult
-                {
-                    FromDate = null,
-                    ToDate = null,
-                    TransactionType = null
-                }));
+        MudDialog.Close(DialogResult.Ok(new Dictionary<string, string>
+        {
+            ["Status"] = "All",
+            ["Currency"] = "All",
+            ["CashBoxId"] = "All"
+        }));
     }
-
-
-    // CANCEL
 
     private void Cancel()
     {
         MudDialog.Cancel();
     }
-
-
-    // FILTER RESULT
-
-    public sealed class CashBoxFilterResult
-    {
-        public DateTime? FromDate { get; set; }
-
-        public DateTime? ToDate { get; set; }
-
-        public CashBoxTransactionType? TransactionType { get; set; }
-    }
-
 }

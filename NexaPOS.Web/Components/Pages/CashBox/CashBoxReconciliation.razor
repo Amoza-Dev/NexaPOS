@@ -18,19 +18,21 @@
 <PageTitle>مانەوەی خەزێنە</PageTitle>
 
 <MudRTLProvider RightToLeft="true">
-    <MudContainer MaxWidth="MaxWidth.False" Class="reconciliation-page">
+    <MudContainer MaxWidth="MaxWidth.False" Class="cr-page">
 
-        <!-- PAGE HEADER -->
-        <MudPaper Class="reconciliation-header" Elevation="0" Outlined="true">
-            <div class="header-content">
+        @* ===================== HEADER ===================== *@
+        <div class="cr-header">
+
+            <div class="cr-header-main">
                 <MudAvatar Color="Color.Primary"
                            Size="Size.Large"
-                           Variant="Variant.Filled">
+                           Variant="Variant.Filled"
+                           Class="cr-header-avatar">
                     <MudIcon Icon="@Icons.Material.Filled.AccountBalanceWallet" />
                 </MudAvatar>
 
-                <div class="header-text">
-                    <MudText Typo="Typo.h5" Class="header-title">
+                <div>
+                    <MudText Typo="Typo.h5" Class="cr-title">
                         مانەوەی خەزێنە
                     </MudText>
 
@@ -44,27 +46,86 @@
                        Color="Color.Primary"
                        StartIcon="@Icons.Material.Filled.Refresh"
                        OnClick="LoadDataAsync"
-                       Disabled="@_isLoading">
+                       Disabled="@_isLoading"
+                       Class="cr-refresh">
                 نوێکردنەوە
             </MudButton>
+
+        </div>
+
+        @* ===================== SUMMARY ===================== *@
+        <div class="cb-stats">
+
+            <div class="cb-stat">
+                <div class="cb-stat-icon cb-tone-primary">
+                    <MudIcon Icon="@Icons.Material.Filled.AccountBalanceWallet" />
+                </div>
+
+                <div class="cb-stat-body">
+                    <MudText Typo="Typo.caption" Class="cb-stat-label">
+                        کۆی خەزێنەکان
+                    </MudText>
+
+                    <MudText Typo="Typo.h5" Class="cb-stat-value">
+                        @_allRows.Count
+                    </MudText>
+                </div>
+            </div>
+
+            <div class="cb-stat">
+                <div class="cb-stat-icon cb-tone-success">
+                    <MudIcon Icon="@Icons.Material.Filled.CheckCircle" />
+                </div>
+
+                <div class="cb-stat-body">
+                    <MudText Typo="Typo.caption" Class="cb-stat-label">
+                        خەزێنە چالاکەکان
+                    </MudText>
+
+                    <MudText Typo="Typo.h5" Class="cb-stat-value">
+                        @_allRows.Count(x => x.CashBox.IsActive)
+                    </MudText>
+                </div>
+            </div>
+
+            <div class="cb-stat">
+                <div class="cb-stat-icon cb-tone-error">
+                    <MudIcon Icon="@Icons.Material.Filled.Cancel" />
+                </div>
+                <div class="cb-stat-body">
+                    <MudText Typo="Typo.caption" Class="cb-stat-label">
+                        خەزێنە ناچالاکەکان
+                    </MudText>
+                    <MudText Typo="Typo.h5" Class="cb-stat-value">
+                        @_allRows.Count(x => !x.CashBox.IsActive)
+                    </MudText>
+                </div>
+            </div>
+
+        </div>
+
+
+        @* ===================== SEARCH ===================== *@
+        <MudPaper Class="cr-card cr-toolbar" Elevation="0" Outlined="true">
+
+            <MudTextField T="string"
+                          Value="_searchText"
+                          ValueChanged="OnSearchChanged"
+                          Placeholder="گەڕان بە ناوی خەزێنە، لق یان دراو..."
+                          Adornment="Adornment.Start"
+                          AdornmentIcon="@Icons.Material.Filled.Search"
+                          Immediate="true"
+                          Clearable="true"
+                          Variant="Variant.Outlined"
+                          Margin="Margin.Dense"
+                          Class="cr-search" />
+
         </MudPaper>
 
-        <!-- SEARCH -->
-        <MudTextField T="string"
-                      Value="_searchText"
-                      ValueChanged="OnSearchChanged"
-                      Placeholder="گەڕان بە ناوی خەزێنە، لق یان دراو..."
-                      Adornment="Adornment.Start"
-                      AdornmentIcon="@Icons.Material.Filled.Search"
-                      Immediate="true"
-                      Clearable="true"
-                      Variant="Variant.Outlined"
-                      Margin="Margin.Dense" />
-
-        <!-- LOADING -->
+        @* ===================== STATES ===================== *@
         @if (_isLoading)
         {
-            <MudPaper Class="state-panel" Elevation="0" Outlined="true">
+            <MudPaper Class="cr-card cr-state" Elevation="0" Outlined="true">
                 <MudProgressCircular Color="Color.Primary"
                                      Size="Size.Large"
                                      Indeterminate="true" />
@@ -76,11 +137,12 @@
         }
         else if (_allRows.Count == 0)
         {
-            <!-- NO CASHBOXES -->
-            <MudPaper Class="state-panel" Elevation="0" Outlined="true">
+            @* NO CASHBOXES *@
+            <MudPaper Class="cr-card cr-state" Elevation="0" Outlined="true">
                 <MudAvatar Size="Size.Large"
                            Color="Color.Secondary"
-                           Variant="Variant.Outlined">
+                           Variant="Variant.Outlined"
+                           Class="cr-state-avatar">
                     <MudIcon Icon="@Icons.Material.Filled.AccountBalanceWallet"
                              Size="Size.Large" />
                 </MudAvatar>
@@ -96,11 +158,12 @@
         }
         else if (_filteredRows.Count == 0)
         {
-            <!-- NO SEARCH RESULTS -->
-            <MudPaper Class="state-panel" Elevation="0" Outlined="true">
+            @* NO SEARCH RESULTS *@
+            <MudPaper Class="cr-card cr-state" Elevation="0" Outlined="true">
                 <MudAvatar Size="Size.Large"
                            Color="Color.Secondary"
-                           Variant="Variant.Outlined">
+                           Variant="Variant.Outlined"
+                           Class="cr-state-avatar">
                     <MudIcon Icon="@Icons.Material.Filled.SearchOff"
                              Size="Size.Large" />
                 </MudAvatar>
@@ -123,9 +186,10 @@
         }
         else
         {
-            <!-- TABLE INFORMATION -->
-            <div class="result-information">
-                <div class="result-title">
+            @* ===================== TABLE INFORMATION ===================== *@
+            <div class="cr-section-head">
+
+                <div class="cr-section-title">
                     <MudIcon Icon="@Icons.Material.Filled.AccountBalance"
                              Color="Color.Primary" />
 
@@ -140,17 +204,18 @@
                          Size="Size.Small">
                     @_filteredRows.Count تۆمار
                 </MudChip>
+
             </div>
 
-            <!-- CASHBOX BALANCE TABLE -->
-            <MudPaper Class="table-container" Elevation="0" Outlined="true">
-                <div class="table-scroll">
+            @* ===================== CASHBOX BALANCE TABLE ===================== *@
+            <MudPaper Class="cr-card cr-table-card" Elevation="0" Outlined="true">
+                <div class="cr-table-scroll">
                     <MudTable Items="_pagedRows"
                               Dense="true"
                               Hover="true"
                               Striped="true"
                               Breakpoint="Breakpoint.None"
-                              Class="reconciliation-table">
+                              Class="cr-table">
 
                         <HeaderContent>
                             <MudTh>#</MudTh>
@@ -167,15 +232,16 @@
                             </MudTd>
 
                             <MudTd DataLabel="ناوی خەزێنە">
-                                <div class="cashbox-name-cell">
+                                <div class="cr-cell-flex">
                                     <MudAvatar Size="Size.Small"
                                                Color="Color.Primary"
-                                               Variant="Variant.Outlined">
+                                               Variant="Variant.Outlined"
+                                               Class="cr-mini-avatar">
                                         <MudIcon Icon="@Icons.Material.Filled.Wallet"
                                                  Size="Size.Small" />
                                     </MudAvatar>
 
-                                    <MudText Typo="Typo.body2" Class="cashbox-name">
+                                    <MudText Typo="Typo.body2" Class="cr-name">
                                         @context.CashBox.Name
                                     </MudText>
                                 </div>
@@ -199,7 +265,7 @@
                             </MudTd>
 
                             <MudTd DataLabel="مانەوەی ئێستا">
-                                <span class="balance-amount">
+                                <span class="cr-amount">
                                     @context.CurrentBalance.ToString("N2")
                                 </span>
                             </MudTd>
@@ -213,7 +279,7 @@
                                              : Color.Error)"
                                          Icon="@(context.CashBox.IsActive
                                              ? Icons.Material.Filled.CheckCircle
-                                         : Icons.Material.Filled.Cancel)">
+                                     : Icons.Material.Filled.Cancel)">
                                     @(context.CashBox.IsActive ? "چالاک" : "ناچالاک")
                                 </MudChip>
                             </MudTd>
@@ -227,18 +293,18 @@
                     </MudTable>
                 </div>
 
-                <!-- TABLE FOOTER -->
-                <div class="table-footer">
+                @* TABLE FOOTER *@
+                <div class="cr-table-footer">
                     <MudText Typo="Typo.caption" Color="Color.Secondary">
                         مانەوەی هەر خەزێنەیەک بە دراوی بنەڕەتی خۆی نیشان دەدرێت.
                     </MudText>
                 </div>
             </MudPaper>
 
-            <!-- PAGINATION -->
+            @* ===================== PAGINATION ===================== *@
             @if (_totalPages > 1)
             {
-                <div class="pagination-container">
+                <div class="cr-pagination">
                     <MudText Typo="Typo.caption" Color="Color.Secondary">
                         پەڕەی @_currentPage لە @_totalPages
                     </MudText>
@@ -256,181 +322,459 @@
 </MudRTLProvider>
 
 <style>
-    .reconciliation-page {
+
+    /* =========================================================
+           RECONCILIATION - visual layer (prefix: cr-)
+           Theme-aware: colors come from the MudBlazor palette.
+           ========================================================= */
+
+    /* ---------- Page ---------- */
+
+    .cr-page,
+    .mud-container.cr-page {
+        width: 100%;
         padding: 20px;
         display: flex;
         flex-direction: column;
-        gap: 14px;
+        gap: 16px;
     }
 
-    .reconciliation-header,
-    .reconciliation-toolbar,
-    .table-container {
-        border-radius: 14px;
+    .cr-card {
+        border-radius: 16px;
+        background: var(--mud-palette-surface);
+        border-color: var(--mud-palette-lines-default);
     }
 
-    .reconciliation-header {
-        padding: 18px 20px;
+    /* ---------- Header ---------- */
+
+    .cr-header {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 16px;
+        flex-wrap: wrap;
+        padding: 4px 2px 0;
     }
 
-    .header-content {
+    .cr-header-main {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        min-width: 0;
+    }
+
+    .cr-header-avatar {
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        box-shadow: 0 10px 22px -8px color-mix(in srgb, var(--mud-palette-primary) 55%, transparent);
+    }
+
+    .cr-title {
+        font-weight: 800;
+        line-height: 1.3;
+    }
+
+    .cr-header-action {
+        min-height: 44px;
+        border-radius: 12px;
+        font-weight: 700;
+        box-shadow: 0 10px 22px -10px color-mix(in srgb, var(--mud-palette-primary) 60%, transparent);
+    }
+
+    .cr-refresh {
+        border-radius: 12px;
+    }
+
+    /* ---------- Stat tiles ---------- */
+
+    .cb-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 12px;
+    }
+
+    .cb-stat {
         display: flex;
         align-items: center;
         gap: 14px;
-        min-width: 0;
+        padding: 16px 18px;
+        border-radius: 16px;
+        background: var(--mud-palette-surface);
+        border: 1px solid var(--mud-palette-lines-default);
+        transition: box-shadow .2s ease, transform .2s ease, border-color .2s ease;
     }
 
-    .header-text {
-        min-width: 0;
-    }
-
-    .header-title {
-        font-weight: 800;
-        margin-bottom: 3px;
-    }
-
-    .reconciliation-toolbar {
-        padding: 12px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-    }
-
-    .search-field {
-        flex: 1;
-        min-width: 0;
-    }
-
-    .result-information {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-    }
-
-    .result-title {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-    }
-
-        .result-title .mud-typography {
-            font-weight: 700;
+        .cb-stat:hover {
+            transform: translateY(-2px);
+            border-color: color-mix(in srgb, var(--mud-palette-primary) 35%, var(--mud-palette-lines-default));
+            box-shadow: 0 12px 24px -14px color-mix(in srgb, var(--mud-palette-dark) 40%, transparent);
         }
 
-    .state-panel {
-        min-height: 280px;
-        padding: 32px 20px;
+    .cb-stat-icon {
+        width: 46px;
+        height: 46px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 14px;
+    }
+
+    .cb-tone-primary {
+        color: var(--mud-palette-primary);
+        background: color-mix(in srgb, var(--mud-palette-primary) 13%, transparent);
+    }
+
+    .cb-tone-success {
+        color: var(--mud-palette-success);
+        background: color-mix(in srgb, var(--mud-palette-success) 13%, transparent);
+    }
+
+    .cb-tone-error {
+        color: var(--mud-palette-error);
+        background: color-mix(in srgb, var(--mud-palette-error) 13%, transparent);
+    }
+
+    .cb-tone-info {
+        color: var(--mud-palette-info);
+        background: color-mix(in srgb, var(--mud-palette-info) 13%, transparent);
+    }
+
+    .cb-tone-warning {
+        color: var(--mud-palette-warning);
+        background: color-mix(in srgb, var(--mud-palette-warning) 16%, transparent);
+    }
+
+    .cb-stat-body {
+        min-width: 0;
+    }
+
+    .cb-stat-label {
+        display: block;
+        color: var(--mud-palette-text-secondary);
+    }
+
+    .cb-stat-value {
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.35;
+    }
+
+    /* ---------- Toolbar ---------- */
+
+    .cr-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 12px;
+    }
+
+    .cr-toolbar-main {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .cr-search {
+        flex: 1 1 280px;
+        min-width: 220px;
+    }
+
+    .cr-filter {
+        flex: 0 1 210px;
+        min-width: 160px;
+    }
+
+    .cr-toolbar .mud-input-control {
+        margin-top: 0;
+    }
+
+    .cr-toolbar .mud-button-root {
+        border-radius: 12px;
+    }
+
+        .cr-toolbar .mud-button-root:not(.mud-icon-button) {
+            min-height: 40px;
+        }
+
+    .cr-count {
+        font-weight: 700;
+    }
+
+    /* ---------- Table ---------- */
+
+    .cr-table-card {
+        overflow: hidden;
+    }
+
+    .cr-table {
+        background: transparent;
+        box-shadow: none;
+    }
+
+        .cr-table .mud-table-head .mud-table-cell {
+            white-space: nowrap;
+            font-size: .78rem;
+            font-weight: 700;
+            color: var(--mud-palette-text-secondary);
+            background: color-mix(in srgb, var(--mud-palette-text-primary) 4%, var(--mud-palette-surface));
+            border-bottom: 1px solid var(--mud-palette-lines-default);
+            padding: 12px 14px;
+        }
+
+        .cr-table .mud-table-body .mud-table-cell {
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--mud-palette-table-lines);
+            vertical-align: middle;
+        }
+
+        .cr-table .mud-table-body .mud-table-row:last-child .mud-table-cell {
+            border-bottom: none;
+        }
+
+    .cr-col-number {
+        width: 56px;
+    }
+
+    .cr-col-actions {
+        width: 120px;
+    }
+
+    .cr-row-number {
+        color: var(--mud-palette-text-secondary);
+        font-weight: 600;
+    }
+
+    .cr-actions-cell {
+        white-space: nowrap;
+    }
+
+        .cr-actions-cell .mud-button-root,
+        .cr-actions-cell .mud-icon-button {
+            border-radius: 10px;
+        }
+
+        .cr-actions-cell .mud-tooltip-root + .mud-tooltip-root {
+            margin-inline-start: 6px;
+        }
+
+    .cr-cell-flex {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+    }
+
+    .cr-mini-avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        flex-shrink: 0;
+    }
+
+    .cr-name {
+        font-weight: 700;
+        line-height: 1.4;
+    }
+
+    .cr-name-wrap {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    .cr-desc {
+        max-width: 280px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .cr-mono {
+        font-family: Consolas, "Cascadia Mono", monospace;
+        font-size: .83rem;
+        color: var(--mud-palette-text-secondary);
+        white-space: nowrap;
+    }
+
+    .cr-amount {
+        display: inline-block;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+        .cr-amount.cr-in,
+        .cr-amount.cr-out {
+            padding: 2px 10px;
+            border-radius: 8px;
+        }
+
+    .cr-in {
+        color: var(--mud-palette-success);
+    }
+
+    .cr-out {
+        color: var(--mud-palette-error);
+    }
+
+    .cr-amount.cr-in {
+        background: color-mix(in srgb, var(--mud-palette-success) 11%, transparent);
+    }
+
+    .cr-amount.cr-out {
+        background: color-mix(in srgb, var(--mud-palette-error) 11%, transparent);
+    }
+
+    .cr-note {
+        max-width: 260px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .cr-currency-code {
+        margin-inline-start: 4px;
+        font-size: .75rem;
+        font-weight: 700;
+        color: var(--mud-palette-text-secondary);
+    }
+
+    .cr-empty {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        padding: 44px 16px;
+        text-align: center;
+    }
+
+        .cr-empty .mud-avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 20px;
+            margin-bottom: 8px;
+        }
+
+    /* ---------- Pagination ---------- */
+
+    .cr-pagination {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 10px 14px;
+        border-radius: 16px;
+        border: 1px solid var(--mud-palette-lines-default);
+        background: var(--mud-palette-surface);
+    }
+
+    .cr-pagination {
+        justify-content: space-between;
+    }
+
+    .cr-state {
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 12px;
-        border-radius: 14px;
+        gap: 10px;
+        min-height: 280px;
+        padding: 40px 24px;
         text-align: center;
+        border-style: dashed;
     }
 
-    .table-container {
-        overflow: hidden;
+    .cr-state-avatar {
+        width: 72px;
+        height: 72px;
+        border-radius: 22px;
     }
 
-    .table-scroll {
-        width: 100%;
-        overflow-x: auto;
+    .cr-section-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
     }
 
-    .reconciliation-table {
-        min-width: 750px;
-        width: 100%;
-    }
-
-        .reconciliation-table ::deep .mud-table-head {
-            background: var(--mud-palette-background-grey);
-        }
-
-            .reconciliation-table ::deep .mud-table-head th {
-                font-weight: 700;
-                white-space: nowrap;
-                padding: 14px 12px;
-            }
-
-        .reconciliation-table ::deep .mud-table-cell {
-            padding: 13px 12px;
-            vertical-align: middle;
-        }
-
-    .cashbox-name-cell {
+    .cr-section-title {
         display: flex;
         align-items: center;
         gap: 10px;
     }
 
-    .cashbox-name {
-        font-weight: 700;
-    }
+        .cr-section-title .mud-typography {
+            font-weight: 700;
+        }
 
-    .balance-amount {
-        display: inline-block;
-        direction: ltr;
-        white-space: nowrap;
-        font-weight: 900;
-        font-size: 0.95rem;
-        color: var(--mud-palette-primary);
-    }
-
-    .table-footer {
-        padding: 12px 16px;
-        border-top: 1px solid var(--mud-palette-divider);
-    }
-
-    .pagination-container {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 18px;
-        padding: 8px 0 16px;
+    /* The only scroll container: bars appear only when needed.
+           direction:ltr puts the vertical scrollbar on the RIGHT side. */
+    .cr-table-scroll {
+        width: 100%;
+        max-height: min(72vh, 680px);
+        overflow: auto;
         direction: ltr;
     }
 
-    @@media (max-width: 768px) {
-        .reconciliation-page {
-            padding: 12px;
-            gap: 12px;
-        }
-
-        .reconciliation-header {
-            align-items: stretch;
-            flex-direction: column;
-            padding: 15px;
-        }
-
-            .reconciliation-header > button {
-                width: 100%;
-            }
-
-        .reconciliation-toolbar {
-            align-items: stretch;
-            flex-direction: column;
-        }
-
-        .pagination-container {
-            flex-direction: column;
-            gap: 8px;
-        }
+    .cr-table {
+        direction: rtl;
+        min-width: 100%;
     }
 
-    @@media (max-width: 420px) {
-        .reconciliation-page {
-            padding: 8px;
+        .cr-table .mud-table-container {
+            overflow: visible;
         }
 
-        .reconciliation-header {
+        .cr-table .mud-table-head .mud-table-cell {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+        }
+
+    .cr-table-footer {
+        padding: 12px 18px;
+        border-top: 1px solid var(--mud-palette-lines-default);
+        background: color-mix(in srgb, var(--mud-palette-text-primary) 2.5%, var(--mud-palette-surface));
+    }
+
+    /* ---------- Responsive ---------- */
+
+    @@media (max-width: 700px) {
+        .cr-page, .mud-container.cr-page {
             padding: 12px;
+        }
+
+        .cr-header {
+            align-items: stretch;
+        }
+
+        .cr-header-main {
+            width: 100%;
+        }
+
+        .cr-refresh {
+            width: 100%;
+        }
+
+        .cr-pagination {
+            justify-content: center;
+        }
+
+        .cb-stats {
+            grid-template-columns: 1fr;
+        }
+
+        .cb-stat {
+            padding: 14px;
         }
     }
 </style>
@@ -440,6 +784,8 @@
     private List<CashBoxBalanceRow> _allRows = new();
     private List<CashBoxBalanceRow> _filteredRows = new();
     private List<CashBoxBalanceRow> _pagedRows = new();
+    private List<CashBoxDto> _cashBoxes = new();
+
 
     // SEARCH
     private string _searchText = string.Empty;
@@ -472,6 +818,7 @@
             _pagedRows.Clear();
 
             var cashBoxes = await CashBoxService.GetAllAsync();
+            _cashBoxes = cashBoxes;
 
             var rows = new List<CashBoxBalanceRow>();
 
@@ -616,3 +963,4 @@
         return Task.CompletedTask;
     }
 }
+

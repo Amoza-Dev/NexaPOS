@@ -19,9 +19,9 @@ public class ExchangeRateHistoryService
         _contextFactory = contextFactory;
     }
 
-    // =========================================================
+    // =====================================================
     // GET ALL
-    // =========================================================
+    // =====================================================
 
     public async Task<List<ExchangeRateHistoryDto>> GetAllAsync()
     {
@@ -35,23 +35,10 @@ public class ExchangeRateHistoryService
             .Select(h => new ExchangeRateHistoryDto
             {
                 Id = h.Id,
-
                 ExchangeRateId = h.ExchangeRateId,
-
-                FromCurrencyCode = context.Currencies
-                    .Where(c => c.Id == h.FromCurrencyId)
-                    .Select(c => c.Code)
-                    .FirstOrDefault() ?? string.Empty,
-
-                ToCurrencyCode = context.Currencies
-                    .Where(c => c.Id == h.ToCurrencyId)
-                    .Select(c => c.Code)
-                    .FirstOrDefault() ?? string.Empty,
-
+                CurrencyCode = h.ExchangeRate.Currency.Code,
                 OldRate = h.OldRate,
-
                 NewRate = h.NewRate,
-
                 ChangedAt = h.CreatedAt,
 
                 UserName = context.Users
@@ -66,9 +53,9 @@ public class ExchangeRateHistoryService
             .ToListAsync();
     }
 
-    // =========================================================
+    // =====================================================
     // GET BY EXCHANGE RATE ID
-    // =========================================================
+    // =====================================================
 
     public async Task<List<ExchangeRateHistoryDto>>
         GetByExchangeRateIdAsync(Guid exchangeRateId)
@@ -85,23 +72,10 @@ public class ExchangeRateHistoryService
             .Select(h => new ExchangeRateHistoryDto
             {
                 Id = h.Id,
-
                 ExchangeRateId = h.ExchangeRateId,
-
-                FromCurrencyCode = context.Currencies
-                    .Where(c => c.Id == h.FromCurrencyId)
-                    .Select(c => c.Code)
-                    .FirstOrDefault() ?? string.Empty,
-
-                ToCurrencyCode = context.Currencies
-                    .Where(c => c.Id == h.ToCurrencyId)
-                    .Select(c => c.Code)
-                    .FirstOrDefault() ?? string.Empty,
-
+                CurrencyCode = h.ExchangeRate.Currency.Code,
                 OldRate = h.OldRate,
-
                 NewRate = h.NewRate,
-
                 ChangedAt = h.CreatedAt,
 
                 UserName = context.Users
@@ -116,82 +90,54 @@ public class ExchangeRateHistoryService
             .ToListAsync();
     }
 
-    // =========================================================
+    // =====================================================
     // ADD HISTORY
-    // =========================================================
+    // =====================================================
 
     public async Task AddAsync(
         CreateExchangeRateHistoryDto dto)
     {
         if (dto.ExchangeRateId == Guid.Empty)
-        {
             throw new InvalidOperationException(
                 "ناسنامەی نرخی گۆڕینەوە دروست نییە.");
-        }
 
-        // OldRate can be zero for the initial history record.
-        if (dto.OldRate < 0)
-        {
+        if (dto.OldRate <= 0)
             throw new InvalidOperationException(
-                "نرخی کۆن نابێت لە سفر کەمتر بێت.");
-        }
+                "نرخی کۆن دەبێت گەورەتر بێت لە سفر.");
 
         if (dto.NewRate <= 0)
-        {
             throw new InvalidOperationException(
                 "نرخی نوێ دەبێت گەورەتر بێت لە سفر.");
-        }
 
         await using var context =
             await _contextFactory.CreateDbContextAsync();
 
-        // -----------------------------------------------------
-        // Get Exchange Rate
-        // -----------------------------------------------------
-
         var exchangeRate = await context.ExchangeRates
-            .AsNoTracking()
-            .Where(x =>
+            .Include(x => x.Currency)
+            .FirstOrDefaultAsync(x =>
                 x.Id == dto.ExchangeRateId &&
-                !x.IsDeleted)
-            .Select(x => new
-            {
-                x.Id,
-                x.FromCurrencyId,
-                x.ToCurrencyId
-            })
-            .FirstOrDefaultAsync();
+                !x.IsDeleted);
 
         if (exchangeRate == null)
-        {
             throw new KeyNotFoundException(
                 "نرخی گۆڕینەوە نەدۆزرایەوە.");
-        }
 
-        // -----------------------------------------------------
-        // Create History
-        // -----------------------------------------------------
+        if (exchangeRate.Currency.IsBaseCurrency)
+            throw new InvalidOperationException(
+                "دراوی بنەڕەت نرخی ئاڵوگۆڕی نییە.");
 
         var history = new ExchangeRateHistory
         {
-            ExchangeRateId = exchangeRate.Id,
-
-            FromCurrencyId = exchangeRate.FromCurrencyId,
-
-            ToCurrencyId = exchangeRate.ToCurrencyId,
-
+            Id = Guid.NewGuid(),
+            ExchangeRateId = dto.ExchangeRateId,
             OldRate = dto.OldRate,
-
             NewRate = dto.NewRate,
-
-            Note = dto.Note
+            Note = string.IsNullOrWhiteSpace(dto.Note)
+                ? null
+                : dto.Note.Trim()
         };
 
         context.ExchangeRateHistories.Add(history);
-
-        // -----------------------------------------------------
-        // Save
-        // -----------------------------------------------------
 
         await context.SaveChangesAsync();
     }

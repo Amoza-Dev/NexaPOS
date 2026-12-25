@@ -1,0 +1,431 @@
+﻿@using MudBlazor
+@using NexaPOS.Domain.Enums
+
+@inject ISnackbar Snackbar
+
+<MudRTLProvider RightToLeft="true">
+
+    <MudDialog>
+
+        <TitleContent>
+            <div class="cfd-header">
+
+                <MudAvatar Color="Color.Primary"
+                           Variant="Variant.Filled"
+                           Size="Size.Medium">
+
+                    <MudIcon Icon="@Icons.Material.Filled.FilterAlt"
+                             Size="Size.Small" />
+
+                </MudAvatar>
+
+                <div class="cfd-heading">
+
+                    <MudText Typo="Typo.subtitle1"
+                             Class="font-weight-bold">
+                        فلتەری مامەڵەکانی خەزێنە
+                    </MudText>
+
+                    <MudText Typo="Typo.caption"
+                             Color="Color.Secondary">
+                        فلتەرکردنی مامەڵە داراییەکانی خەزێنە
+                    </MudText>
+
+                </div>
+
+            </div>
+        </TitleContent>
+
+        <DialogContent>
+
+            <div class="cfd-content">
+
+                <div class="cfd-section">
+
+                    <div class="cfd-section-head">
+                        <MudIcon Icon="@Icons.Material.Filled.Event" Size="Size.Small" />
+                        <MudText Typo="Typo.subtitle2">ماوەی بەروار</MudText>
+                    </div>
+
+                    <MudStack Spacing="3">
+
+                        <MudGrid Spacing="2">
+
+                            <MudItem xs="12" sm="6">
+
+                                <MudDatePicker Label="لە بەرواری"
+                                               Variant="Variant.Outlined"
+                                               Margin="Margin.Dense"
+                                               DateFormat="yyyy/MM/dd"
+                                               @bind-Date="_fromDate"
+                                               Clearable="true"
+                                               Adornment="Adornment.Start"
+                                               AdornmentIcon="@Icons.Material.Filled.Event" />
+
+                            </MudItem>
+
+                            <MudItem xs="12" sm="6">
+
+                                <MudDatePicker Label="تا بەرواری"
+                                               Variant="Variant.Outlined"
+                                               Margin="Margin.Dense"
+                                               DateFormat="yyyy/MM/dd"
+                                               @bind-Date="_toDate"
+                                               Clearable="true"
+                                               Adornment="Adornment.Start"
+                                               AdornmentIcon="@Icons.Material.Filled.Event" />
+
+                            </MudItem>
+
+                        </MudGrid>
+
+
+                    </MudStack>
+
+                </div>
+
+                <div class="cfd-section">
+
+                    <div class="cfd-section-head">
+                        <MudIcon Icon="@Icons.Material.Filled.SwapHoriz" Size="Size.Small" />
+                        <MudText Typo="Typo.subtitle2">جۆری مامەڵە</MudText>
+                    </div>
+
+                    <MudStack Spacing="3">
+
+                        <MudSelect T="CashBoxTransactionType?"
+                                   Label="جۆری مامەڵە"
+                                   Variant="Variant.Outlined"
+                                   Margin="Margin.Dense"
+                                   Dense="true"
+                                   @bind-Value="_transactionType"
+                                   Adornment="Adornment.Start"
+                                   AdornmentIcon="@Icons.Material.Filled.SwapHoriz"
+                                   AnchorOrigin="Origin.BottomCenter"
+                                   Clearable="true">
+
+                            <MudSelectItem T="CashBoxTransactionType?"
+                                           Value="@((CashBoxTransactionType?)null)">
+                                هەموو جۆرەکان
+                            </MudSelectItem>
+
+                            <MudSelectItem T="CashBoxTransactionType?"
+                                           Value="@CashBoxTransactionType.OpeningBalance">
+                                بڕی سەرەتایی
+                            </MudSelectItem>
+
+                            <MudSelectItem T="CashBoxTransactionType?"
+                                           Value="@CashBoxTransactionType.CashIn">
+                                پارەی هاتوو
+                            </MudSelectItem>
+
+                            <MudSelectItem T="CashBoxTransactionType?"
+                                           Value="@CashBoxTransactionType.CashOut">
+                                پارەی دەرچوو
+                            </MudSelectItem>
+
+                            <MudSelectItem T="CashBoxTransactionType?"
+                                           Value="@CashBoxTransactionType.Sales">
+                                فرۆشتن
+                            </MudSelectItem>
+
+                            <MudSelectItem T="CashBoxTransactionType?"
+                                           Value="@CashBoxTransactionType.PurchasePayment">
+                                پارەدانی کڕین
+                            </MudSelectItem>
+
+                            <MudSelectItem T="CashBoxTransactionType?"
+                                           Value="@CashBoxTransactionType.Expense">
+                                خەرجی
+                            </MudSelectItem>
+
+                            <MudSelectItem T="CashBoxTransactionType?"
+                                           Value="@CashBoxTransactionType.TransferIn">
+                                گواستنەوەی هاتوو
+                            </MudSelectItem>
+
+                            <MudSelectItem T="CashBoxTransactionType?"
+                                           Value="@CashBoxTransactionType.TransferOut">
+                                گواستنەوەی دەرچوو
+                            </MudSelectItem>
+
+                            <MudSelectItem T="CashBoxTransactionType?"
+                                           Value="@CashBoxTransactionType.CustomerPayment">
+                                پارەی وەرگیراو لە کڕیار
+                            </MudSelectItem>
+
+                            <MudSelectItem T="CashBoxTransactionType?"
+                                           Value="@CashBoxTransactionType.CustomerRefund">
+                                گەڕاندنەوەی پارە بۆ کڕیار
+                            </MudSelectItem>
+
+                        </MudSelect>
+
+
+                    </MudStack>
+
+                </div>
+
+            </div>
+
+        </DialogContent>
+
+        <DialogActions>
+
+            <div class="cfd-actions">
+
+                <MudButton Variant="Variant.Text"
+                           Color="Color.Default"
+                           OnClick="Cancel">
+                    داخستن
+                </MudButton>
+
+                <MudSpacer />
+
+                <MudButton Variant="Variant.Outlined"
+                           Color="Color.Error"
+                           StartIcon="@Icons.Material.Filled.Clear"
+                           OnClick="ClearFilters">
+                    پاککردنەوە
+                </MudButton>
+
+                <MudButton Variant="Variant.Filled"
+                           Color="Color.Primary"
+                           StartIcon="@Icons.Material.Filled.FilterAlt"
+                           OnClick="ApplyFilters">
+                    پیشاندان
+                </MudButton>
+
+            </div>
+
+        </DialogActions>
+
+    </MudDialog>
+
+</MudRTLProvider>
+
+<style>
+
+    /* =========================================================
+           CASHBOX FILTER DIALOG - dialog visual layer (prefix: cfd-)
+           Theme-aware: colors come from the MudBlazor palette.
+           ========================================================= */
+
+    /* ---------- Header ---------- */
+
+    .cfd-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        direction: rtl;
+    }
+
+        .cfd-header .mud-avatar.mud-avatar-filled {
+            width: 42px;
+            height: 42px;
+            flex-shrink: 0;
+            border-radius: 12px;
+            box-shadow: none;
+            color: var(--mud-palette-primary) !important;
+            background: color-mix(in srgb, var(--mud-palette-primary) 12%, transparent) !important;
+        }
+
+    .cfd-heading {
+        min-width: 0;
+        text-align: start;
+    }
+
+        .cfd-heading .mud-typography-h6,
+        .cfd-heading .mud-typography-subtitle1 {
+            font-weight: 800;
+            line-height: 1.4;
+        }
+
+    /* ---------- Content ---------- */
+
+    .cfd-form,
+    .cfd-content {
+        direction: rtl;
+        padding: 4px 0 0;
+    }
+
+        .cfd-form.mud-paper {
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            padding: 4px 0 0;
+        }
+
+    /* sections: no nested cards, only a hairline between them */
+    .cfd-section + .cfd-section {
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid var(--mud-palette-lines-default);
+    }
+
+    .cfd-section-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 14px;
+    }
+
+        .cfd-section-head > .mud-icon-root:first-child {
+            font-size: 1.15rem;
+            color: var(--mud-palette-primary);
+        }
+
+        .cfd-section-head .mud-typography {
+            font-size: .9rem;
+            font-weight: 700;
+            color: var(--mud-palette-text-primary);
+        }
+
+    .cfd-section .mud-alert,
+    .cfd-note {
+        border-radius: 10px;
+    }
+
+    .cfd-note {
+        margin-top: 12px;
+    }
+
+    /* ---------- Actions (same footer in every dialog) ---------- */
+
+    .cfd-actions {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        direction: rtl;
+    }
+
+        .cfd-actions .mud-button-root {
+            min-height: 40px;
+            padding-inline: 18px;
+            border-radius: 10px;
+            font-weight: 700;
+        }
+
+    .cfd-save {
+        min-width: 170px;
+    }
+
+    @@media (max-width: 600px) {
+        .cfd-actions {
+            flex-direction: column-reverse;
+            align-items: stretch;
+        }
+
+            .cfd-actions .mud-button-root {
+                width: 100%;
+            }
+
+            .cfd-actions .mud-spacer {
+                display: none;
+            }
+    }
+
+</style>
+
+@code {
+
+    // PARAMETERS
+
+    [CascadingParameter]
+    private IMudDialogInstance MudDialog { get; set; } = default!;
+
+    [Parameter]
+    public DateTime? FromDate { get; set; }
+
+    [Parameter]
+    public DateTime? ToDate { get; set; }
+
+    [Parameter]
+    public CashBoxTransactionType? TransactionType { get; set; }
+
+
+    // FILTER VALUES
+
+    private DateTime? _fromDate;
+
+    private DateTime? _toDate;
+
+    private CashBoxTransactionType? _transactionType;
+
+
+    // INITIALIZE
+
+    protected override void OnInitialized()
+    {
+        _fromDate = FromDate;
+        _toDate = ToDate;
+        _transactionType = TransactionType;
+    }
+
+
+    // APPLY FILTERS
+
+    private void ApplyFilters()
+    {
+        if (_fromDate.HasValue &&
+            _toDate.HasValue &&
+            _fromDate.Value.Date > _toDate.Value.Date)
+        {
+            Snackbar.Add(
+                "بەرواری دەستپێک نابێت لە بەرواری کۆتایی گەورەتر بێت.",
+                Severity.Warning);
+
+            return;
+        }
+
+        MudDialog.Close(
+            DialogResult.Ok(
+                new CashBoxFilterResult
+                {
+                    FromDate = _fromDate,
+                    ToDate = _toDate,
+                    TransactionType = _transactionType
+                }));
+    }
+
+
+    // CLEAR FILTERS
+
+    private void ClearFilters()
+    {
+        _fromDate = null;
+        _toDate = null;
+        _transactionType = null;
+
+        MudDialog.Close(
+            DialogResult.Ok(
+                new CashBoxFilterResult
+                {
+                    FromDate = null,
+                    ToDate = null,
+                    TransactionType = null
+                }));
+    }
+
+
+    // CANCEL
+
+    private void Cancel()
+    {
+        MudDialog.Cancel();
+    }
+
+
+    // FILTER RESULT
+
+    public sealed class CashBoxFilterResult
+    {
+        public DateTime? FromDate { get; set; }
+
+        public DateTime? ToDate { get; set; }
+
+        public CashBoxTransactionType? TransactionType { get; set; }
+    }
+
+}

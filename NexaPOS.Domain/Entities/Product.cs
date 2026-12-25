@@ -14,6 +14,7 @@ public class Product : AuditableEntity
     public bool IsActive { get; set; } = true;
     public decimal MinimumStock { get; set; } = 0;
 
+    public string? MainImagePath { get; set; }
     public virtual ICollection<ProductUnit> ProductUnits { get; set; } = new List<ProductUnit>();
     public virtual ICollection<ProductBarcode> ProductBarcodes { get; set; } = new List<ProductBarcode>();
 }

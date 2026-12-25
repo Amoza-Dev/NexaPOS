@@ -1,6 +1,7 @@
 ﻿@using MudBlazor
 @using NexaPOS.Web.Theme
 @using Microsoft.JSInterop
+
 @inject NexaThemeState ThemeState
 @inject IJSRuntime JS
 
@@ -38,6 +39,8 @@
     <Routes @rendermode="InteractiveServer" />
 
     <ReconnectModal />
+
+    <script src="@Assets["js/infinite-scroll.js"]"></script>
 
     <script src="@Assets["_framework/blazor.web.js"]"></script>
 

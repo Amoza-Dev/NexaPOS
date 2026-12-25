@@ -6,9 +6,9 @@ public class CreateFinancialTransactionDto
 {
     public Guid AccountId { get; set; }
 
-    public Guid CurrencyId { get; set; }
+    public Guid OriginalCurrencyId { get; set; }
 
-    public decimal Amount { get; set; }
+    public decimal OriginalAmount { get; set; }
 
     public decimal ExchangeRate { get; set; }
 

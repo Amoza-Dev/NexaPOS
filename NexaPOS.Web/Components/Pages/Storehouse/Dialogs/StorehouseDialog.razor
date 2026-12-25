@@ -13,50 +13,36 @@
 
     <MudDialog>
 
-        <!-- ========================================================= -->
-        <!-- HEADER                                                    -->
-        <!-- ========================================================= -->
+        @* HEADER *@
 
         <TitleContent>
 
-            <div class="storehouse-dialog-title">
+            <div class="shd-header">
 
-                <MudText Typo="Typo.h6"
-                         Class="font-weight-bold">
+                <div class="shd-header-icon">
+                    <MudIcon Icon="@Icons.Material.Filled.Warehouse" Size="Size.Small" />
+                </div>
 
-                    @(_isEditMode
-                        ? "دەستکاریکردنی کۆگا"
-                        : "زیادکردنی کۆگای نوێ")
-
-                </MudText>
-
-                <MudText Typo="Typo.caption"
-                         Color="Color.Secondary">
-
-                    @(_isEditMode
-                        ? "نوێکردنەوەی زانیارییەکانی کۆگا"
-                        : "دروستکردن و زیادکردنی کۆگایەکی نوێ بۆ سیستەم")
-
-                </MudText>
+                <div class="shd-heading">
+                    <MudText Typo="Typo.h6" Class="shd-title">
+                        @(_isEditMode ? "دەستکاریکردنی کۆگا" : "زیادکردنی کۆگای نوێ")
+                    </MudText>
+                    <MudText Typo="Typo.caption" Color="Color.Secondary">
+                        @(_isEditMode ? "نوێکردنەوەی زانیارییەکانی کۆگا" : "دروستکردن و زیادکردنی کۆگایەکی نوێ بۆ سیستەم")
+                    </MudText>
+                </div>
 
             </div>
 
         </TitleContent>
 
-
-        <!-- ========================================================= -->
-        <!-- CONTENT                                                    -->
-        <!-- ========================================================= -->
+        @* CONTENT *@
 
         <DialogContent>
 
-            <MudPaper Class="storehouse-form"
-                      Elevation="0"
-                      Outlined="true">
+            <div class="shd-form">
 
-                <!-- ================================================= -->
-                <!-- Storehouse Name                                   -->
-                <!-- ================================================= -->
+                @* Storehouse Name *@
 
                 <MudTextField @bind-Value="model.Name"
                               Label="ناوی کۆگا"
@@ -70,10 +56,7 @@
                               MaxLength="200"
                               Disabled="@_isProcessing" />
 
-
-                <!-- ================================================= -->
-                <!-- Description                                       -->
-                <!-- ================================================= -->
+                @* Description *@
 
                 <MudTextField @bind-Value="model.Description"
                               Label="وەسف"
@@ -86,10 +69,7 @@
                               Lines="3"
                               Disabled="@_isProcessing" />
 
-
-                <!-- ================================================= -->
-                <!-- Manager                                           -->
-                <!-- ================================================= -->
+                @* Manager *@
 
                 <MudTextField @bind-Value="model.ManagerName"
                               Label="ناوی بەڕێوەبەر"
@@ -101,10 +81,7 @@
                               MaxLength="200"
                               Disabled="@_isProcessing" />
 
-
-                <!-- ================================================= -->
-                <!-- Branch -->
-                <!-- ================================================= -->
+                @* Branch *@
                 @if (!_isAdmin || branches.Count <= 1)
                 {
                     <MudTextField Value="@(_isAdmin && branches.Count == 1 ? branches.First().Name : "لقی ئێستا")"
@@ -145,10 +122,7 @@
                     </MudSelect>
                 }
 
-
-                <!-- ================================================= -->
-                <!-- Branch Scope Information                          -->
-                <!-- ================================================= -->
+                @* Branch Scope Information *@
 
                 @if (_isAdmin &&
                     !CurrentBranchContext.IsAllBranches &&
@@ -181,16 +155,11 @@
                     </MudText>
                 }
 
+                @* Active Status *@
 
-                <!-- ================================================= -->
-                <!-- Active Status                                     -->
-                <!-- ================================================= -->
+                <div class="shd-toggle">
 
-                <MudPaper Class="storehouse-status-box"
-                          Elevation="0"
-                          Outlined="true">
-
-                    <div class="storehouse-status-content">
+                    <div class="shd-toggle-row">
 
                         <div>
 
@@ -221,18 +190,13 @@
 
                     </div>
 
-                </MudPaper>
+                </div>
 
+                @* Default Storehouse *@
 
-                <!-- ================================================= -->
-                <!-- Default Storehouse                                -->
-                <!-- ================================================= -->
+                <div class="shd-toggle">
 
-                <MudPaper Class="storehouse-status-box"
-                          Elevation="0"
-                          Outlined="true">
-
-                    <div class="storehouse-status-content">
+                    <div class="shd-toggle-row">
 
                         <div>
 
@@ -263,24 +227,40 @@
 
                     </div>
 
-                </MudPaper>
+                </div>
 
+                @* Save *@
 
-                <!-- ================================================= -->
-                <!-- Save                                               -->
-                <!-- ================================================= -->
+            </div>
+
+        </DialogContent>
+
+        @* ACTIONS *@
+
+        <DialogActions>
+            <div class="shd-actions">
+
+                <MudButton Color="Color.Default"
+                           Variant="Variant.Text"
+                           Disabled="@_isProcessing"
+                           OnClick="Close">
+
+                    داخستن
+
+                </MudButton>
+
+                <MudSpacer />
 
                 <MudButton Color="Color.Primary"
                            Variant="Variant.Filled"
-                           FullWidth="true"
                            Disabled="@(_isProcessing ||
                                       _isLoadingBranches ||
                                       !model.BranchId.HasValue)"
                            StartIcon="@(_isEditMode
                                ? Icons.Material.Filled.Save
-                               : Icons.Material.Filled.Add)"
+                           : Icons.Material.Filled.Add)"
                            OnClick="SaveStorehouse"
-                           Class="storehouse-save-button">
+                           Class="shd-save">
 
                     @if (_isProcessing)
                     {
@@ -303,26 +283,7 @@
 
                 </MudButton>
 
-            </MudPaper>
-
-        </DialogContent>
-
-
-        <!-- ========================================================= -->
-        <!-- ACTIONS                                                    -->
-        <!-- ========================================================= -->
-
-        <DialogActions>
-
-            <MudButton Color="Color.Default"
-                       Variant="Variant.Text"
-                       Disabled="@_isProcessing"
-                       OnClick="Close">
-
-                داخستن
-
-            </MudButton>
-
+            </div>
         </DialogActions>
 
     </MudDialog>
@@ -332,42 +293,118 @@
 
 <style>
 
-    .storehouse-dialog-title {
-        width: 100%;
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 2px;
-        direction: rtl;
-        text-align: right;
-    }
+    /* =========================================================
+           STOREHOUSE DIALOG - dialog visual layer (prefix: shd-)
+           Theme-aware: colors come from the MudBlazor palette.
+           ========================================================= */
 
-    .storehouse-form {
-        display: flex;
-        flex-direction: column;
-        gap: 14px;
-        padding: 16px;
-        border-radius: 12px;
-    }
-
-    .storehouse-status-box {
-        padding: 12px 14px;
-        border-radius: 10px;
-    }
-
-    .storehouse-status-content {
+    .shd-header {
         display: flex;
         align-items: center;
         gap: 12px;
         direction: rtl;
     }
 
-    .storehouse-save-button {
-        min-height: 42px;
-        border-radius: 9px;
-        margin-top: 4px;
+        .shd-header-icon,
+        .shd-header .mud-avatar.mud-avatar-filled {
+            width: 42px;
+            height: 42px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            box-shadow: none;
+            color: var(--mud-palette-primary) !important;
+            background: color-mix(in srgb, var(--mud-palette-primary) 12%, transparent) !important;
+        }
+
+    .shd-heading {
+        min-width: 0;
+        text-align: start;
     }
 
+    .shd-title {
+        font-weight: 800;
+        line-height: 1.4;
+    }
+
+    .shd-form {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        direction: rtl;
+        padding: 4px 0 0;
+    }
+
+        .shd-form .mud-form {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .shd-form .mud-input-control {
+            margin-top: 0;
+        }
+
+        .shd-form .mud-alert {
+            border-radius: 10px;
+        }
+
+    .shd-note {
+        margin: 0;
+        padding: 8px 12px;
+        border-radius: 10px;
+        color: var(--mud-palette-text-secondary);
+        background: color-mix(in srgb, var(--mud-palette-info) 8%, transparent);
+    }
+
+    .shd-toggle {
+        padding: 10px 14px;
+        border: 1px solid var(--mud-palette-lines-default);
+        border-radius: 10px;
+    }
+
+    .shd-toggle-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .shd-actions {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        direction: rtl;
+    }
+
+        .shd-actions .mud-button-root {
+            min-height: 40px;
+            padding-inline: 18px;
+            border-radius: 10px;
+            font-weight: 700;
+        }
+
+    .shd-save {
+        min-width: 170px;
+    }
+
+    @@media (max-width: 600px) {
+        .shd-actions {
+            flex-direction: column-reverse;
+            align-items: stretch;
+        }
+
+            .shd-actions .mud-button-root {
+                width: 100%;
+            }
+
+            .shd-actions .mud-spacer {
+                display: none;
+            }
+    }
 </style>
 
 
@@ -935,5 +972,3 @@
     }
 
 }
-
-

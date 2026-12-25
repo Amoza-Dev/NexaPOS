@@ -1,4 +1,4 @@
-﻿
+
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using NexaPOS.Domain.Entities.CashBoxEntities;
@@ -31,7 +31,7 @@ namespace NexaPOS.Infrastructure.Persistence.Configurations.CashBoxes
                 .HasPrecision(18, 4);
 
             builder.Property(x => x.ExchangeRate)
-                .HasPrecision(18, 8);
+                .HasPrecision(28, 12);
 
             builder.Property(x => x.TransactionDate)
                 .IsRequired();

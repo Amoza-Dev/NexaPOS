@@ -47,6 +47,18 @@ public class AccountDto
     public bool IsActive { get; set; }
 
     // =========================================================
+    // CURRENCY
+    // =========================================================
+
+    public Guid CurrencyId { get; set; }
+
+    public string? CurrencyCode { get; set; }
+
+    public string? CurrencyName { get; set; }
+
+    public string? CurrencySymbol { get; set; }
+
+    // =========================================================
     // BRANCH
     // =========================================================
 
@@ -62,3 +74,4 @@ public class AccountDto
 
     public DateTime? UpdatedAt { get; set; }
 }
+

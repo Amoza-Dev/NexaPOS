@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using NexaPOS.Domain.Entities;
 
@@ -13,13 +14,29 @@ public class FinancialTransactionConfiguration
 
         builder.HasKey(x => x.Id);
 
+        // =========================================================
+        // AMOUNTS
+        // =========================================================
+
+        builder.Property(x => x.OriginalAmount)
+            .HasPrecision(18, 2)
+            .IsRequired();
+
         builder.Property(x => x.Amount)
             .HasPrecision(18, 2)
             .IsRequired();
 
+        // =========================================================
+        // EXCHANGE RATE
+        // =========================================================
+
         builder.Property(x => x.ExchangeRate)
             .HasPrecision(18, 6)
             .IsRequired();
+
+        // =========================================================
+        // BASIC
+        // =========================================================
 
         builder.Property(x => x.Type)
             .IsRequired();
@@ -33,19 +50,31 @@ public class FinancialTransactionConfiguration
         builder.Property(x => x.Date)
             .IsRequired();
 
+        // =========================================================
+        // ACCOUNT
+        // =========================================================
+
         builder.HasOne(x => x.Account)
             .WithMany(x => x.FinancialTransactions)
             .HasForeignKey(x => x.AccountId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne(x => x.Currency)
+        // =========================================================
+        // ORIGINAL CURRENCY
+        // =========================================================
+
+        builder.HasOne(x => x.OriginalCurrency)
             .WithMany()
-            .HasForeignKey(x => x.CurrencyId)
+            .HasForeignKey(x => x.OriginalCurrencyId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        // =========================================================
+        // INDEXES
+        // =========================================================
 
         builder.HasIndex(x => x.AccountId);
 
-        builder.HasIndex(x => x.CurrencyId);
+        builder.HasIndex(x => x.OriginalCurrencyId);
 
         builder.HasIndex(x => x.Date);
 

@@ -15,154 +15,89 @@
 
 <MudRTLProvider RightToLeft="true">
 
-    <div class="cashboxes-container">
+    <div class="cb-page">
 
-        <!-- PAGE HEADER + SUMMARY -->
+        @* ===================== HEADER ===================== *@
+        <div class="cb-header">
 
-        <MudPaper Class="cashboxes-page-header"
-                  Elevation="0"
-                  Outlined="true">
+            <div class="cb-header-main">
+                <MudAvatar Color="Color.Primary" Size="Size.Large" Class="cb-header-avatar">
+                    <MudIcon Icon="@Icons.Material.Filled.AccountBalanceWallet" Size="Size.Medium" />
+                </MudAvatar>
 
-            <div class="cashboxes-header-top">
+                <div>
+                    <MudText Typo="Typo.h5" Class="cb-title">
+                        خەزێنەکان
+                    </MudText>
 
-                <div class="cashboxes-title-section">
-
-                    <MudAvatar Color="Color.Primary"
-                               Size="Size.Large">
-
-                        <MudIcon Icon="@Icons.Material.Filled.AccountBalanceWallet"
-                                 Size="Size.Medium" />
-
-                    </MudAvatar>
-
-                    <div>
-                        <MudText Typo="Typo.h5"
-                                 Class="font-weight-bold">
-                            خەزێنەکان
-                        </MudText>
-
-                        <MudText Typo="Typo.body2"
-                                 Color="Color.Secondary">
-                            ناساندن و بەڕێوەبردنی خەزێنەکان
-                        </MudText>
-                    </div>
-
+                    <MudText Typo="Typo.body2" Color="Color.Secondary">
+                        ناساندن و بەڕێوەبردنی خەزێنەکان
+                    </MudText>
                 </div>
-
-                <MudButton Color="Color.Primary"
-                           Variant="Variant.Filled"
-                           Size="Size.Medium"
-                           StartIcon="@Icons.Material.Filled.Add"
-                           OnClick="OpenAddCashBoxDialog">
-
-                    زیادکردنی خەزێنە
-
-                </MudButton>
-
             </div>
 
-            <MudDivider Class="cashboxes-header-divider" />
+            <MudButton Color="Color.Primary"
+                       Variant="Variant.Filled"
+                       Size="Size.Medium"
+                       StartIcon="@Icons.Material.Filled.Add"
+                       OnClick="OpenAddCashBoxDialog"
+                       Class="cb-header-action">
+                زیادکردنی خەزێنە
+            </MudButton>
 
-            <!-- SUMMARY -->
+        </div>
 
-            <div class="summary-grid">
+        @* ===================== SUMMARY ===================== *@
+        <div class="cb-stats">
 
-                <!-- TOTAL -->
-
-                <div class="summary-item">
-
-                    <MudAvatar Color="Color.Tertiary"
-                               Size="Size.Medium">
-
-                        <MudIcon Icon="@Icons.Material.Filled.AccountBalanceWallet"
-                                 Size="Size.Small" />
-
-                    </MudAvatar>
-
-                    <div class="summary-content">
-
-                        <MudText Typo="Typo.caption"
-                                 Color="Color.Secondary">
-                            کۆی گشتی خەزێنەکان
-                        </MudText>
-
-                        <MudText Typo="Typo.h6"
-                                 Class="summary-number">
-                            @_cashBoxes.Count
-                        </MudText>
-
-                    </div>
-
+            <div class="cb-stat">
+                <div class="cb-stat-icon cb-tone-primary">
+                    <MudIcon Icon="@Icons.Material.Filled.AccountBalanceWallet" />
                 </div>
-
-                <!-- ACTIVE -->
-
-                <div class="summary-item">
-
-                    <MudAvatar Color="Color.Success"
-                               Size="Size.Medium">
-
-                        <MudIcon Icon="@Icons.Material.Filled.CheckCircle"
-                                 Size="Size.Small" />
-
-                    </MudAvatar>
-
-                    <div class="summary-content">
-
-                        <MudText Typo="Typo.caption"
-                                 Color="Color.Secondary">
-                            خەزێنە چالاکەکان
-                        </MudText>
-
-                        <MudText Typo="Typo.h6"
-                                 Class="summary-number">
-                            @_cashBoxes.Count(x => x.IsActive)
-                        </MudText>
-
-                    </div>
-
+                <div class="cb-stat-body">
+                    <MudText Typo="Typo.caption" Class="cb-stat-label">
+                        کۆی گشتی خەزێنەکان
+                    </MudText>
+                    <MudText Typo="Typo.h5" Class="cb-stat-value">
+                        @_cashBoxes.Count
+                    </MudText>
                 </div>
-
-                <!-- INACTIVE -->
-
-                <div class="summary-item">
-
-                    <MudAvatar Color="Color.Error"
-                               Size="Size.Medium">
-
-                        <MudIcon Icon="@Icons.Material.Filled.Cancel"
-                                 Size="Size.Small" />
-
-                    </MudAvatar>
-
-                    <div class="summary-content">
-
-                        <MudText Typo="Typo.caption"
-                                 Color="Color.Secondary">
-                            خەزێنە ناچالاکەکان
-                        </MudText>
-
-                        <MudText Typo="Typo.h6"
-                                 Class="summary-number">
-                            @_cashBoxes.Count(x => !x.IsActive)
-                        </MudText>
-
-                    </div>
-
-                </div>
-
             </div>
 
-        </MudPaper>
+            <div class="cb-stat">
+                <div class="cb-stat-icon cb-tone-success">
+                    <MudIcon Icon="@Icons.Material.Filled.CheckCircle" />
+                </div>
+                <div class="cb-stat-body">
+                    <MudText Typo="Typo.caption" Class="cb-stat-label">
+                        خەزێنە چالاکەکان
+                    </MudText>
+                    <MudText Typo="Typo.h5" Class="cb-stat-value">
+                        @_cashBoxes.Count(x => x.IsActive)
+                    </MudText>
+                </div>
+            </div>
 
+            <div class="cb-stat">
+                <div class="cb-stat-icon cb-tone-error">
+                    <MudIcon Icon="@Icons.Material.Filled.Cancel" />
+                </div>
+                <div class="cb-stat-body">
+                    <MudText Typo="Typo.caption" Class="cb-stat-label">
+                        خەزێنە ناچالاکەکان
+                    </MudText>
+                    <MudText Typo="Typo.h5" Class="cb-stat-value">
+                        @_cashBoxes.Count(x => !x.IsActive)
+                    </MudText>
+                </div>
+            </div>
 
-        <!-- TOOLBAR -->
+        </div>
 
-        <MudPaper Class="cashboxes-toolbar"
-                  Elevation="0"
-                  Outlined="true">
+        @* ===================== TOOLBAR ===================== *@
+        <MudPaper Class="cb-card cb-toolbar" Elevation="0" Outlined="true">
 
-            <div class="cashboxes-toolbar-left">
+            <div class="cb-toolbar-main">
 
                 <MudTextField T="string"
                               @bind-Value="_searchText"
@@ -173,29 +108,16 @@
                               Variant="Variant.Outlined"
                               Margin="Margin.Dense"
                               Clearable="true"
-                              Class="cashboxes-search" />
+                              Class="cb-search" />
 
-                <MudSelect T="string"
-                           Value="@_filter"
-                           ValueChanged="OnFilterChanged"
-                           Label="دۆخی خەزێنە"
+                <MudButton Color="Color.Primary"
                            Variant="Variant.Outlined"
-                           Margin="Margin.Dense"
-                           Class="cashboxes-filter">
+                           StartIcon="@Icons.Material.Filled.FilterAlt"
+                           Class="co-filter-button"
+                           OnClick="OpenFilterDialog">
+                    فلتەر
+                </MudButton>
 
-                    <MudSelectItem Value="@("All")">
-                        هەموو خەزێنەکان
-                    </MudSelectItem>
-
-                    <MudSelectItem Value="@("Active")">
-                        چالاک
-                    </MudSelectItem>
-
-                    <MudSelectItem Value="@("Inactive")">
-                        ناچالاک
-                    </MudSelectItem>
-
-                </MudSelect>
 
                 <MudIconButton Icon="@Icons.Material.Filled.Refresh"
                                Color="Color.Primary"
@@ -203,28 +125,17 @@
                                Size="Size.Medium"
                                Disabled="_isLoading"
                                OnClick="LoadCashBoxesAsync"
-                               Title="نوێکردنەوە" />
+                               Title="نوێکردنەوە"
+                               Class="cb-refresh" />
 
             </div>
 
-            <MudChip T="string"
-                     Color="Color.Primary"
-                     Variant="Variant.Outlined"
-                     Size="Size.Small"
-                     Class="cashboxes-total-chip">
 
-                @totalRecords خەزێنە
-
-            </MudChip>
 
         </MudPaper>
 
-
-        <!-- TABLE -->
-
-        <MudPaper Class="cashboxes-table-container"
-                  Elevation="0"
-                  Outlined="true">
+        @* ===================== TABLE ===================== *@
+        <MudPaper Class="cb-card cb-table-card" Elevation="0" Outlined="true">
 
             <MudTable T="CashBoxDto"
                       Items="@PagedCashBoxes"
@@ -234,120 +145,82 @@
                       Elevation="0"
                       Breakpoint="Breakpoint.Sm"
                       Loading="_isLoading"
-                      Class="cashboxes-table">
+                      Class="cb-table">
 
                 <HeaderContent>
-
-                    <MudTh Class="col-number">#</MudTh>
-
+                    <MudTh Class="cb-col-number">#</MudTh>
                     <MudTh>ناوی خەزێنە</MudTh>
-
                     <MudTh>لق</MudTh>
-
                     <MudTh>دراو</MudTh>
-
                     <MudTh>بڕی سەرەتایی</MudTh>
-
                     <MudTh>بەرواری کردنەوە</MudTh>
-
                     <MudTh>دۆخ</MudTh>
-
-                    <MudTh Class="col-actions">
-                        کردارەکان
-                    </MudTh>
-
+                    <MudTh Class="cb-col-actions">کردارەکان</MudTh>
                 </HeaderContent>
 
-
-                <!-- LOADING -->
-
+                @* LOADING *@
                 <LoadingContent>
 
                     @for (var i = 0; i < 6; i++)
                     {
                         <MudTr>
-
                             <MudTd>
                                 <MudSkeleton Width="25px" />
                             </MudTd>
-
                             <MudTd>
                                 <MudSkeleton Width="140px" Height="20px" />
                             </MudTd>
-
                             <MudTd>
                                 <MudSkeleton Width="90px" Height="22px" />
                             </MudTd>
-
                             <MudTd>
                                 <MudSkeleton Width="55px" Height="22px" />
                             </MudTd>
-
                             <MudTd>
                                 <MudSkeleton Width="100px" Height="20px" />
                             </MudTd>
-
                             <MudTd>
                                 <MudSkeleton Width="100px" Height="20px" />
                             </MudTd>
-
                             <MudTd>
                                 <MudSkeleton Width="65px" Height="22px" />
                             </MudTd>
-
                             <MudTd>
                                 <MudSkeleton Width="80px" Height="30px" />
                             </MudTd>
-
                         </MudTr>
                     }
 
                 </LoadingContent>
 
-
-                <!-- ROW -->
-
+                @* ROW *@
                 <RowTemplate Context="cashBox">
 
-                    <MudTd DataLabel="#"
-                           Class="row-number">
-
+                    <MudTd DataLabel="#" Class="cb-row-number">
                         @GetRowNumber(cashBox)
-
                     </MudTd>
 
-
-                    <!-- NAME -->
-
+                    @* NAME *@
                     <MudTd DataLabel="ناوی خەزێنە">
 
-                        <div class="cashbox-info">
+                        <div class="cb-cell-flex">
 
-                            <MudAvatar Color="Color.Primary"
-                                       Size="Size.Small">
-
-                                <MudIcon Icon="@Icons.Material.Filled.AccountBalanceWallet"
-                                         Size="Size.Small" />
-
+                            <MudAvatar Color="Color.Primary" Size="Size.Small" Class="cb-mini-avatar">
+                                <MudIcon Icon="@Icons.Material.Filled.AccountBalanceWallet" Size="Size.Small" />
                             </MudAvatar>
 
-                            <div class="cashbox-name-wrapper">
+                            <div class="cb-name-wrap">
 
-                                <MudText Typo="Typo.body2"
-                                         Class="cashbox-name">
-
+                                <MudText Typo="Typo.body2" Class="cb-name">
                                     @cashBox.Name
-
                                 </MudText>
 
                                 @if (!string.IsNullOrWhiteSpace(cashBox.Description))
                                 {
                                     <MudText Typo="Typo.caption"
                                              Color="Color.Secondary"
-                                             Class="cashbox-description">
-
+                                             Class="cb-desc">
                                         @cashBox.Description
-
                                     </MudText>
                                 }
 
@@ -357,9 +230,7 @@
 
                     </MudTd>
 
-
-                    <!-- BRANCH -->
-
+                    @* BRANCH *@
                     <MudTd DataLabel="لق">
 
                         @if (!string.IsNullOrWhiteSpace(cashBox.BranchName))
@@ -369,24 +240,19 @@
                                      Variant="Variant.Outlined"
                                      Size="Size.Small"
                                      Icon="@Icons.Material.Filled.Business">
-
                                 @cashBox.BranchName
-
                             </MudChip>
                         }
                         else
                         {
-                            <MudText Typo="Typo.caption"
-                                     Color="Color.Secondary">
+                            <MudText Typo="Typo.caption" Color="Color.Secondary">
                                 —
                             </MudText>
                         }
 
                     </MudTd>
 
-
-                    <!-- CURRENCY -->
-
+                    @* CURRENCY *@
                     <MudTd DataLabel="دراو">
 
                         <MudChip T="string"
@@ -394,44 +260,31 @@
                                  Variant="Variant.Outlined"
                                  Size="Size.Small"
                                  Icon="@Icons.Material.Filled.CurrencyExchange">
-
                             @cashBox.CurrencyCode
-
                         </MudChip>
 
                     </MudTd>
 
-
-                    <!-- OPENING BALANCE -->
-
+                    @* OPENING BALANCE *@
                     <MudTd DataLabel="بڕی سەرەتایی">
 
-                        <MudText Typo="Typo.body2"
-                                 Class="opening-balance">
-
+                        <MudText Typo="Typo.body2" Class="cb-amount">
                             @cashBox.OpeningBalance.ToString("N2")
                             @cashBox.CurrencyCode
-
                         </MudText>
 
                     </MudTd>
 
-
-                    <!-- OPENING DATE -->
-
+                    @* OPENING DATE *@
                     <MudTd DataLabel="بەرواری کردنەوە">
 
                         <MudText Typo="Typo.body2">
-
                             @cashBox.OpeningBalanceDate.ToString("yyyy/MM/dd")
-
                         </MudText>
 
                     </MudTd>
 
-
-                    <!-- STATUS -->
-
+                    @* STATUS *@
                     <MudTd DataLabel="دۆخ">
 
                         @if (cashBox.IsActive)
@@ -441,9 +294,7 @@
                                      Variant="Variant.Outlined"
                                      Size="Size.Small"
                                      Icon="@Icons.Material.Filled.CheckCircle">
-
                                 چالاک
-
                             </MudChip>
                         }
                         else
@@ -453,71 +304,50 @@
                                      Variant="Variant.Outlined"
                                      Size="Size.Small"
                                      Icon="@Icons.Material.Filled.Cancel">
-
                                 ناچالاک
-
                             </MudChip>
                         }
 
                     </MudTd>
 
-
-                    <!-- ACTIONS -->
-
-                    <MudTd DataLabel="کردارەکان"
-                           Class="actions-cell">
+                    @* ACTIONS *@
+                    <MudTd DataLabel="کردارەکان" Class="cb-actions-cell">
 
                         <MudTooltip Text="دەستکاری">
-
                             <MudIconButton Icon="@Icons.Material.Filled.Edit"
                                            Color="Color.Primary"
                                            Variant="Variant.Outlined"
                                            Size="Size.Small"
                                            OnClick="@(() => OpenEditCashBoxDialog(cashBox))" />
-
                         </MudTooltip>
 
                         <MudTooltip Text="سڕینەوە">
-
                             <MudIconButton Icon="@Icons.Material.Filled.Delete"
                                            Color="Color.Error"
                                            Variant="Variant.Outlined"
                                            Size="Size.Small"
                                            OnClick="@(() => DeleteCashBoxAsync(cashBox))" />
-
                         </MudTooltip>
 
                     </MudTd>
 
                 </RowTemplate>
 
-
-                <!-- EMPTY -->
-
+                @* EMPTY *@
                 <NoRecordsContent>
 
-                    <div class="cashboxes-empty">
+                    <div class="cb-empty">
 
-                        <MudAvatar Color="Color.Default"
-                                   Size="Size.Large">
-
-                            <MudIcon Icon="@Icons.Material.Filled.AccountBalanceWallet"
-                                     Size="Size.Medium" />
-
+                        <MudAvatar Color="Color.Default" Size="Size.Large">
+                            <MudIcon Icon="@Icons.Material.Filled.AccountBalanceWallet" Size="Size.Medium" />
                         </MudAvatar>
 
-                        <MudText Typo="Typo.subtitle1"
-                                 Class="mt-3">
-
+                        <MudText Typo="Typo.subtitle1" Class="mt-3">
                             هیچ خەزێنەیەک نەدۆزرایەوە
-
                         </MudText>
 
-                        <MudText Typo="Typo.body2"
-                                 Color="Color.Secondary">
-
+                        <MudText Typo="Typo.body2" Color="Color.Secondary">
                             بۆ دەستپێکردن خەزێنەیەکی نوێ زیاد بکە
-
                         </MudText>
 
                     </div>
@@ -528,11 +358,10 @@
 
         </MudPaper>
 
-
-        <!-- PAGINATION -->
+        @* ===================== PAGINATION ===================== *@
         @if (totalRecords > 0)
         {
-            <div class="cashboxes-pagination">
+            <div class="cb-pagination">
 
                 <MudPagination Color="Color.Primary"
                                Count="@totalPages"
@@ -546,7 +375,6 @@
     </div>
 
 </MudRTLProvider>
-
 
 @code {
 
@@ -570,6 +398,9 @@
 
 
     // FILTERED CASHBOXES
+    private string _currencyFilter = "All";
+
+    private string _cashBoxFilter = "All";
 
     private IEnumerable<CashBoxDto> FilteredCashBoxes
     {
@@ -577,41 +408,45 @@
         {
             IEnumerable<CashBoxDto> query = _cashBoxes;
 
+            // SEARCH
             if (!string.IsNullOrWhiteSpace(_searchText))
             {
                 var search = _searchText.Trim();
 
                 query = query.Where(x =>
-                    x.Name.Contains(
-                        search,
-                        StringComparison.OrdinalIgnoreCase)
-
-                    || (x.Description?.Contains(
-                        search,
-                        StringComparison.OrdinalIgnoreCase) ?? false)
-
-                    || (x.BranchName?.Contains(
-                        search,
-                        StringComparison.OrdinalIgnoreCase) ?? false)
-
-                    || x.CurrencyCode.Contains(
-                        search,
-                        StringComparison.OrdinalIgnoreCase));
+                    x.Name.Contains(search, StringComparison.OrdinalIgnoreCase)
+                    || (x.Description?.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false)
+                    || (x.BranchName?.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false)
+                    || x.CurrencyCode.Contains(search, StringComparison.OrdinalIgnoreCase));
             }
 
+            // STATUS FILTER
             query = _filter switch
             {
                 "Active" => query.Where(x => x.IsActive),
-
                 "Inactive" => query.Where(x => !x.IsActive),
-
                 _ => query
             };
+
+            // CURRENCY FILTER
+            if (_currencyFilter != "All")
+            {
+                query = query.Where(x =>
+                    x.CurrencyCode.Equals(
+                        _currencyFilter,
+                        StringComparison.OrdinalIgnoreCase));
+            }
+
+            // CASHBOX FILTER
+            if (_cashBoxFilter != "All")
+            {
+                query = query.Where(x =>
+                    x.Id.ToString() == _cashBoxFilter);
+            }
 
             return query;
         }
     }
-
 
     // PAGED CASHBOXES
 
@@ -654,21 +489,6 @@
             _isLoading = false;
         }
     }
-
-
-    // FILTER CHANGE
-
-    private Task OnFilterChanged(string value)
-    {
-        _filter = value;
-
-        currentPage = 1;
-
-        UpdatePagination();
-
-        return Task.CompletedTask;
-    }
-
 
     // PAGINATION
 
@@ -814,327 +634,453 @@
         }
     }
 
+    private async Task OpenFilterDialog()
+    {
+        var parameters = new DialogParameters
+        {
+            ["CashBoxes"] = _cashBoxes,
+            ["Status"] = _filter,
+            ["Currency"] = _currencyFilter,
+            ["CashBoxId"] = _cashBoxFilter
+        };
+
+        var options = new DialogOptions
+        {
+            MaxWidth = MaxWidth.Small,
+            FullWidth = true,
+            CloseOnEscapeKey = true
+        };
+
+        var dialog = await DialogService.ShowAsync<CashBoxFilterDialog>(
+            "فلتەری خەزێنەکان",
+            parameters,
+            options);
+
+        var result = await dialog.Result;
+
+        if (result is not null &&
+            !result.Canceled &&
+            result.Data is Dictionary<string, string> filters)
+        {
+            _filter = filters["Status"];
+            _currencyFilter = filters["Currency"];
+            _cashBoxFilter = filters["CashBoxId"];
+
+            currentPage = 1;
+            UpdatePagination();
+
+            StateHasChanged();
+        }
+    }
 }
 
 
 <style>
 
-    /* CONTAINER */
+    /* =========================================================
+           CASHBOXES - visual layer (prefix: cb-)
+           Theme-aware: colors come from the MudBlazor palette.
+           ========================================================= */
 
-    .cashboxes-container {
+    /* ---------- Page ---------- */
+
+    .cb-page,
+    .mud-container.cb-page {
         width: 100%;
-        max-width: 1600px;
-        margin: 0 auto;
         padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
     }
 
-
-    /* PAGE HEADER */
-
-    .cashboxes-page-header {
-        padding: 18px 20px;
-        border-radius: 14px;
+    .cb-card {
+        border-radius: 16px;
+        background: var(--mud-palette-surface);
+        border-color: var(--mud-palette-lines-default);
     }
 
+    /* ---------- Header ---------- */
 
-    /* HEADER TOP */
-
-    .cashboxes-header-top {
+    .cb-header {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 16px;
-    }
-
-    .cashboxes-title-section {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        min-width: 0;
-    }
-
-
-    /* DIVIDER */
-
-    .cashboxes-header-divider {
-        margin: 18px 0 14px;
-    }
-
-
-    /* SUMMARY */
-
-    .summary-grid {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 10px;
-    }
-
-    .summary-item {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        min-height: 72px;
-        padding: 10px 12px;
-        border: 1px solid rgba(0, 0, 0, .07);
-        border-radius: 10px;
-        transition: transform .15s ease, box-shadow .15s ease;
-    }
-
-        .summary-item:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, .05);
-        }
-
-    .summary-content {
-        min-width: 0;
-    }
-
-    .summary-number {
-        font-weight: 700;
-        line-height: 1.2;
-    }
-
-
-    /* TOOLBAR */
-
-    .cashboxes-toolbar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        margin-top: 14px;
-        padding: 12px 14px;
-        border-radius: 12px;
-    }
-
-    .cashboxes-toolbar-left {
-        display: flex;
-        align-items: center;
         flex-wrap: wrap;
-        gap: 8px;
+        padding: 4px 2px 0;
+    }
+
+    .cb-header-main {
+        display: flex;
+        align-items: center;
+        gap: 16px;
         min-width: 0;
     }
 
-    .cashboxes-search {
-        width: 390px;
-        max-width: 100%;
+    .cb-header-avatar {
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        box-shadow: 0 10px 22px -8px color-mix(in srgb, var(--mud-palette-primary) 55%, transparent);
     }
 
-    .cashboxes-filter {
-        width: 190px;
-        max-width: 100%;
+    .cb-title {
+        font-weight: 800;
+        line-height: 1.3;
     }
 
-    .cashboxes-total-chip {
-        margin-right: auto;
-        white-space: nowrap;
-    }
-
-
-    /* TABLE */
-
-    .cashboxes-table-container {
-        margin-top: 14px;
+    .cb-header-action {
+        min-height: 44px;
         border-radius: 12px;
-        overflow: hidden;
+        font-weight: 700;
+        box-shadow: 0 10px 22px -10px color-mix(in srgb, var(--mud-palette-primary) 60%, transparent);
     }
 
-    .cashboxes-table {
-        width: 100%;
+    .cb-refresh {
+        border-radius: 12px;
     }
 
-        .cashboxes-table .mud-table-head {
-            background: rgba(108, 63, 212, .035);
+    .cb-page {
+        max-width: 1600px;
+        margin: 0 auto;
+    }
+
+    /* ---------- Stat tiles ---------- */
+
+    .cb-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 12px;
+    }
+
+    .cb-stat {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 16px 18px;
+        border-radius: 16px;
+        background: var(--mud-palette-surface);
+        border: 1px solid var(--mud-palette-lines-default);
+        transition: box-shadow .2s ease, transform .2s ease, border-color .2s ease;
+    }
+
+        .cb-stat:hover {
+            transform: translateY(-2px);
+            border-color: color-mix(in srgb, var(--mud-palette-primary) 35%, var(--mud-palette-lines-default));
+            box-shadow: 0 12px 24px -14px color-mix(in srgb, var(--mud-palette-dark) 40%, transparent);
         }
 
-            .cashboxes-table .mud-table-head .mud-table-cell {
-                font-weight: 700;
-                white-space: nowrap;
-                padding-top: 12px;
-                padding-bottom: 12px;
-            }
-
-        .cashboxes-table .mud-table-cell {
-            padding-top: 10px;
-            padding-bottom: 10px;
-        }
-
-
-    /* COLUMNS */
-
-    .col-number {
-        width: 55px;
-        text-align: center;
+    .cb-stat-icon {
+        width: 46px;
+        height: 46px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 14px;
     }
 
-    .col-actions {
-        width: 110px;
-        text-align: center;
+    .cb-tone-primary {
+        color: var(--mud-palette-primary);
+        background: color-mix(in srgb, var(--mud-palette-primary) 13%, transparent);
     }
 
+    .cb-tone-success {
+        color: var(--mud-palette-success);
+        background: color-mix(in srgb, var(--mud-palette-success) 13%, transparent);
+    }
 
-    /* ROW NUMBER */
+    .cb-tone-error {
+        color: var(--mud-palette-error);
+        background: color-mix(in srgb, var(--mud-palette-error) 13%, transparent);
+    }
 
-    .row-number {
-        text-align: center;
-        font-weight: 600;
+    .cb-tone-info {
+        color: var(--mud-palette-info);
+        background: color-mix(in srgb, var(--mud-palette-info) 13%, transparent);
+    }
+
+    .cb-tone-warning {
+        color: var(--mud-palette-warning);
+        background: color-mix(in srgb, var(--mud-palette-warning) 16%, transparent);
+    }
+
+    .cb-stat-body {
+        min-width: 0;
+    }
+
+    .cb-stat-label {
+        display: block;
         color: var(--mud-palette-text-secondary);
     }
 
-
-    /* CASHBOX INFO */
-
-    .cashbox-info {
-        display: flex;
-        align-items: center;
-        gap: 9px;
-        min-width: 180px;
+    .cb-stat-value {
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.35;
     }
 
-    .cashbox-name-wrapper {
+    /* ---------- Toolbar ---------- */
+
+    .cb-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 12px;
+    }
+
+    .cb-toolbar-main {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .cb-search {
+        flex: 1 1 280px;
+        min-width: 220px;
+    }
+
+    .cb-filter {
+        flex: 0 1 210px;
+        min-width: 160px;
+    }
+
+    .cb-toolbar .mud-input-control {
+        margin-top: 0;
+    }
+
+    .cb-toolbar .mud-button-root {
+        border-radius: 12px;
+    }
+
+        .cb-toolbar .mud-button-root:not(.mud-icon-button) {
+            min-height: 40px;
+        }
+
+    .cb-count {
+        font-weight: 700;
+    }
+
+    /* ---------- Table ---------- */
+
+    .cb-table-card {
+        overflow: hidden;
+    }
+
+    .cb-table {
+        background: transparent;
+        box-shadow: none;
+    }
+
+        .cb-table .mud-table-head .mud-table-cell {
+            white-space: nowrap;
+            font-size: .78rem;
+            font-weight: 700;
+            color: var(--mud-palette-text-secondary);
+            background: color-mix(in srgb, var(--mud-palette-text-primary) 4%, var(--mud-palette-surface));
+            border-bottom: 1px solid var(--mud-palette-lines-default);
+            padding: 12px 14px;
+        }
+
+        .cb-table .mud-table-body .mud-table-cell {
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--mud-palette-table-lines);
+            vertical-align: middle;
+        }
+
+        .cb-table .mud-table-body .mud-table-row:last-child .mud-table-cell {
+            border-bottom: none;
+        }
+
+    .cb-col-number {
+        width: 56px;
+    }
+
+    .cb-col-actions {
+        width: 120px;
+    }
+
+    .cb-row-number {
+        color: var(--mud-palette-text-secondary);
+        font-weight: 600;
+    }
+
+    .cb-actions-cell {
+        white-space: nowrap;
+    }
+
+        .cb-actions-cell .mud-button-root,
+        .cb-actions-cell .mud-icon-button {
+            border-radius: 10px;
+        }
+
+        .cb-actions-cell .mud-tooltip-root + .mud-tooltip-root {
+            margin-inline-start: 6px;
+        }
+
+    .cb-cell-flex {
+        display: flex;
+        align-items: center;
+        gap: 10px;
         min-width: 0;
     }
 
-    .cashbox-name {
-        font-weight: 600;
-        white-space: nowrap;
+    .cb-mini-avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        flex-shrink: 0;
+    }
+
+    .cb-name {
+        font-weight: 700;
+        line-height: 1.4;
+    }
+
+    .cb-name-wrap {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    .cb-desc {
+        max-width: 280px;
         overflow: hidden;
         text-overflow: ellipsis;
-    }
-
-    .cashbox-description {
-        display: block;
-        max-width: 220px;
         white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
     }
 
-    .opening-balance {
-        font-weight: 600;
+    .cb-mono {
+        font-family: Consolas, "Cascadia Mono", monospace;
+        font-size: .83rem;
+        color: var(--mud-palette-text-secondary);
         white-space: nowrap;
-        direction: ltr;
     }
 
-
-    /* ACTIONS */
-
-    .actions-cell {
+    .cb-amount {
+        display: inline-block;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
         white-space: nowrap;
-        text-align: center;
     }
 
-        .actions-cell .mud-icon-button {
-            margin: 0 2px;
+        .cb-amount.cb-in,
+        .cb-amount.cb-out {
+            padding: 2px 10px;
+            border-radius: 8px;
         }
 
+    .cb-in {
+        color: var(--mud-palette-success);
+    }
 
-    /* EMPTY */
+    .cb-out {
+        color: var(--mud-palette-error);
+    }
 
-    .cashboxes-empty {
+    .cb-amount.cb-in {
+        background: color-mix(in srgb, var(--mud-palette-success) 11%, transparent);
+    }
+
+    .cb-amount.cb-out {
+        background: color-mix(in srgb, var(--mud-palette-error) 11%, transparent);
+    }
+
+    .cb-note {
+        max-width: 260px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .cb-currency-code {
+        margin-inline-start: 4px;
+        font-size: .75rem;
+        font-weight: 700;
+        color: var(--mud-palette-text-secondary);
+    }
+
+    .cb-empty {
         display: flex;
         flex-direction: column;
         align-items: center;
-        justify-content: center;
-        padding: 55px 20px;
+        gap: 4px;
+        padding: 44px 16px;
         text-align: center;
     }
 
+        .cb-empty .mud-avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 20px;
+            margin-bottom: 8px;
+        }
 
-    /* PAGINATION */
+    /* ---------- Pagination ---------- */
 
-    .cashboxes-pagination {
+    .cb-pagination {
         display: flex;
         align-items: center;
         justify-content: center;
-        padding: 12px 0;
-        margin-top: 12px;
-        direction: ltr;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 10px 14px;
+        border-radius: 16px;
+        border: 1px solid var(--mud-palette-lines-default);
+        background: var(--mud-palette-surface);
     }
 
-
-    /* RESPONSIVE */
-
-    @@media (max-width: 1200px) {
-
-        .summary-grid {
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-        }
-
-        .cashboxes-table-container {
-            overflow-x: auto;
-        }
-
-        .cashboxes-table {
-            min-width: 950px;
-        }
-    }
+    /* ---------- Responsive ---------- */
 
     @@media (max-width: 900px) {
-
-        .cashboxes-toolbar {
+        .cb-toolbar {
             align-items: stretch;
-            flex-direction: column;
         }
 
-        .cashboxes-toolbar-left {
+        .cb-toolbar-main {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .cb-search, .cb-filter {
+            flex: 1 1 auto;
             width: 100%;
         }
 
-        .cashboxes-total-chip {
-            margin-right: 0;
+        .cb-count {
+            align-self: flex-start;
         }
     }
 
     @@media (max-width: 700px) {
-
-        .cashboxes-container {
+        .cb-page, .mud-container.cb-page {
             padding: 12px;
         }
 
-        .cashboxes-header-top {
-            flex-direction: column;
+        .cb-header {
             align-items: stretch;
         }
 
-            .cashboxes-header-top .mud-button {
-                width: 100%;
-            }
-
-        .cashboxes-search,
-        .cashboxes-filter {
+        .cb-header-main {
             width: 100%;
         }
 
-        .cashboxes-toolbar-left {
-            flex-direction: column;
-            align-items: stretch;
+        .cb-header-action {
+            width: 100%;
         }
 
-        .summary-grid {
+        .cb-stats {
             grid-template-columns: 1fr;
         }
-    }
 
-    @@media (max-width: 450px) {
-
-        .cashboxes-container {
-            padding: 8px;
-        }
-
-        .cashboxes-page-header {
+        .cb-stat {
             padding: 14px;
-        }
-
-        .summary-item {
-            min-height: 64px;
-        }
-
-        .cashboxes-table .mud-table-cell {
-            padding: 8px;
         }
     }
 
 </style>
-
-

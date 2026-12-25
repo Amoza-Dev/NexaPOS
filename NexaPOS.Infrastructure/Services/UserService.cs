@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using NexaPOS.Application.DTOs.User;
 using NexaPOS.Application.Interfaces;
@@ -67,18 +68,13 @@ public class UserService : IUserService
                 await _userBranchService.GetBranchIdAsync();
 
             if (!currentBranchId.HasValue)
-            {
                 return (new List<UserDto>(), 0);
-            }
 
             query = query.Where(x =>
                 x.BranchId == currentBranchId.Value);
         }
 
-        // -----------------------------------------------------
         // Search
-        // -----------------------------------------------------
-
         if (!string.IsNullOrWhiteSpace(searchTerm))
         {
             var search = searchTerm.Trim();
@@ -86,70 +82,48 @@ public class UserService : IUserService
             query = query.Where(x =>
                 (x.UserName != null &&
                  x.UserName.Contains(search)) ||
-
                 x.FullName.Contains(search) ||
-
                 (x.PhoneNumber != null &&
                  x.PhoneNumber.Contains(search)));
         }
 
-        // -----------------------------------------------------
         // Branch
-        // -----------------------------------------------------
-
         if (branchId.HasValue)
         {
             query = query.Where(x =>
                 x.BranchId == branchId.Value);
         }
 
-        // -----------------------------------------------------
         // Active
-        // -----------------------------------------------------
-
         if (isActive.HasValue)
         {
             query = query.Where(x =>
                 x.IsActive == isActive.Value);
         }
 
-        // -----------------------------------------------------
         // Role Filter
-        // -----------------------------------------------------
-
         if (!string.IsNullOrWhiteSpace(roleName))
         {
             var role = await _roleManager.FindByNameAsync(
                 roleName.Trim());
 
             if (role == null)
-            {
                 return (new List<UserDto>(), 0);
-            }
 
             var usersInRole =
                 await _userManager.GetUsersInRoleAsync(
                     role.Name!);
 
-            var userIds =
-                usersInRole
-                    .Select(x => x.Id)
-                    .ToList();
+            var userIds = usersInRole
+                .Select(x => x.Id)
+                .ToList();
 
             query = query.Where(x =>
                 userIds.Contains(x.Id));
         }
 
-        // -----------------------------------------------------
-        // Count
-        // -----------------------------------------------------
-
         var totalCount =
             await query.CountAsync(cancellationToken);
-
-        // -----------------------------------------------------
-        // Users
-        // -----------------------------------------------------
 
         var users = await query
             .OrderBy(x => x.FullName)
@@ -159,35 +133,35 @@ public class UserService : IUserService
             .Select(x => new UserDto
             {
                 Id = x.Id,
-
                 UserName = x.UserName ?? string.Empty,
-
                 FullName = x.FullName,
-
                 PhoneNumber = x.PhoneNumber,
-
                 IsActive = x.IsActive,
-
                 BranchId = x.BranchId,
 
                 BranchName = x.Branch != null
                     ? x.Branch.Name
+                    : null,
+
+                DefaultCashBoxId = x.DefaultCashBoxId,
+
+                DefaultCashBoxName = x.DefaultCashBox != null
+                    ? x.DefaultCashBox.Name
                     : null
             })
             .ToListAsync(cancellationToken);
 
-        // -----------------------------------------------------
-        // Roles
-        // -----------------------------------------------------
-
         foreach (var user in users)
         {
+            var identityUser =
+                await _userManager.FindByIdAsync(
+                    user.Id.ToString());
+
+            if (identityUser == null)
+                continue;
+
             var roles =
-                await _userManager.GetRolesAsync(
-                    new ApplicationUser
-                    {
-                        Id = user.Id
-                    });
+                await _userManager.GetRolesAsync(identityUser);
 
             user.RoleName = roles.FirstOrDefault();
         }
@@ -209,19 +183,20 @@ public class UserService : IUserService
             .Select(x => new UserDto
             {
                 Id = x.Id,
-
                 UserName = x.UserName ?? string.Empty,
-
                 FullName = x.FullName,
-
                 PhoneNumber = x.PhoneNumber,
-
                 IsActive = x.IsActive,
-
                 BranchId = x.BranchId,
 
                 BranchName = x.Branch != null
                     ? x.Branch.Name
+                    : null,
+
+                DefaultCashBoxId = x.DefaultCashBoxId,
+
+                DefaultCashBoxName = x.DefaultCashBox != null
+                    ? x.DefaultCashBox.Name
                     : null
             })
             .FirstOrDefaultAsync(cancellationToken);
@@ -236,11 +211,9 @@ public class UserService : IUserService
         if (identityUser != null)
         {
             var roles =
-                await _userManager.GetRolesAsync(
-                    identityUser);
+                await _userManager.GetRolesAsync(identityUser);
 
-            user.RoleName =
-                roles.FirstOrDefault();
+            user.RoleName = roles.FirstOrDefault();
         }
 
         return user;
@@ -288,41 +261,37 @@ public class UserService : IUserService
             request.BranchId,
             cancellationToken);
 
+        var isAdmin = IsRole(roleName, "Admin");
+
+        var defaultCashBoxId =
+            await ValidateDefaultCashBoxAsync(
+                roleName,
+                request.DefaultCashBoxId,
+                isAdmin ? null : request.BranchId,
+                cancellationToken);
+
         var existingUser =
             await _userManager.FindByNameAsync(userName);
 
         if (existingUser != null)
-        {
             throw new InvalidOperationException(
                 "ئەم ناوی بەکارهێنەرە پێشتر بەکارهاتووە.");
-        }
 
         var roleExists =
             await _roleManager.RoleExistsAsync(roleName);
 
         if (!roleExists)
-        {
             throw new InvalidOperationException(
                 "ئەم ڕۆڵە لە سیستەمدا بوونی نییە.");
-        }
-
-        var isAdmin =
-            string.Equals(
-                roleName,
-                "Admin",
-                StringComparison.OrdinalIgnoreCase);
 
         var user = new ApplicationUser
         {
             Id = Guid.NewGuid(),
-
             UserName = userName,
-
             FullName = fullName,
 
             PhoneNumber =
-                string.IsNullOrWhiteSpace(
-                    request.PhoneNumber)
+                string.IsNullOrWhiteSpace(request.PhoneNumber)
                     ? null
                     : request.PhoneNumber.Trim(),
 
@@ -330,24 +299,20 @@ public class UserService : IUserService
 
             BranchId = isAdmin
                 ? null
-                : request.BranchId
+                : request.BranchId,
+
+            DefaultCashBoxId = defaultCashBoxId
         };
 
         var createResult =
-            await _userManager.CreateAsync(
-                user,
-                password);
+            await _userManager.CreateAsync(user, password);
 
         if (!createResult.Succeeded)
-        {
             throw new InvalidOperationException(
                 BuildIdentityErrorMessage(createResult));
-        }
 
         var roleResult =
-            await _userManager.AddToRoleAsync(
-                user,
-                roleName);
+            await _userManager.AddToRoleAsync(user, roleName);
 
         if (!roleResult.Succeeded)
         {
@@ -373,14 +338,11 @@ public class UserService : IUserService
             throw new ArgumentNullException(nameof(request));
 
         var user =
-            await _userManager.FindByIdAsync(
-                id.ToString());
+            await _userManager.FindByIdAsync(id.ToString());
 
         if (user == null)
-        {
             throw new KeyNotFoundException(
                 "بەکارهێنەر نەدۆزرایەوە.");
-        }
 
         var userName =
             request.UserName?.Trim() ?? string.Empty;
@@ -406,6 +368,15 @@ public class UserService : IUserService
             request.BranchId,
             cancellationToken);
 
+        var isAdmin = IsRole(roleName, "Admin");
+
+        var defaultCashBoxId =
+            await ValidateDefaultCashBoxAsync(
+                roleName,
+                request.DefaultCashBoxId,
+                isAdmin ? null : request.BranchId,
+                cancellationToken);
+
         var existingUser =
             await _userManager.FindByNameAsync(userName);
 
@@ -420,15 +391,10 @@ public class UserService : IUserService
             await _roleManager.RoleExistsAsync(roleName);
 
         if (!roleExists)
-        {
             throw new InvalidOperationException(
                 "ئەم ڕۆڵە لە سیستەمدا بوونی نییە.");
-        }
 
-        // -----------------------------------------------------
         // Username
-        // -----------------------------------------------------
-
         if (!string.Equals(
                 user.UserName,
                 userName,
@@ -440,51 +406,34 @@ public class UserService : IUserService
                     userName);
 
             if (!result.Succeeded)
-            {
                 throw new InvalidOperationException(
                     BuildIdentityErrorMessage(result));
-            }
         }
 
-        // -----------------------------------------------------
         // Basic Information
-        // -----------------------------------------------------
-
         user.FullName = fullName;
 
         user.PhoneNumber =
-            string.IsNullOrWhiteSpace(
-                request.PhoneNumber)
+            string.IsNullOrWhiteSpace(request.PhoneNumber)
                 ? null
                 : request.PhoneNumber.Trim();
 
         user.IsActive = request.IsActive;
 
-        user.BranchId =
-            string.Equals(
-                roleName,
-                "Admin",
-                StringComparison.OrdinalIgnoreCase)
-                ? null
-                : request.BranchId;
+        user.BranchId = isAdmin
+            ? null
+            : request.BranchId;
 
-        // -----------------------------------------------------
-        // Save
-        // -----------------------------------------------------
+        user.DefaultCashBoxId = defaultCashBoxId;
 
         var updateResult =
             await _userManager.UpdateAsync(user);
 
         if (!updateResult.Succeeded)
-        {
             throw new InvalidOperationException(
                 BuildIdentityErrorMessage(updateResult));
-        }
 
-        // -----------------------------------------------------
         // Role
-        // -----------------------------------------------------
-
         var currentRoles =
             await _userManager.GetRolesAsync(user);
 
@@ -504,11 +453,8 @@ public class UserService : IUserService
                         currentRoles);
 
                 if (!removeResult.Succeeded)
-                {
                     throw new InvalidOperationException(
-                        BuildIdentityErrorMessage(
-                            removeResult));
-                }
+                        BuildIdentityErrorMessage(removeResult));
             }
 
             var addResult =
@@ -517,11 +463,8 @@ public class UserService : IUserService
                     roleName);
 
             if (!addResult.Succeeded)
-            {
                 throw new InvalidOperationException(
-                    BuildIdentityErrorMessage(
-                        addResult));
-            }
+                    BuildIdentityErrorMessage(addResult));
         }
     }
 
@@ -534,23 +477,18 @@ public class UserService : IUserService
         CancellationToken cancellationToken = default)
     {
         var user =
-            await _userManager.FindByIdAsync(
-                id.ToString());
+            await _userManager.FindByIdAsync(id.ToString());
 
         if (user == null)
-        {
             throw new KeyNotFoundException(
                 "بەکارهێنەر نەدۆزرایەوە.");
-        }
 
         var result =
             await _userManager.DeleteAsync(user);
 
         if (!result.Succeeded)
-        {
             throw new InvalidOperationException(
                 BuildIdentityErrorMessage(result));
-        }
     }
 
     // =========================================================
@@ -563,24 +501,18 @@ public class UserService : IUserService
         CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(newPassword))
-        {
             throw new InvalidOperationException(
                 "وشەی نهێنی نوێ پێویستە.");
-        }
 
         var user =
-            await _userManager.FindByIdAsync(
-                id.ToString());
+            await _userManager.FindByIdAsync(id.ToString());
 
         if (user == null)
-        {
             throw new KeyNotFoundException(
                 "بەکارهێنەر نەدۆزرایەوە.");
-        }
 
         var token =
-            await _userManager.GeneratePasswordResetTokenAsync(
-                user);
+            await _userManager.GeneratePasswordResetTokenAsync(user);
 
         var result =
             await _userManager.ResetPasswordAsync(
@@ -589,31 +521,93 @@ public class UserService : IUserService
                 newPassword);
 
         if (!result.Succeeded)
-        {
             throw new InvalidOperationException(
                 BuildIdentityErrorMessage(result));
-        }
     }
+
+    // =========================================================
+    // Validate Default CashBox
+    // =========================================================
+
+
+    private async Task<Guid?> ValidateDefaultCashBoxAsync(
+        string roleName,
+        Guid? defaultCashBoxId,
+        Guid? branchId,
+        CancellationToken cancellationToken)
+    {
+        var isCashier = IsRole(roleName, "Cashier");
+
+        // تەنها Cashier پێویستی بە خەزێنەی بنەڕەتی هەیە.
+        if (isCashier && !defaultCashBoxId.HasValue)
+        {
+            throw new InvalidOperationException(
+                "بۆ بەکارهێنەری Cashier دیاریکردنی خەزێنەی بنەڕەتی پێویستە.");
+        }
+
+        // ئەگەر خەزێنە هەڵنەبژێردراوە، null بگەڕێنەوە.
+        if (!defaultCashBoxId.HasValue)
+            return null;
+
+        // Cashier دەبێت بە لقێکەوە پەیوەست بێت.
+        if (isCashier && !branchId.HasValue)
+        {
+            throw new InvalidOperationException(
+                "بەکارهێنەری Cashier دەبێت بە لقێکەوە پەیوەست بێت.");
+        }
+
+        // خەزێنەکە دەبێت چالاک بێت و سەر بە لقەکە بێت.
+        // بۆ Admin کە branchId ـی نییە، هەر خەزێنەیەکی چالاک ڕێگەپێدراوە.
+        var cashBoxQuery = _context.CashBoxes
+            .Where(x =>
+                x.Id == defaultCashBoxId.Value &&
+                x.IsActive &&
+                !x.IsDeleted);
+
+        if (branchId.HasValue)
+        {
+            cashBoxQuery = cashBoxQuery.Where(
+                x => x.BranchId == branchId.Value);
+        }
+
+        var cashBoxExists = await cashBoxQuery
+            .AnyAsync(cancellationToken);
+
+        if (!cashBoxExists)
+        {
+            throw new InvalidOperationException(
+                "خەزێنەی هەڵبژێردراو نەدۆزرایەوە، چالاک نییە، یان سەر بە لقی بەکارهێنەر نییە.");
+        }
+
+        return defaultCashBoxId;
+    }
+
 
     // =========================================================
     // Validate Role
     // =========================================================
 
-    private static void ValidateRole(
-        string roleName)
+    private static void ValidateRole(string roleName)
     {
-        var valid =
-            SupportedRoles.Any(x =>
-                string.Equals(
-                    x,
-                    roleName,
-                    StringComparison.OrdinalIgnoreCase));
+        var valid = SupportedRoles.Any(x =>
+            string.Equals(
+                x,
+                roleName,
+                StringComparison.OrdinalIgnoreCase));
 
         if (!valid)
-        {
             throw new InvalidOperationException(
                 "ڕۆڵی بەکارهێنەر نادروستە.");
-        }
+    }
+
+    private static bool IsRole(
+        string roleName,
+        string expectedRole)
+    {
+        return string.Equals(
+            roleName,
+            expectedRole,
+            StringComparison.OrdinalIgnoreCase);
     }
 
     // =========================================================
@@ -625,11 +619,7 @@ public class UserService : IUserService
         Guid? branchId,
         CancellationToken cancellationToken)
     {
-        var isAdmin =
-            string.Equals(
-                roleName,
-                "Admin",
-                StringComparison.OrdinalIgnoreCase);
+        var isAdmin = IsRole(roleName, "Admin");
 
         if (isAdmin)
             return;
@@ -664,8 +654,7 @@ public class UserService : IUserService
     {
         var errors = result.Errors
             .Select(x => x.Description)
-            .Where(x =>
-                !string.IsNullOrWhiteSpace(x))
+            .Where(x => !string.IsNullOrWhiteSpace(x))
             .ToList();
 
         if (errors.Count == 0)

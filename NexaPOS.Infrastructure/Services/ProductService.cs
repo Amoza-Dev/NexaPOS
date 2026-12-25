@@ -30,6 +30,7 @@ public class ProductService : IProductService
             Name = p.Name,
             SKU = p.SKU,
             Description = p.Description,
+            MainImagePath = p.MainImagePath,
             CategoryId = p.CategoryId,
             MinimumStock = p.MinimumStock,
             IsActive = p.IsActive,
@@ -399,6 +400,36 @@ public class ProductService : IProductService
                 barcode.DeletedAt = now;
             }
         }
+    }
+
+    // =========================================================
+    // UPDATE PRODUCT IMAGE PATH
+    // =========================================================
+
+    public async Task UpdateProductImagePathAsync(
+        Guid id,
+        string? imagePath,
+        CancellationToken cancellationToken = default)
+    {
+        await using var context =
+            await _contextFactory.CreateDbContextAsync(cancellationToken);
+
+        var product =
+            await context.Products.FirstOrDefaultAsync(
+                p => p.Id == id && !p.IsDeleted,
+                cancellationToken);
+
+        if (product is null)
+        {
+            throw new InvalidOperationException(
+                "بەرهەم نەدۆزرایەوە.");
+        }
+
+        product.MainImagePath = string.IsNullOrWhiteSpace(imagePath)
+            ? null
+            : imagePath.Trim();
+
+        await SaveAsync(context, cancellationToken);
     }
 
     // =========================================================

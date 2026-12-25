@@ -15,3 +15,4 @@ namespace NexaPOS.Application.DTOs.CashBoxOutIn
         public string? Note { get; set; }
     }
 }
+

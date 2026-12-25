@@ -1,6 +1,8 @@
 ﻿@using MudBlazor
+@using NexaPOS.Application.Interfaces
 
 @inject NavigationManager Navigation
+@inject ICurrentUserService CurrentUserService
 
 <MudMenu Icon="@Icons.Material.Filled.Person4"
          Color="Color.Inherit"
@@ -9,124 +11,106 @@
          AnchorOrigin="Origin.BottomRight"
          TransformOrigin="Origin.TopRight">
 
-    <!-- User Header -->
-
+    @* User Header *@
     <MudMenuItem Disabled="true">
-
         <div class="nexa-user-menu-header">
-
             <MudAvatar Color="Color.Primary"
                        Size="Size.Medium">
-
                 @UserInitials
-
             </MudAvatar>
 
             <div class="nexa-user-info">
-
                 <MudText Typo="Typo.subtitle1"
                          Class="font-weight-bold">
-
                     @UserName
-
                 </MudText>
 
                 <MudText Typo="Typo.caption">
-
                     @UserRole
+                </MudText>
+            </div>
+        </div>
+    </MudMenuItem>
 
+    <MudDivider />
+
+    @* Default CashBox - Testing *@
+    <MudMenuItem Disabled="true">
+        <div class="menu-item">
+            <MudIcon Icon="@Icons.Material.Filled.PointOfSale"
+                     Size="Size.Small" />
+
+            <div>
+                <MudText Typo="Typo.body2">
+                    خەزێنەی بنەڕەتی
                 </MudText>
 
+                @if (_isLoadingCashBox)
+                {
+                    <MudText Typo="Typo.caption">
+                        چاوەڕوان بە...
+                    </MudText>
+                }
+                else if (!string.IsNullOrWhiteSpace(_defaultCashBoxName))
+                {
+                    <MudText Typo="Typo.caption" Color="Color.Success">
+                        @_defaultCashBoxName
+                    </MudText>
+                }
+                else
+                {
+                    <MudText Typo="Typo.caption" Color="Color.Error">
+                        خەزێنەی بنەڕەتی دیاری نەکراوە
+                    </MudText>
+                }
             </div>
-
         </div>
-
     </MudMenuItem>
-
 
     <MudDivider />
 
-
-    <!-- Account -->
-
+    @* Account *@
     <MudMenuItem>
-
         <div class="menu-item">
-
             <MudIcon Icon="@Icons.Material.Filled.Person4"
                      Size="Size.Small" />
-
-            <span>
-                هەژمار
-            </span>
-
+            <span>هەژمار</span>
         </div>
-
     </MudMenuItem>
 
-
-    <!-- Settings -->
-
+    @* Settings *@
     <MudMenuItem>
-
         <div class="menu-item">
-
             <MudIcon Icon="@Icons.Material.Filled.Settings"
                      Size="Size.Small" />
-
-            <span>
-                ڕێکخستنەکان
-            </span>
-
+            <span>ڕێکخستنەکان</span>
         </div>
-
     </MudMenuItem>
 
-
-    <!-- Change Password -->
-
+    @* Change Password *@
     <MudMenuItem>
-
         <div class="menu-item">
-
             <MudIcon Icon="@Icons.Material.Filled.Lock"
                      Size="Size.Small" />
-
-            <span>
-                گۆڕینی وشەی نهێنی
-            </span>
-
+            <span>گۆڕینی وشەی نهێنی</span>
         </div>
-
     </MudMenuItem>
-
 
     <MudDivider />
 
-
-    <!-- Logout -->
-
+    @* Logout *@
     <MudMenuItem OnClick="Logout">
-
         <div class="menu-item">
-
             <MudIcon Icon="@Icons.Material.Filled.Logout"
                      Color="Color.Error"
                      Size="Size.Small" />
-
-            <span>
-                چوونەدەرەوە
-            </span>
-
+            <span>چوونەدەرەوە</span>
         </div>
-
     </MudMenuItem>
 
 </MudMenu>
 
-
 @code {
-
     [Parameter]
     public string UserName { get; set; } = "بەکارهێنەر";
 
@@ -136,6 +120,25 @@
     [Parameter]
     public string UserInitials { get; set; } = "NX";
 
+    private Guid? _defaultCashBoxId;
+    private string? _defaultCashBoxName;
+    private bool _isLoadingCashBox = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _defaultCashBoxId =
+                await CurrentUserService.GetDefaultCashBoxIdAsync();
+
+            _defaultCashBoxName =
+                await CurrentUserService.GetDefaultCashBoxNameAsync();
+        }
+        finally
+        {
+            _isLoadingCashBox = false;
+        }
+    }
 
     private void Logout()
     {

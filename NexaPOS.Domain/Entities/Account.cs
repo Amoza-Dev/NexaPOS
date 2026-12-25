@@ -1,4 +1,5 @@
-﻿using NexaPOS.Domain.Common;
+﻿
+using NexaPOS.Domain.Common;
 
 namespace NexaPOS.Domain.Entities;
 
@@ -29,6 +30,14 @@ public class Account : AuditableEntity
     public bool IsExpense { get; set; }
 
     public bool IsOther { get; set; }
+
+    // =========================================================
+    // CURRENCY
+    // =========================================================
+
+    public Guid CurrencyId { get; set; }
+
+    public virtual Currency Currency { get; set; } = null!;
 
     // =========================================================
     // OPENING BALANCE

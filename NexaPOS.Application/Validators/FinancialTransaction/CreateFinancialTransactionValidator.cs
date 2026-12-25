@@ -12,11 +12,11 @@ public class CreateFinancialTransactionValidator
             .NotEmpty()
             .WithMessage("حیساب پێویستە دیاری بکرێت.");
 
-        RuleFor(x => x.CurrencyId)
+        RuleFor(x => x.OriginalCurrencyId)
             .NotEmpty()
-            .WithMessage("دراو پێویستە دیاری بکرێت.");
+            .WithMessage("دراوی تراکنش پێویستە دیاری بکرێت.");
 
-        RuleFor(x => x.Amount)
+        RuleFor(x => x.OriginalAmount)
             .GreaterThan(0)
             .WithMessage("بڕی پارە دەبێت لە سفر گەورەتر بێت.");
 

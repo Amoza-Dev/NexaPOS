@@ -51,11 +51,22 @@ public class ApplicationDbContextFactory
             currentUserService);
     }
 
-    private sealed class DesignTimeCurrentUserService
-        : ICurrentUserService
+    private class DesignTimeCurrentUserService : ICurrentUserService
     {
         public string? UserId => null;
 
         public string? UserName => null;
+
+        public Task<Guid?> GetDefaultCashBoxIdAsync(
+            CancellationToken cancellationToken = default)
+        {
+            return Task.FromResult<Guid?>(null);
+        }
+
+        public Task<string?> GetDefaultCashBoxNameAsync(
+            CancellationToken cancellationToken = default)
+        {
+            return Task.FromResult<string?>(null);
+        }
     }
 }

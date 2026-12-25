@@ -12,7 +12,7 @@ public class UpdateFinancialTransactionValidator
             .NotEmpty()
             .WithMessage("مامەڵە پێویستە دیاری بکرێت.");
 
-        RuleFor(x => x.Amount)
+        RuleFor(x => x.OriginalAmount)
             .GreaterThan(0)
             .WithMessage("بڕی پارە دەبێت لە سفر گەورەتر بێت.");
 

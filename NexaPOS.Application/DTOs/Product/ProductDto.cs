@@ -14,6 +14,8 @@ public class ProductDto
 
     public decimal MinimumStock { get; set; }
 
+    public string? MainImagePath { get; set; }
+
     public bool IsActive { get; set; }
 
     public List<ProductUnitDto> Units { get; set; } = new();

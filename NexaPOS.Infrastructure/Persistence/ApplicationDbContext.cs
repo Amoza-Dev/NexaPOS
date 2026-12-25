@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using NexaPOS.Application.Interfaces;
@@ -81,7 +82,12 @@ public class ApplicationDbContext
         => Set<CashBoxTransaction>();
 
     public DbSet<CashBoxOutIn> CashBoxesOutIn
-    => Set<CashBoxOutIn>();
+        => Set<CashBoxOutIn>();
+
+    public DbSet<ExpenseType> ExpenseTypes
+        => Set<ExpenseType>();
+
+    public DbSet<CashBoxTransfer> CashBoxTransfers { get; set; }
 
     // =========================================================
     // Model Configuration
@@ -123,6 +129,18 @@ public class ApplicationDbContext
 
         modelBuilder.ApplyConfigurationsFromAssembly(
             Assembly.GetExecutingAssembly());
+
+
+        // =====================================================
+        // ApplicationUser - Default CashBox Relationship
+        // =====================================================
+
+        modelBuilder.Entity<ApplicationUser>()
+            .HasOne(user => user.DefaultCashBox)
+            .WithMany()
+            .HasForeignKey(user => user.DefaultCashBoxId)
+            .OnDelete(DeleteBehavior.Restrict);
+
     }
 
     // =========================================================
@@ -158,16 +176,27 @@ public class ApplicationDbContext
         {
             switch (entry.State)
             {
+                // =================================================
+                // Added
+                // =================================================
+
                 case EntityState.Added:
+
                     entry.Entity.CreatedAt = now;
                     entry.Entity.CreatedBy = currentUserId;
 
                     entry.Entity.IsDeleted = false;
                     entry.Entity.DeletedAt = null;
                     entry.Entity.DeletedBy = null;
+
                     break;
 
+                // =================================================
+                // Modified
+                // =================================================
+
                 case EntityState.Modified:
+
                     entry.Entity.UpdatedAt = now;
                     entry.Entity.UpdatedBy = currentUserId;
 
@@ -175,15 +204,44 @@ public class ApplicationDbContext
                     entry.Property(x => x.CreatedAt).IsModified = false;
                     entry.Property(x => x.CreatedBy).IsModified = false;
 
-                    // بەکارهێنەر نابێت بە ئاسانی زانیارییەکانی
-                    // سڕینەوەی نەرم دەستکاری بکات.
-                    entry.Property(x => x.DeletedAt).IsModified = false;
-                    entry.Property(x => x.DeletedBy).IsModified = false;
-                    entry.Property(x => x.IsDeleted).IsModified = false;
+                    // پشکنینی ئەوەی IsDeleted گۆڕدراوە یان نا
+                    var isDeletedModified =
+                        entry.Property(x => x.IsDeleted).IsModified;
+
+                    if (isDeletedModified)
+                    {
+                        if (entry.Entity.IsDeleted)
+                        {
+                            // Soft Delete
+                            entry.Entity.DeletedAt = now;
+                            entry.Entity.DeletedBy = currentUserId;
+                        }
+                        else
+                        {
+                            // Restore
+                            entry.Entity.DeletedAt = null;
+                            entry.Entity.DeletedBy = null;
+                        }
+
+                        entry.Property(x => x.DeletedAt).IsModified = true;
+                        entry.Property(x => x.DeletedBy).IsModified = true;
+                    }
+                    else
+                    {
+                        // ڕێگری لە دەستکاریکردنی ڕاستەوخۆی زانیارییەکانی سڕینەوە
+                        entry.Property(x => x.DeletedAt).IsModified = false;
+                        entry.Property(x => x.DeletedBy).IsModified = false;
+                    }
+
                     break;
 
+                // =================================================
+                // Deleted
+                // =================================================
+
                 case EntityState.Deleted:
-                    // سڕینەوەی نەرم (Soft Delete)
+
+                    // گۆڕینی سڕینەوەی ڕاستەوخۆ بۆ Soft Delete
                     entry.State = EntityState.Modified;
 
                     entry.Entity.IsDeleted = true;
@@ -193,11 +251,12 @@ public class ApplicationDbContext
                     entry.Entity.UpdatedAt = now;
                     entry.Entity.UpdatedBy = currentUserId;
 
+                    // پاراستنی زانیارییەکانی دروستکردنی سەرەتایی
                     entry.Property(x => x.CreatedAt).IsModified = false;
                     entry.Property(x => x.CreatedBy).IsModified = false;
+
                     break;
             }
         }
     }
 }
-

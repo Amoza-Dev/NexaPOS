@@ -387,4 +387,37 @@ public class BranchService : IBranchService
         await context.SaveChangesAsync(
             cancellationToken);
     }
+
+    // =========================================================
+    // GET CURRENT USER BRANCH
+    // =========================================================
+
+    public async Task<BranchDto?> GetCurrentUserBranchAsync(
+        CancellationToken cancellationToken = default)
+    {
+        var branchId = await _userBranchService.GetBranchIdAsync();
+
+        if (!branchId.HasValue)
+            return null;
+
+        await using var context =
+            await _contextFactory.CreateDbContextAsync(
+                cancellationToken);
+
+        return await context.Branches
+            .AsNoTracking()
+            .Where(b =>
+                b.Id == branchId.Value &&
+                !b.IsDeleted)
+            .Select(b => new BranchDto
+            {
+                Id = b.Id,
+                Name = b.Name,
+                BranchCode = b.BranchCode,
+                Address = b.Address,
+                Phone = b.Phone,
+                IsActive = b.IsActive
+            })
+            .FirstOrDefaultAsync(cancellationToken);
+    }
 }

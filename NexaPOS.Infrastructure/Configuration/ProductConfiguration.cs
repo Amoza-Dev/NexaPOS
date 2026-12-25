@@ -51,6 +51,13 @@ public class ProductConfiguration : IEntityTypeConfiguration<Product>
             .HasColumnType("decimal(18,3)");
 
         // =========================
+        // Product Image Path
+        // =========================
+
+        builder.Property(p => p.MainImagePath)
+             .HasMaxLength(500);
+
+        // =========================
         // Category
         // =========================
 

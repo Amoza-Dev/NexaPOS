@@ -14,12 +14,12 @@
     <MudDialog>
 
         <TitleContent>
-            <div class="shift-dialog-header">
+            <div class="sd-header">
                 <MudAvatar Color="Color.Primary" Variant="Variant.Filled" Size="Size.Medium">
                     <MudIcon Icon="@Icons.Material.Filled.Schedule" Size="Size.Small" />
                 </MudAvatar>
-                <div class="shift-dialog-title">
-                    <MudText Typo="Typo.h6" Class="shift-title">
+                <div class="sd-heading">
+                    <MudText Typo="Typo.h6" Class="sd-title">
                         @(_isEditMode ? "دەستکاریکردنی شەفت" : "زیادکردنی شەفت")
                     </MudText>
                     <MudText Typo="Typo.caption" Color="Color.Secondary">
@@ -30,11 +30,11 @@
         </TitleContent>
 
         <DialogContent>
-            <MudPaper Class="shift-form" Elevation="0" Outlined="@true">
+            <div class="sd-form">
                 <MudForm @ref="_form">
                     <MudGrid Spacing="2">
 
-                        <!-- NAME -->
+                        @* NAME *@
                         <MudItem xs="12">
                             <MudTextField @bind-Value="Model.Name"
                                           Label="ناوی شەفت"
@@ -47,7 +47,7 @@
                                           Disabled="@_isProcessing" />
                         </MudItem>
 
-                        <!-- START TIME -->
+                        @* START TIME *@
                         <MudItem xs="12" sm="6">
                             <MudTimePicker Label="کاتی دەستپێک"
                                            @bind-Time="_startTime"
@@ -57,7 +57,7 @@
                                            Disabled="@_isProcessing" />
                         </MudItem>
 
-                        <!-- END TIME -->
+                        @* END TIME *@
                         <MudItem xs="12" sm="6">
                             <MudTimePicker Label="کاتی کۆتایی"
                                            @bind-Time="_endTime"
@@ -67,7 +67,7 @@
                                            Disabled="@_isProcessing" />
                         </MudItem>
 
-                        <!-- MANAGER NAME -->
+                        @* MANAGER NAME *@
                         <MudItem xs="12">
                             <MudTextField @bind-Value="Model.ManagerName"
                                           Label="ناوی بەڕێوەبەر (ئارەزوومەندانە)"
@@ -78,7 +78,7 @@
                                           Disabled="@_isProcessing" />
                         </MudItem>
 
-                        <!-- BRANCH -->
+                        @* BRANCH *@
                         <MudItem xs="12">
                             @if (_isEditMode)
                             {
@@ -126,31 +126,38 @@
 
                     </MudGrid>
                 </MudForm>
-            </MudPaper>
+            </div>
         </DialogContent>
 
         <DialogActions>
-            <MudButton Variant="Variant.Text"
-                       Color="Color.Default"
-                       Disabled="@_isProcessing"
-                       OnClick="Close">
-                پاشگەزبوونەوە
-            </MudButton>
+            <div class="sd-actions">
 
-            <MudButton Variant="Variant.Filled"
-                       Color="Color.Primary"
-                       Disabled="@(_isProcessing || _isLoadingBranches)"
-                       OnClick="SaveAsync">
-                @if (_isProcessing)
-                {
-                    <MudProgressCircular Size="Size.Small" Indeterminate="@true" Class="me-2" />
-                    <span>چاوەڕوان بە...</span>
-                }
-                else
-                {
-                    <span>پاشەکەوتکردن</span>
-                }
-            </MudButton>
+                <MudButton Variant="Variant.Text"
+                           Color="Color.Default"
+                           Disabled="@_isProcessing"
+                           OnClick="Close">
+                    پاشگەزبوونەوە
+                </MudButton>
+
+                <MudSpacer />
+
+                <MudButton Variant="Variant.Filled"
+                           Color="Color.Primary"
+                           Class="sd-save"
+                           Disabled="@(_isProcessing || _isLoadingBranches)"
+                           OnClick="SaveAsync">
+                    @if (_isProcessing)
+                    {
+                        <MudProgressCircular Size="Size.Small" Indeterminate="@true" Class="me-2" />
+                        <span>چاوەڕوان بە...</span>
+                    }
+                    else
+                    {
+                        <span>پاشەکەوتکردن</span>
+                    }
+                </MudButton>
+
+            </div>
         </DialogActions>
 
     </MudDialog>
@@ -158,26 +165,120 @@
 </MudRTLProvider>
 
 <style>
-    .shift-dialog-header {
+
+    /* =========================================================
+           SHIFT DIALOG - dialog visual layer (prefix: sd-)
+           Theme-aware: colors come from the MudBlazor palette.
+           ========================================================= */
+
+    .sd-header {
         display: flex;
         align-items: center;
         gap: 12px;
         direction: rtl;
     }
 
-    .shift-dialog-title {
-        flex: 1;
-        text-align: right;
+        .sd-header-icon,
+        .sd-header .mud-avatar.mud-avatar-filled {
+            width: 42px;
+            height: 42px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            box-shadow: none;
+            color: var(--mud-palette-primary) !important;
+            background: color-mix(in srgb, var(--mud-palette-primary) 12%, transparent) !important;
+        }
+
+    .sd-heading {
+        min-width: 0;
+        text-align: start;
     }
 
-    .shift-title {
-        font-weight: 700;
+    .sd-title {
+        font-weight: 800;
+        line-height: 1.4;
     }
 
-    .shift-form {
-        padding: 16px;
-        border-radius: 12px;
+    .sd-form {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        direction: rtl;
+        padding: 4px 0 0;
     }
+
+        .sd-form .mud-form {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .sd-form .mud-input-control {
+            margin-top: 0;
+        }
+
+        .sd-form .mud-alert {
+            border-radius: 10px;
+        }
+
+    .sd-note {
+        margin: 0;
+        padding: 8px 12px;
+        border-radius: 10px;
+        color: var(--mud-palette-text-secondary);
+        background: color-mix(in srgb, var(--mud-palette-info) 8%, transparent);
+    }
+
+    .sd-toggle {
+        padding: 10px 14px;
+        border: 1px solid var(--mud-palette-lines-default);
+        border-radius: 10px;
+    }
+
+    .sd-toggle-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .sd-actions {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        direction: rtl;
+    }
+
+        .sd-actions .mud-button-root {
+            min-height: 40px;
+            padding-inline: 18px;
+            border-radius: 10px;
+            font-weight: 700;
+        }
+
+    .sd-save {
+        min-width: 170px;
+    }
+
+    @@media (max-width: 600px) {
+        .sd-actions {
+            flex-direction: column-reverse;
+            align-items: stretch;
+        }
+
+            .sd-actions .mud-button-root {
+                width: 100%;
+            }
+
+            .sd-actions .mud-spacer {
+                display: none;
+            }
+    }
+
 </style>
 
 @code {

@@ -4,12 +4,14 @@ using NexaPOS.Application.Interfaces;
 using NexaPOS.Domain.Entities;
 using NexaPOS.Domain.Enums;
 using NexaPOS.Infrastructure.Persistence;
+using System.Data;
+using Microsoft.Data.SqlClient;
 
 namespace NexaPOS.Infrastructure.Services;
 
 public class NumberingService : INumberingService
 {
-    private const int StartNumber = 100000;
+    private const int StartNumber = 100001;
 
     private readonly IDbContextFactory<ApplicationDbContext> _contextFactory;
 
@@ -23,81 +25,95 @@ public class NumberingService : INumberingService
     // GET NEXT NUMBER
     // =========================================================
 
+
     public async Task<int> GetNextNumberAsync(
         Guid branchId,
         NumberingType numberingType,
         CancellationToken cancellationToken = default)
     {
         if (branchId == Guid.Empty)
-        {
-            throw new ArgumentException(
-                "لق پێویستە.",
-                nameof(branchId));
-        }
+            throw new ArgumentException("لق پێویستە.", nameof(branchId));
 
         if (!Enum.IsDefined(numberingType))
+            throw new ArgumentException("جۆری ژمارەسازی نادروستە.", nameof(numberingType));
+
+        const int maxRetries = 5;
+
+        for (int attempt = 1; attempt <= maxRetries; attempt++)
         {
-            throw new ArgumentException(
-                "جۆری ژمارەسازی نادروستە.",
-                nameof(numberingType));
-        }
+            try
+            {
+                await using var context =
+                    await _contextFactory.CreateDbContextAsync(cancellationToken);
 
-        await using var context =
-            await _contextFactory.CreateDbContextAsync(
-                cancellationToken);
+                // Serializable protects both existing rows and missing key ranges.
+                await using var transaction =
+                    await context.Database.BeginTransactionAsync(
+                        IsolationLevel.Serializable,
+                        cancellationToken);
 
-        var branchExists =
-            await context.Branches
-                .AnyAsync(
-                    b =>
-                        b.Id == branchId &&
-                        !b.IsDeleted &&
-                        b.IsActive,
+                var branchExists = await context.Branches.AnyAsync(
+                    b => b.Id == branchId &&
+                         !b.IsDeleted &&
+                         b.IsActive,
                     cancellationToken);
 
-        if (!branchExists)
-        {
-            throw new InvalidOperationException(
-                "لقەکە نەدۆزرایەوە یان چالاک نییە.");
-        }
+                if (!branchExists)
+                    throw new InvalidOperationException(
+                        "لقەکە نەدۆزرایەوە یان چالاک نییە.");
 
-        var sequence =
-            await context.NumberingSequences
-                .FirstOrDefaultAsync(
-                    x =>
-                        x.BranchId == branchId &&
-                        x.NumberingType == numberingType,
+                var sequence = await context.NumberingSequences
+                    .FirstOrDefaultAsync(
+                        x => x.BranchId == branchId &&
+                             x.NumberingType == numberingType,
+                        cancellationToken);
+
+                if (sequence is null)
+                {
+                    sequence = new NumberingSequence
+                    {
+                        Id = Guid.NewGuid(),
+                        BranchId = branchId,
+                        NumberingType = numberingType,
+                        CurrentNumber = StartNumber
+                    };
+
+                    context.NumberingSequences.Add(sequence);
+                }
+                else if (sequence.CurrentNumber < StartNumber)
+                {
+                    sequence.CurrentNumber = StartNumber;
+                }
+                else
+                {
+                    sequence.CurrentNumber++;
+                }
+
+                await context.SaveChangesAsync(cancellationToken);
+
+                var result = sequence.CurrentNumber;
+
+                await transaction.CommitAsync(cancellationToken);
+
+                return result;
+            }
+            catch (SqlException ex) when (
+                attempt < maxRetries &&
+                (ex.Number == 1205 || ex.Number == 2601 || ex.Number == 2627))
+            {
+                // 1205: Deadlock
+                // 2601 / 2627: Unique constraint conflict
+
+                await Task.Delay(
+                    TimeSpan.FromMilliseconds(100 * attempt),
                     cancellationToken);
-
-        if (sequence is null)
-        {
-            sequence = new NumberingSequence
-            {
-                Id = Guid.NewGuid(),
-                BranchId = branchId,
-                NumberingType = numberingType,
-                CurrentNumber = StartNumber
-            };
-
-            context.NumberingSequences.Add(sequence);
-        }
-        else
-        {
-            if (sequence.CurrentNumber < StartNumber)
-            {
-                sequence.CurrentNumber = StartNumber;
-            }
-            else
-            {
-                sequence.CurrentNumber++;
             }
         }
 
-        await context.SaveChangesAsync(
-            cancellationToken);
-
-        return sequence.CurrentNumber;
+        throw new InvalidOperationException(
+            "نەتوانرا ژمارەی نوێ دروست بکرێت دوای چەندین هەوڵ.");
     }
+
 
     // =========================================================
     // GET NEXT CODE - WITHOUT PREFIX
@@ -183,6 +199,9 @@ public class NumberingService : INumberingService
         var code = string.IsNullOrWhiteSpace(prefix)
             ? numberingType switch
             {
+                NumberingType.Account =>
+                    $"AAC-{branchCodeText}-{numberText}",
+
                 NumberingType.AccountOpeningBalance =>
                     $"OP-{branchCodeText}-{numberText}",
 

@@ -16,20 +16,17 @@
 <MudRTLProvider RightToLeft="true">
 
     <MudContainer MaxWidth="MaxWidth.ExtraExtraLarge"
-                  Class="storehouse-page">
+                  Class="sth-page">
 
-        <!-- ============================================= -->
-        <!-- PAGE HEADER                                   -->
-        <!-- ============================================= -->
+        @* PAGE HEADER *@
 
-        <MudPaper Class="storehouse-page-header"
-                  Elevation="0"
-                  Outlined="true">
+        <div class="sth-header">
 
-            <div class="storehouse-title-section">
+            <div class="sth-header-main">
 
                 <MudAvatar Color="Color.Primary"
-                           Size="Size.Large">
+                           Size="Size.Large"
+                           Class="sth-header-avatar">
 
                     <MudIcon Icon="@Icons.Material.Filled.Warehouse"
                              Size="Size.Medium" />
@@ -39,7 +36,7 @@
                 <div>
 
                     <MudText Typo="Typo.h5"
-                             Class="font-weight-bold">
+                             Class="sth-title">
 
                         کۆگاکان
 
@@ -56,23 +53,20 @@
 
             </div>
 
-
             <MudButton Color="Color.Primary"
                        Variant="Variant.Filled"
                        Size="Size.Medium"
                        StartIcon="@Icons.Material.Filled.Add"
+                       Class="sth-header-action"
                        OnClick="OpenAddStorehouseDialog">
 
                 زیادکردنی کۆگا
 
             </MudButton>
 
-        </MudPaper>
+        </div>
 
-
-        <!-- ============================================= -->
-        <!-- ALERT                                         -->
-        <!-- ============================================= -->
+        @* ALERT *@
 
         @if (!string.IsNullOrWhiteSpace(_alertMessage))
         {
@@ -80,23 +74,20 @@
                       Variant="Variant.Outlined"
                       ShowCloseIcon="true"
                       CloseIconClicked="ClearAlert"
-                      Class="mt-4">
+                      Class="sth-alert">
 
                 @_alertMessage
 
             </MudAlert>
         }
 
+        @* SEARCH / TOOLBAR *@
 
-        <!-- ============================================= -->
-        <!-- SEARCH / TOOLBAR                              -->
-        <!-- ============================================= -->
-
-        <MudPaper Class="storehouse-toolbar mt-4"
+        <MudPaper Class="sth-card sth-toolbar"
                   Elevation="0"
                   Outlined="true">
 
-            <div class="storehouse-search">
+            <div class="sth-toolbar-main">
 
                 <MudTextField @bind-Value="searchText"
                               Label="گەڕان"
@@ -108,31 +99,30 @@
                               Immediate="true"
                               DebounceInterval="300"
                               @bind-Value:after="OnSearchChanged"
-                              Clearable="true"/>
+                              Clearable="true"
+                              Class="sth-search" />
 
             </div>
 
-<div class="storehouse-summary">
+            <div class="sth-summary">
 
-    <MudChip T="string"
-             Size="Size.Medium"
-             Variant="Variant.Outlined"
-             Color="Color.Primary">
+                <MudChip T="string"
+                         Size="Size.Small"
+                         Variant="Variant.Outlined"
+                         Color="Color.Primary"
+                         Class="sth-count">
 
-        @totalRecords کۆگا
+                    @totalRecords کۆگا
 
-    </MudChip>
+                </MudChip>
 
-</div>
+            </div>
 
         </MudPaper>
 
+        @* TABLE *@
 
-        <!-- ============================================= -->
-        <!-- TABLE                                         -->
-        <!-- ============================================= -->
-
-        <MudPaper Class="storehouse-table-container mt-4"
+        <MudPaper Class="sth-card sth-table-card"
                   Elevation="0"
                   Outlined="true">
 
@@ -142,11 +132,10 @@
                       Elevation="0"
                       Breakpoint="Breakpoint.Sm"
                       Loading="@_isLoading"
-                      Dense="true">
+                      Dense="true"
+                      Class="sth-table">
 
-                <!-- ========================= -->
-                <!-- HEADER -->
-                <!-- ========================= -->
+                @* HEADER *@
 
                 <HeaderContent>
 
@@ -176,10 +165,7 @@
 
                 </HeaderContent>
 
-
-                <!-- ========================= -->
-                <!-- LOADING -->
-                <!-- ========================= -->
+                @* LOADING *@
 
                 <LoadingContent>
 
@@ -234,14 +220,11 @@
 
                 </LoadingContent>
 
-
-                <!-- ========================= -->
-                <!-- ROW -->
-                <!-- ========================= -->
+                @* ROW *@
 
                 <RowTemplate>
 
-                    <!-- NUMBER -->
+                    @* NUMBER *@
 
                     <MudTd DataLabel="#"
                            Style="text-align:center;">
@@ -255,15 +238,15 @@
 
                     </MudTd>
 
-
-                    <!-- NAME -->
+                    @* NAME *@
 
                     <MudTd DataLabel="ناوی کۆگا">
 
-                        <div class="storehouse-name">
+                        <div class="sth-cell-flex">
 
                             <MudAvatar Color="Color.Primary"
-                                       Size="Size.Small">
+                                       Size="Size.Small"
+                                       Class="sth-mini-avatar">
 
                                 <MudIcon Icon="@Icons.Material.Filled.Warehouse"
                                          Size="Size.Small" />
@@ -283,7 +266,7 @@
                                 {
                                     <MudText Typo="Typo.caption"
                                              Color="Color.Secondary"
-                                             Class="storehouse-description">
+                                             Class="sth-description">
 
                                         @context.Description
 
@@ -296,14 +279,13 @@
 
                     </MudTd>
 
-
-                    <!-- MANAGER -->
+                    @* MANAGER *@
 
                     <MudTd DataLabel="بەڕێوەبەر">
 
                         @if (!string.IsNullOrWhiteSpace(context.ManagerName))
                         {
-                            <div class="storehouse-manager">
+                            <div class="sth-manager">
 
                                 <MudIcon Icon="@Icons.Material.Filled.Person"
                                          Size="Size.Small"
@@ -329,8 +311,7 @@
 
                     </MudTd>
 
-
-                    <!-- BRANCH -->
+                    @* BRANCH *@
 
                     <MudTd DataLabel="لق">
 
@@ -358,8 +339,7 @@
 
                     </MudTd>
 
-
-                    <!-- STATUS -->
+                    @* STATUS *@
 
                     <MudTd DataLabel="دۆخ">
 
@@ -402,12 +382,11 @@
 
                     </MudTd>
 
-
-                    <!-- ACTIONS -->
+                    @* ACTIONS *@
 
                     <MudTd DataLabel="کردارەکان">
 
-                        <div class="storehouse-actions">
+                        <div class="sth-row-actions">
 
                             <MudIconButton Icon="@Icons.Material.Filled.Edit"
                                            Color="Color.Primary"
@@ -429,14 +408,11 @@
 
                 </RowTemplate>
 
-
-                <!-- ========================= -->
-                <!-- EMPTY -->
-                <!-- ========================= -->
+                @* EMPTY *@
 
                 <NoRecordsContent>
 
-                    <div class="storehouse-empty">
+                    <div class="sth-empty">
 
                         <MudAvatar Color="Color.Default"
                                    Size="Size.Large">
@@ -468,23 +444,20 @@
 
         </MudPaper>
 
+        @* PAGINATION *@
 
-        <!-- ============================================= -->
-        <!-- PAGINATION                                    -->
-        <!-- ============================================= -->
+        @if (totalRecords > 0)
+        {
+            <div class="sth-pagination">
 
-@if (totalRecords > 0)
-{
-    <div class="storehouse-pagination">
+                <MudPagination Color="Color.Primary"
+                               Count="@totalPages"
+                               Selected="@currentPage"
+                               SelectedChanged="@PageChanged"
+                               Variant="Variant.Filled" />
 
-        <MudPagination Color="Color.Primary"
-                       Count="@totalPages"
-                       Selected="@currentPage"
-                       SelectedChanged="@PageChanged"
-                       Variant="Variant.Filled" />
-
-    </div>
-}
+            </div>
+        }
 
     </MudContainer>
 
@@ -493,218 +466,372 @@
 
 <style>
 
-    /* ================================================= */
-    /* PAGE                                               */
-    /* ================================================= */
+    /* =========================================================
+           STOREHOUSES - visual layer (prefix: sth-)
+           Theme-aware: colors come from the MudBlazor palette.
+           ========================================================= */
 
-    .storehouse-page {
-        padding-top: 20px;
-        padding-bottom: 24px;
+    /* ---------- Page ---------- */
+
+    .sth-page,
+    .mud-container.sth-page {
+        width: 100%;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
     }
 
+    .sth-card {
+        border-radius: 16px;
+        background: var(--mud-palette-surface);
+        border-color: var(--mud-palette-lines-default);
+    }
 
-    /* ================================================= */
-    /* HEADER                                             */
-    /* ================================================= */
+    /* ---------- Header ---------- */
 
-    .storehouse-page-header {
+    .sth-header {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 20px;
-
-        padding: 18px 20px;
-
-        border-radius: 14px;
-
-        direction: rtl;
+        gap: 16px;
+        flex-wrap: wrap;
+        padding: 4px 2px 0;
     }
 
-    .storehouse-title-section {
-        display: flex;
-        align-items: center;
-        gap: 14px;
-
-        direction: rtl;
-    }
-
-    .storehouse-page-header .mud-button-root {
-        min-height: 40px;
-        border-radius: 9px;
-    }
-
-
-    /* ================================================= */
-    /* TOOLBAR                                            */
-    /* ================================================= */
-
-    .storehouse-toolbar {
+    .sth-header-main {
         display: flex;
         align-items: center;
         gap: 16px;
+        min-width: 0;
+    }
 
-        padding: 12px;
+    .sth-header-avatar {
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        box-shadow: 0 10px 22px -8px color-mix(in srgb, var(--mud-palette-primary) 55%, transparent);
+    }
 
+    .sth-title {
+        font-weight: 800;
+        line-height: 1.3;
+    }
+
+    .sth-header-action {
+        min-height: 44px;
         border-radius: 12px;
-
-        direction: rtl;
+        font-weight: 700;
+        box-shadow: 0 10px 22px -10px color-mix(in srgb, var(--mud-palette-primary) 60%, transparent);
     }
 
-.storehouse-search {
-    width: 360px;
-    max-width: 100%;
-}
+    .sth-refresh {
+        border-radius: 12px;
+    }
 
-.storehouse-search-field {
-    width: 100%;
-}
+    .sth-page {
+        max-width: 1600px;
+        margin: 0 auto;
+    }
 
-.storehouse-summary {
-    flex-shrink: 0;
-    margin-right: auto;
-}
-.storehouse-summary .mud-chip {
-    font-size: 14px;
-    font-weight: 600;
-    min-height: 36px;
-    padding: 0 14px;
-}
+    /* ---------- Toolbar ---------- */
 
-    /* ================================================= */
-    /* TABLE                                              */
-    /* ================================================= */
+    .sth-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 12px;
+    }
 
-    .storehouse-table-container {
+    .sth-toolbar-main {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .sth-search {
+        flex: 1 1 280px;
+        min-width: 220px;
+    }
+
+    .sth-filter {
+        flex: 0 1 210px;
+        min-width: 160px;
+    }
+
+    .sth-toolbar .mud-input-control {
+        margin-top: 0;
+    }
+
+    .sth-toolbar .mud-button-root {
+        border-radius: 12px;
+    }
+
+        .sth-toolbar .mud-button-root:not(.mud-icon-button) {
+            min-height: 40px;
+        }
+
+    .sth-count {
+        font-weight: 700;
+    }
+
+    /* ---------- Table ---------- */
+
+    .sth-table-card {
         overflow: hidden;
-        border-radius: 14px;
     }
 
+    .sth-table {
+        background: transparent;
+        box-shadow: none;
+    }
 
-    /* ================================================= */
-    /* STOREHOUSE NAME                                    */
-    /* ================================================= */
+        .sth-table .mud-table-head .mud-table-cell {
+            white-space: nowrap;
+            font-size: .78rem;
+            font-weight: 700;
+            color: var(--mud-palette-text-secondary);
+            background: color-mix(in srgb, var(--mud-palette-text-primary) 4%, var(--mud-palette-surface));
+            border-bottom: 1px solid var(--mud-palette-lines-default);
+            padding: 12px 14px;
+        }
 
-    .storehouse-name {
+        .sth-table .mud-table-body .mud-table-cell {
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--mud-palette-table-lines);
+            vertical-align: middle;
+        }
+
+        .sth-table .mud-table-body .mud-table-row:last-child .mud-table-cell {
+            border-bottom: none;
+        }
+
+    .sth-col-number {
+        width: 56px;
+    }
+
+    .sth-col-actions {
+        width: 120px;
+    }
+
+    .sth-row-number {
+        color: var(--mud-palette-text-secondary);
+        font-weight: 600;
+    }
+
+    .sth-actions-cell {
+        white-space: nowrap;
+    }
+
+        .sth-actions-cell .mud-button-root,
+        .sth-actions-cell .mud-icon-button {
+            border-radius: 10px;
+        }
+
+        .sth-actions-cell .mud-tooltip-root + .mud-tooltip-root {
+            margin-inline-start: 6px;
+        }
+
+    .sth-cell-flex {
         display: flex;
         align-items: center;
         gap: 10px;
-
-        direction: rtl;
+        min-width: 0;
     }
 
-    .storehouse-description {
-        display: block;
-        margin-top: 2px;
+    .sth-mini-avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        flex-shrink: 0;
     }
 
+    .sth-name {
+        font-weight: 700;
+        line-height: 1.4;
+    }
 
-    /* ================================================= */
-    /* MANAGER                                            */
-    /* ================================================= */
-
-    .storehouse-manager {
+    .sth-name-wrap {
         display: flex;
-        align-items: center;
-        gap: 7px;
-
-        direction: rtl;
+        flex-direction: column;
+        min-width: 0;
     }
 
-
-    /* ================================================= */
-    /* ACTIONS                                            */
-    /* ================================================= */
-
-    .storehouse-actions {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-
-        gap: 8px;
+    .sth-desc {
+        max-width: 280px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 
+    .sth-mono {
+        font-family: Consolas, "Cascadia Mono", monospace;
+        font-size: .83rem;
+        color: var(--mud-palette-text-secondary);
+        white-space: nowrap;
+    }
 
-    /* ================================================= */
-    /* EMPTY                                              */
-    /* ================================================= */
+    .sth-amount {
+        display: inline-block;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
 
-    .storehouse-empty {
-        min-height: 220px;
+        .sth-amount.sth-in,
+        .sth-amount.sth-out {
+            padding: 2px 10px;
+            border-radius: 8px;
+        }
 
+    .sth-in {
+        color: var(--mud-palette-success);
+    }
+
+    .sth-out {
+        color: var(--mud-palette-error);
+    }
+
+    .sth-amount.sth-in {
+        background: color-mix(in srgb, var(--mud-palette-success) 11%, transparent);
+    }
+
+    .sth-amount.sth-out {
+        background: color-mix(in srgb, var(--mud-palette-error) 11%, transparent);
+    }
+
+    .sth-note {
+        max-width: 260px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .sth-currency-code {
+        margin-inline-start: 4px;
+        font-size: .75rem;
+        font-weight: 700;
+        color: var(--mud-palette-text-secondary);
+    }
+
+    .sth-empty {
         display: flex;
         flex-direction: column;
         align-items: center;
-        justify-content: center;
-
-        padding: 40px 20px;
-
+        gap: 4px;
+        padding: 44px 16px;
         text-align: center;
     }
 
+        .sth-empty .mud-avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 20px;
+            margin-bottom: 8px;
+        }
 
-    /* ================================================= */
-    /* PAGINATION                                         */
-    /* ================================================= */
+    .sth-alert {
+        border-radius: 12px;
+    }
 
-    .storehouse-pagination {
+    .sth-summary {
+        display: flex;
+        align-items: center;
+    }
+
+    .sth-time {
+        display: inline-flex;
+        align-items: center;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .sth-manager {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .sth-description {
+        display: block;
+        max-width: 280px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .sth-row-actions {
         display: flex;
         align-items: center;
         justify-content: center;
-
-        gap: 20px;
-
-        padding: 14px 0;
-
-        margin-top: 12px;
-
-        direction: rtl;
-
-        background: var(--mud-palette-background);
+        gap: 6px;
     }
 
+    /* ---------- Pagination ---------- */
 
-    /* ================================================= */
-    /* MOBILE                                             */
-    /* ================================================= */
+    .sth-pagination {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 10px 14px;
+        border-radius: 16px;
+        border: 1px solid var(--mud-palette-lines-default);
+        background: var(--mud-palette-surface);
+    }
 
-    @@media (max-width: 700px) {
+    /* ---------- Responsive ---------- */
 
-    .storehouse-search {
-        width: 100%;
+    @@media (max-width: 900px) {
+        .sth-toolbar {
+            align-items: stretch;
         }
 
-        .storehouse-page-header {
+        .sth-toolbar-main {
             flex-direction: column;
             align-items: stretch;
-
-            padding: 16px;
         }
 
-        .storehouse-title-section {
-            justify-content: flex-start;
-        }
-
-        .storehouse-page-header .mud-button-root {
+        .sth-search, .sth-filter {
+            flex: 1 1 auto;
             width: 100%;
         }
 
-        .storehouse-toolbar {
-            flex-direction: column;
+        .sth-count {
+            align-self: flex-start;
+        }
+    }
+
+    @@media (max-width: 700px) {
+        .sth-page, .mud-container.sth-page {
+            padding: 12px;
+        }
+
+        .sth-header {
             align-items: stretch;
         }
 
-        .storehouse-summary {
-            display: flex;
-            justify-content: flex-start;
+        .sth-header-main {
+            width: 100%;
         }
 
-        .storehouse-pagination {
-            flex-direction: column;
-            gap: 8px;
+        .sth-header-action {
+            width: 100%;
         }
 
+        .sth-stats {
+            grid-template-columns: 1fr;
+        }
+
+        .sth-stat {
+            padding: 14px;
+        }
     }
-
 </style>
 
 

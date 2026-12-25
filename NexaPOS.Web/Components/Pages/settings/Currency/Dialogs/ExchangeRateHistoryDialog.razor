@@ -1,21 +1,18 @@
 ﻿@using MudBlazor
 @using NexaPOS.Application.DTOs.ExchangeRate
+@using NexaPOS.Application.DTOs.Currency
 @using NexaPOS.Application.Interfaces
 
 @inject IExchangeRateHistoryService HistoryService
+@inject ICurrencyService CurrencyService
 @inject ISnackbar Snackbar
 
 <MudRTLProvider RightToLeft="true">
 
-    <MudDialog Class="exchange-history-dialog">
-
-        <!-- =================================================
-             TITLE
-             ================================================= -->
+    <MudDialog Class="erh-dialog">
 
         <TitleContent>
-
-            <div class="history-dialog-title" dir="rtl">
+            <div class="erh-header" dir="rtl">
 
                 <MudAvatar Color="Color.Primary"
                            Variant="Variant.Filled"
@@ -28,43 +25,33 @@
                 <div>
 
                     <MudText Typo="Typo.h6"
-                             Class="history-title">
+                             Class="erh-title">
 
                         مێژووی نرخی گۆڕین
 
                     </MudText>
 
                     <MudText Typo="Typo.body2"
-                             Class="history-subtitle">
+                             Class="erh-subtitle">
 
-                        مێژووی گۆڕانکارییەکانی نرخی دراوەکان
+                        مێژووی گۆڕانکارییەکانی نرخی دراوەکان بەرامبەر دراوی بنەڕەت
 
                     </MudText>
 
                 </div>
 
             </div>
-
         </TitleContent>
-
-
-        <!-- =================================================
-             CONTENT
-             ================================================= -->
 
         <DialogContent>
 
             <MudStack Spacing="2"
                       Dir="rtl">
 
-                <!-- =============================================
-                     TOOLBAR
-                     ============================================= -->
-
                 <MudStack Row="true"
                           AlignItems="AlignItems.Center"
                           Justify="Justify.SpaceBetween"
-                          Class="history-toolbar">
+                          Class="erh-toolbar">
 
                     <MudStack Row="true"
                               AlignItems="AlignItems.Center"
@@ -81,7 +68,6 @@
                         </MudText>
 
                     </MudStack>
-
 
                     <MudStack Row="true"
                               AlignItems="AlignItems.Center"
@@ -106,27 +92,22 @@
 
                 </MudStack>
 
-
-                <!-- =============================================
-                     TABLE
-                     ============================================= -->
-
                 <MudPaper Elevation="0"
                           Outlined="true"
-                          Class="history-table-paper">
+                          Class="erh-table-card">
 
                     @if (_isLoading)
                     {
                         <MudStack AlignItems="AlignItems.Center"
                                   Justify="Justify.Center"
-                                  Class="history-loading">
+                                  Class="erh-state">
 
                             <MudProgressCircular Indeterminate="true"
                                                  Color="Color.Primary"
                                                  Size="Size.Medium" />
 
                             <MudText Typo="Typo.body2"
-                                     Class="loading-text">
+                                     Class="erh-muted">
 
                                 لە بارکردندایە...
 
@@ -139,7 +120,7 @@
                         <MudStack AlignItems="AlignItems.Center"
                                   Justify="Justify.Center"
                                   Spacing="2"
-                                  Class="empty-history">
+                                  Class="erh-state">
 
                             <MudIcon Icon="@Icons.Material.Outlined.ErrorOutline"
                                      Size="Size.Large"
@@ -166,7 +147,7 @@
                     {
                         <MudStack AlignItems="AlignItems.Center"
                                   Justify="Justify.Center"
-                                  Class="empty-history">
+                                  Class="erh-state">
 
                             <MudIcon Icon="@Icons.Material.Outlined.History"
                                      Size="Size.Large"
@@ -190,192 +171,94 @@
                                   Bordered="false"
                                   Elevation="0"
                                   Breakpoint="Breakpoint.None"
-                                  Class="history-table"
+                                  Class="erh-table"
                                   Dir="rtl">
 
                             <HeaderContent>
-
-                                <MudTh>
-                                    دراوی سەرچاوە
-                                </MudTh>
-
-                                <MudTh>
-                                    دراوی بەرامبەر
-                                </MudTh>
-
-                                <MudTh>
-                                    نرخی پێشوو
-                                </MudTh>
-
-                                <MudTh Class="change-column">
-                                </MudTh>
-
-                                <MudTh>
-                                    نرخی نوێ
-                                </MudTh>
-
-                                <MudTh>
-                                    بەکارهێنەر
-                                </MudTh>
-
-                                <MudTh>
-                                    تێبینی
-                                </MudTh>
-
-                                <MudTh>
-                                    بەروار
-                                </MudTh>
-
+                                <MudTh>بەروار</MudTh>
+                                <MudTh>دراو</MudTh>
+                                <MudTh>گۆڕینی نرخ</MudTh>
+                                <MudTh>بەکارهێنەر</MudTh>
+                                <MudTh>تێبینی</MudTh>
                             </HeaderContent>
-
 
                             <RowTemplate>
 
-                                <!-- FROM CURRENCY -->
-
-                                <MudTd DataLabel="دراوی سەرچاوە">
-
-                                    <MudChip T="string"
-                                             Size="Size.Small"
-                                             Variant="Variant.Filled"
-                                             Class="currency-chip">
-
-                                        @context.FromCurrencyCode
-
-                                    </MudChip>
-
+                                <MudTd DataLabel="بەروار">
+                                    <div class="erh-datetime">
+                                        <MudText Typo="Typo.body2" Class="erh-date-main">
+                                            @context.ChangedAt.ToString("yyyy/MM/dd")
+                                        </MudText>
+                                        <MudText Typo="Typo.caption" Class="erh-time">
+                                            @context.ChangedAt.ToString("HH:mm")
+                                        </MudText>
+                                    </div>
                                 </MudTd>
 
+                                <MudTd DataLabel="دراو">
+                                    <div class="erh-pair">
+                                        <MudChip T="string"
+                                                 Size="Size.Small"
+                                                 Variant="Variant.Filled"
+                                                 Class="erh-chip">
+                                            @context.CurrencyCode
+                                        </MudChip>
 
-                                <!-- TO CURRENCY -->
+                                        <span class="erh-sep">/</span>
 
-                                <MudTd DataLabel="دراوی بەرامبەر">
-
-                                    <MudChip T="string"
-                                             Size="Size.Small"
-                                             Variant="Variant.Filled"
-                                             Color="Color.Primary"
-                                             Class="currency-chip">
-
-                                        @context.ToCurrencyCode
-
-                                    </MudChip>
-
+                                        <MudChip T="string"
+                                                 Size="Size.Small"
+                                                 Variant="Variant.Filled"
+                                                 Color="Color.Primary"
+                                                 Class="erh-chip">
+                                            @GetBaseCurrencyCode()
+                                        </MudChip>
+                                    </div>
                                 </MudTd>
 
+                                <MudTd DataLabel="گۆڕینی نرخ">
+                                    <div class="erh-change">
+                                        <MudText Class="erh-old">
+                                            @context.OldRate.ToString("N6")
+                                        </MudText>
 
-                                <!-- OLD RATE -->
+                                        <MudIcon Icon="@Icons.Material.Filled.ArrowForward"
+                                                 Size="Size.Small"
+                                                 Class="erh-arrow" />
 
-                                <MudTd DataLabel="نرخی پێشوو">
-
-                                    <MudText Class="old-rate">
-
-                                        @context.OldRate.ToString("N6")
-
-                                    </MudText>
-
+                                        <MudChip T="string"
+                                                 Size="Size.Small"
+                                                 Variant="Variant.Filled"
+                                                 Color="Color.Primary"
+                                                 Class="erh-new">
+                                            @context.NewRate.ToString("N6")
+                                        </MudChip>
+                                    </div>
                                 </MudTd>
-
-
-                                <!-- CHANGE ICON -->
-
-                                <MudTd Class="change-column">
-
-                                    <MudIcon Icon="@Icons.Material.Filled.ArrowBack"
-                                             Size="Size.Small"
-                                             Class="change-icon" />
-
-                                </MudTd>
-
-
-                                <!-- NEW RATE -->
-
-                                <MudTd DataLabel="نرخی نوێ">
-
-                                    <MudChip T="string"
-                                             Size="Size.Small"
-                                             Variant="Variant.Filled"
-                                             Color="Color.Primary"
-                                             Class="new-rate">
-
-                                        @context.NewRate.ToString("N6")
-
-                                    </MudChip>
-
-                                </MudTd>
-
-
-                                <!-- USER -->
 
                                 <MudTd DataLabel="بەکارهێنەر">
-
-                                    <div class="user-cell">
-
+                                    <div class="erh-user">
                                         <MudAvatar Color="Color.Primary"
                                                    Variant="Variant.Outlined"
                                                    Size="Size.Small"
-                                                   Class="user-avatar">
+                                                   Class="erh-user-avatar">
+                                            <MudIcon Icon="@Icons.Material.Filled.Person" Size="Size.Small" />
                                         </MudAvatar>
 
-                                        <MudText Typo="Typo.body2"
-                                                 Class="user-name">
-
+                                        <MudText Typo="Typo.body2" Class="erh-user-name">
                                             @(string.IsNullOrWhiteSpace(context.UserName)
                                                 ? "نەناسراو"
                                                 : context.UserName)
-
                                         </MudText>
-
                                     </div>
-
                                 </MudTd>
 
-
-                                <!-- NOTE -->
-
                                 <MudTd DataLabel="تێبینی">
-
-                                    <MudText Typo="Typo.body2"
-                                             Class="note-text">
-
+                                    <MudText Typo="Typo.body2" Class="erh-note">
                                         @(string.IsNullOrWhiteSpace(context.Note)
                                             ? "گۆڕینی نرخی دراو"
                                             : context.Note)
-
                                     </MudText>
-
-                                </MudTd>
-
-
-                                <!-- DATE -->
-
-                                <MudTd DataLabel="بەروار">
-
-                                    <MudStack Row="true"
-                                              AlignItems="AlignItems.Center"
-                                              Justify="Justify.Center"
-                                              Spacing="1"
-                                              Class="date-cell">
-
-                                        <MudIcon Icon="@Icons.Material.Outlined.CalendarToday"
-                                                 Size="Size.Small"
-                                                 Color="Color.Default" />
-
-                                        <MudText Typo="Typo.body2">
-
-                                            @context.ChangedAt.ToString("yyyy/MM/dd")
-
-                                        </MudText>
-
-                                        <MudText Typo="Typo.caption"
-                                                 Class="time-text">
-
-                                            @context.ChangedAt.ToString("HH:mm")
-
-                                        </MudText>
-
-                                    </MudStack>
-
                                 </MudTd>
 
                             </RowTemplate>
@@ -385,18 +268,26 @@
 
                 </MudPaper>
 
+                @if (!_isLoading && !_hasError && totalPages > 1)
+                {
+                    <div class="erh-pagination">
 
-                <!-- =============================================
-                     FOOTER
-                     ============================================= -->
+                        <MudPagination Color="Color.Primary"
+                                       Count="@totalPages"
+                                       Selected="@currentPage"
+                                       SelectedChanged="@PageChanged"
+                                       Variant="Variant.Filled" />
+
+                    </div>
+                }
 
                 <MudStack Row="true"
                           AlignItems="AlignItems.Center"
                           Justify="Justify.SpaceBetween"
-                          Class="history-footer">
+                          Class="erh-footer">
 
                     <MudText Typo="Typo.caption"
-                             Class="footer-text">
+                             Class="erh-footer-text">
 
                         تۆمارکراوەکان:
                         @totalRecords
@@ -422,74 +313,33 @@
 </MudRTLProvider>
 
 
-<!-- =========================================================
-     PAGINATION
-     ========================================================= -->
-@if (!_isLoading && !_hasError && totalPages > 1)
-{
-    <div class="history-pagination">
-
-        <MudPagination Color="Color.Primary"
-                       Count="@totalPages"
-                       Selected="@currentPage"
-                       SelectedChanged="@PageChanged"
-                       Variant="Variant.Filled" />
-
-    </div>
-}
-
-
 @code {
 
-    /* =========================================================
-       STATE
-       ========================================================= */
-
     private bool _isLoading = true;
-
     private bool _hasError;
-
 
     [CascadingParameter]
     private IMudDialogInstance MudDialog { get; set; } = null!;
 
-
-    public List<ExchangeRateHistoryDto> ExchangeHistory { get; set; }
+    private List<ExchangeRateHistoryDto> ExchangeHistory { get; set; }
         = new();
 
-
-    /* =========================================================
-       PAGINATION
-       ========================================================= */
+    private List<CurrencyDto> _currencies = new();
 
     private int currentPage = 1;
-
     private int pageSize = 10;
-
     private int totalRecords;
-
     private int totalPages = 1;
-
 
     private IEnumerable<ExchangeRateHistoryDto> PagedExchangeHistory =>
         ExchangeHistory
             .Skip((currentPage - 1) * pageSize)
             .Take(pageSize);
 
-
-    /* =========================================================
-       INITIALIZE
-       ========================================================= */
-
     protected override async Task OnInitializedAsync()
     {
         await LoadHistories();
     }
-
-
-    /* =========================================================
-       LOAD HISTORIES
-       ========================================================= */
 
     private async Task LoadHistories()
     {
@@ -504,6 +354,12 @@
                 .OrderByDescending(x => x.ChangedAt)
                 .ToList();
 
+            var currencies = await CurrencyService.GetAllAsync();
+
+            _currencies = currencies
+                .Where(x => x.IsActive)
+                .ToList();
+
             totalRecords = ExchangeHistory.Count;
 
             totalPages = Math.Max(
@@ -512,9 +368,7 @@
                     totalRecords / (double)pageSize));
 
             if (currentPage > totalPages)
-            {
                 currentPage = totalPages;
-            }
         }
         catch (Exception ex)
         {
@@ -536,263 +390,247 @@
         }
     }
 
-
-    /* =========================================================
-       PAGE CHANGED
-       ========================================================= */
+    private string GetBaseCurrencyCode()
+    {
+        return _currencies.FirstOrDefault(x => x.IsBaseCurrency)?.Code
+            ?? "---";
+    }
 
     private async Task PageChanged(int page)
     {
         currentPage = page;
-
         await InvokeAsync(StateHasChanged);
     }
-
-
-    /* =========================================================
-       CLOSE
-       ========================================================= */
 
     private void Close()
     {
         MudDialog.Close(DialogResult.Ok(true));
     }
-
 }
-
 
 <style>
 
     /* =========================================================
-           DIALOG
+           EXCHANGE RATE HISTORY DIALOG - visual layer (prefix: erh-)
+           A medium-width page: header, summary bar, one table, footer.
+           Theme-aware: colors come from the MudBlazor palette.
            ========================================================= */
 
-    .exchange-history-dialog {
+    .erh-dialog {
         width: 96vw;
-        max-width: 1500px !important;
+        max-width: 1040px !important;
+        direction: rtl;
     }
 
+    /* ---------- Header ---------- */
 
-    /* =========================================================
-           TITLE
-           ========================================================= */
-
-    .history-dialog-title {
+    .erh-header {
         display: flex;
         align-items: center;
-        gap: 14px;
+        gap: 12px;
     }
 
-    .history-title {
-        font-weight: 700;
-    }
-
-    .history-subtitle {
-        color: #858592;
-        margin-top: 3px;
-    }
-
-
-    /* =========================================================
-           TOOLBAR
-           ========================================================= */
-
-    .history-toolbar {
-        padding: 4px 4px 14px;
-    }
-
-
-    /* =========================================================
-           TABLE
-           ========================================================= */
-
-    .history-table-paper {
-        border-radius: 14px !important;
-        overflow-x: auto;
-    }
-
-    .history-table {
-        min-width: 1200px;
-    }
-
-        .history-table .mud-table-head {
-            background: #F7F8FC;
+        .erh-header .mud-avatar.mud-avatar-filled {
+            width: 42px;
+            height: 42px;
+            flex-shrink: 0;
+            border-radius: 12px;
+            box-shadow: none;
+            color: var(--mud-palette-primary) !important;
+            background: color-mix(in srgb, var(--mud-palette-primary) 12%, transparent) !important;
         }
 
-            .history-table .mud-table-head th {
-                height: 52px;
-                font-size: 13px;
-                font-weight: 700;
-                text-align: center;
-                white-space: nowrap;
-            }
+    .erh-title {
+        font-weight: 800;
+        line-height: 1.4;
+    }
 
-        .history-table .mud-table-body td {
-            height: 64px;
-            font-size: 13px;
-            text-align: center;
+    .erh-subtitle {
+        color: var(--mud-palette-text-secondary);
+    }
+
+    /* ---------- Summary bar ---------- */
+
+    .erh-toolbar {
+        padding: 0 2px 4px;
+    }
+
+        .erh-toolbar .mud-typography {
+            font-weight: 700;
+        }
+
+        .erh-toolbar .mud-icon-button {
+            border-radius: 10px;
+        }
+
+    /* ---------- Table card ---------- */
+
+    .erh-table-card {
+        overflow-x: auto;
+        border-radius: 12px;
+        border-color: var(--mud-palette-lines-default);
+        background: var(--mud-palette-surface);
+    }
+
+    .erh-table {
+        background: transparent;
+        box-shadow: none;
+        min-width: 100%;
+    }
+
+        .erh-table .mud-table-container {
+            overflow: visible;
+        }
+
+        .erh-table .mud-table-head .mud-table-cell {
             white-space: nowrap;
+            font-size: .78rem;
+            font-weight: 700;
+            color: var(--mud-palette-text-secondary);
+            background: color-mix(in srgb, var(--mud-palette-text-primary) 4%, var(--mud-palette-surface));
+            border-bottom: 1px solid var(--mud-palette-lines-default);
+            padding: 12px 16px;
+        }
+
+        .erh-table .mud-table-body .mud-table-cell {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--mud-palette-table-lines);
             vertical-align: middle;
         }
 
-
-    /* =========================================================
-           CURRENCY
-           ========================================================= */
-
-    .currency-chip {
-        font-weight: 700 !important;
-        min-width: 54px;
-    }
-
-
-    /* =========================================================
-           OLD RATE
-           ========================================================= */
-
-    .old-rate {
-        direction: ltr;
-        display: inline-block;
-        color: #8A8A95;
-        font-weight: 600;
-    }
-
-
-    /* =========================================================
-           NEW RATE
-           ========================================================= */
-
-    .new-rate {
-        direction: ltr;
-        font-weight: 700 !important;
-    }
-
-
-    /* =========================================================
-           CHANGE
-           ========================================================= */
-
-    .change-column {
-        width: 45px;
-        min-width: 45px;
-        text-align: center !important;
-    }
-
-    .change-icon {
-        color: #9A9AA4;
-        transform: rotate(180deg);
-    }
-
-
-    /* =========================================================
-           USER
-           ========================================================= */
-
-    .user-cell {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        min-width: 120px;
-    }
-
-    .user-avatar {
-        flex-shrink: 0;
-    }
-
-    .user-name {
-        font-weight: 600;
-    }
-
-
-    /* =========================================================
-           NOTE
-           ========================================================= */
-
-    .note-text {
-        color: #666;
-    }
-
-
-    /* =========================================================
-           DATE
-           ========================================================= */
-
-    .date-cell {
-        direction: ltr;
-    }
-
-    .time-text {
-        color: #999;
-        font-size: 11px;
-    }
-
-
-    /* =========================================================
-           LOADING
-           ========================================================= */
-
-    .history-loading {
-        min-height: 220px;
-    }
-
-    .loading-text {
-        color: #888;
-        margin-top: 8px;
-    }
-
-
-    /* =========================================================
-           EMPTY
-           ========================================================= */
-
-    .empty-history {
-        min-height: 220px;
-        color: #999;
-    }
-
-
-    /* =========================================================
-           FOOTER
-           ========================================================= */
-
-    .history-footer {
-        padding: 4px;
-    }
-
-    .footer-text {
-        color: #888;
-    }
-
-
-    /* =========================================================
-           PAGINATION
-           Same style as Currency.razor
-           ========================================================= */
-
-    .history-pagination {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 12px 0;
-        margin-top: 12px;
-        direction: ltr;
-    }
-
-
-    /* =========================================================
-           RESPONSIVE
-           ========================================================= */
-
-    @@media (max-width: 900px) {
-
-        .exchange-history-dialog {
-            width: 100vw;
-            max-width: 100vw !important;
+        .erh-table .mud-table-body .mud-table-row:last-child .mud-table-cell {
+            border-bottom: none;
         }
 
-        .history-table {
-            min-width: 1100px;
+    /* date + time stacked */
+    .erh-datetime {
+        display: flex;
+        flex-direction: column;
+        line-height: 1.35;
+        white-space: nowrap;
+        direction: ltr;
+        text-align: start;
+    }
+
+    .erh-date-main {
+        font-variant-numeric: tabular-nums;
+        font-weight: 600;
+    }
+
+    .erh-time {
+        color: var(--mud-palette-text-secondary);
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* USD / IQD */
+    .erh-pair {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        direction: ltr;
+    }
+
+    .erh-chip {
+        font-weight: 700;
+    }
+
+    .erh-sep {
+        color: var(--mud-palette-text-disabled);
+        font-weight: 700;
+    }
+
+    /* old -> new */
+    .erh-change {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        direction: ltr;
+        white-space: nowrap;
+    }
+
+    .erh-old {
+        display: inline-block;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        color: var(--mud-palette-text-secondary);
+    }
+
+    .erh-arrow {
+        color: var(--mud-palette-text-disabled);
+    }
+
+    .erh-new {
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .erh-user {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+    }
+
+    .erh-user-avatar {
+        width: 28px;
+        height: 28px;
+        border-radius: 9px;
+    }
+
+    .erh-user-name {
+        font-weight: 600;
+    }
+
+    .erh-note {
+        display: block;
+        min-width: 140px;
+        max-width: 280px;
+        line-height: 1.6;
+        white-space: normal;
+        word-break: break-word;
+    }
+
+    /* ---------- States ---------- */
+
+    .erh-state {
+        min-height: 200px;
+        padding: 24px 16px;
+        text-align: center;
+        color: var(--mud-palette-text-secondary);
+    }
+
+    .erh-muted {
+        color: var(--mud-palette-text-secondary);
+    }
+
+    /* ---------- Pagination + footer ---------- */
+
+    .erh-pagination {
+        display: flex;
+        justify-content: center;
+        padding: 4px 0;
+    }
+
+    .erh-footer {
+        padding: 6px 2px 0;
+        border-top: 1px solid var(--mud-palette-lines-default);
+    }
+
+    .erh-footer-text {
+        color: var(--mud-palette-text-secondary);
+    }
+
+    .erh-footer .mud-button-root {
+        min-height: 40px;
+        padding-inline: 18px;
+        border-radius: 10px;
+        font-weight: 700;
+    }
+
+    @@media (max-width: 900px) {
+        .erh-dialog {
+            width: 100vw;
+            max-width: 100vw !important;
         }
     }
 

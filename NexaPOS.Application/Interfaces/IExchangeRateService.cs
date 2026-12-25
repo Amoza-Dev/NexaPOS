@@ -1,4 +1,5 @@
-﻿using NexaPOS.Application.DTOs.ExchangeRate;
+﻿
+using NexaPOS.Application.DTOs.ExchangeRate;
 
 namespace NexaPOS.Application.Interfaces;
 

@@ -13,313 +13,153 @@
 @inject IDialogService DialogService
 @inject ISnackbar Snackbar
 
-
 <MudRTLProvider RightToLeft="true">
 
     <div class="accounts-container">
 
-        <!-- ================================================= -->
-        <!-- PAGE HEADER + SUMMARY                             -->
-        <!-- ================================================= -->
-
-        <MudPaper Class="accounts-page-header"
-                  Elevation="0"
-                  Outlined="true">
-
-            <!-- ================================================= -->
-            <!-- HEADER                                            -->
-            <!-- ================================================= -->
+        <MudPaper Class="accounts-page-header" Elevation="0" Outlined="true">
 
             <div class="accounts-header-top">
 
-                <!-- TITLE -->
-
                 <div class="accounts-title-section">
 
-                    <MudAvatar Color="Color.Primary"
-                               Size="Size.Large">
-
+                    <MudAvatar Color="Color.Primary" Size="Size.Large">
                         <MudIcon Icon="@Icons.Material.Filled.AccountBalanceWallet"
                                  Size="Size.Medium" />
-
                     </MudAvatar>
 
                     <div>
-
-                        <MudText Typo="Typo.h5"
-                                 Class="font-weight-bold">
-
+                        <MudText Typo="Typo.h5" Class="font-weight-bold">
                             حیسابەکان
-
                         </MudText>
 
-                        <MudText Typo="Typo.body2"
-                                 Color="Color.Secondary">
-
+                        <MudText Typo="Typo.body2" Color="Color.Secondary">
                             بەڕێوەبردنی حیسابی کڕیار، دابینکەر و حیسابەکانی تر
-
                         </MudText>
-
                     </div>
 
                 </div>
-
-
-                <!-- ADD ACCOUNT -->
 
                 <MudButton Color="Color.Primary"
                            Variant="Variant.Filled"
                            Size="Size.Medium"
                            StartIcon="@Icons.Material.Filled.Add"
                            OnClick="OpenAddAccountDialog">
-
                     زیادکردنی حیساب
-
                 </MudButton>
 
             </div>
 
-
-            <!-- ================================================= -->
-            <!-- DIVIDER                                           -->
-            <!-- ================================================= -->
-
             <MudDivider Class="accounts-header-divider" />
-
-
-            <!-- ================================================= -->
-            <!-- SUMMARY                                           -->
-            <!-- ================================================= -->
 
             <div class="summary-grid">
 
-                <!-- TOTAL -->
-
                 <div class="summary-item">
-
-                    <MudAvatar Color="Color.Tertiary"
-                               Size="Size.Medium">
-
+                    <MudAvatar Color="Color.Tertiary" Size="Size.Medium">
                         <MudIcon Icon="@Icons.Material.Filled.AccountBalanceWallet"
                                  Size="Size.Small" />
-
                     </MudAvatar>
-
                     <div class="summary-content">
-
-                        <MudText Typo="Typo.caption"
-                                 Color="Color.Secondary">
-
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">
                             کۆی حیسابەکان
-
                         </MudText>
-
-                        <MudText Typo="Typo.h6"
-                                 Class="summary-number">
-
+                        <MudText Typo="Typo.h6" Class="summary-number">
                             @_accounts.Count
-
                         </MudText>
-
                     </div>
-
                 </div>
 
-
-                <!-- CUSTOMERS -->
-
                 <div class="summary-item">
-
-                    <MudAvatar Color="Color.Primary"
-                               Size="Size.Medium">
-
-                        <MudIcon Icon="@Icons.Material.Filled.Person"
-                                 Size="Size.Small" />
-
+                    <MudAvatar Color="Color.Primary" Size="Size.Medium">
+                        <MudIcon Icon="@Icons.Material.Filled.Person" Size="Size.Small" />
                     </MudAvatar>
-
                     <div class="summary-content">
-
-                        <MudText Typo="Typo.caption"
-                                 Color="Color.Secondary">
-
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">
                             کڕیار
-
                         </MudText>
-
-                        <MudText Typo="Typo.h6"
-                                 Class="summary-number">
-
+                        <MudText Typo="Typo.h6" Class="summary-number">
                             @_accounts.Count(x => x.IsCustomer)
-
                         </MudText>
-
                     </div>
-
                 </div>
 
-
-                <!-- SUPPLIERS -->
-
                 <div class="summary-item">
-
-                    <MudAvatar Color="Color.Info"
-                               Size="Size.Medium">
-
+                    <MudAvatar Color="Color.Info" Size="Size.Medium">
                         <MudIcon Icon="@Icons.Material.Filled.LocalShipping"
                                  Size="Size.Small" />
-
                     </MudAvatar>
-
                     <div class="summary-content">
-
-                        <MudText Typo="Typo.caption"
-                                 Color="Color.Secondary">
-
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">
                             دابینکەر
-
                         </MudText>
-
-                        <MudText Typo="Typo.h6"
-                                 Class="summary-number">
-
+                        <MudText Typo="Typo.h6" Class="summary-number">
                             @_accounts.Count(x => x.IsSupplier)
-
                         </MudText>
-
                     </div>
-
                 </div>
 
-
-                <!-- EXPENSE -->
-
                 <div class="summary-item">
-
-                    <MudAvatar Color="Color.Error"
-                               Size="Size.Medium">
-
+                    <MudAvatar Color="Color.Error" Size="Size.Medium">
                         <MudIcon Icon="@Icons.Material.Filled.AccountBox"
                                  Size="Size.Small" />
-
                     </MudAvatar>
-
                     <div class="summary-content">
-
-                        <MudText Typo="Typo.caption"
-                                 Color="Color.Secondary">
-
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">
                             لایەنی خەرجی
-
                         </MudText>
-
-                        <MudText Typo="Typo.h6"
-                                 Class="summary-number">
-
+                        <MudText Typo="Typo.h6" Class="summary-number">
                             @_accounts.Count(x => x.IsExpense)
-
                         </MudText>
-
                     </div>
-
                 </div>
 
-
-                <!-- CUSTOMER + SUPPLIER -->
-
                 <div class="summary-item">
-
-                    <MudAvatar Color="Color.Warning"
-                               Size="Size.Medium">
-
-                        <MudIcon Icon="@Icons.Material.Filled.People"
-                                 Size="Size.Small" />
-
+                    <MudAvatar Color="Color.Warning" Size="Size.Medium">
+                        <MudIcon Icon="@Icons.Material.Filled.People" Size="Size.Small" />
                     </MudAvatar>
-
                     <div class="summary-content">
-
-                        <MudText Typo="Typo.caption"
-                                 Color="Color.Secondary">
-
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">
                             کڕیار و دابینکەر
-
                         </MudText>
-
-                        <MudText Typo="Typo.h6"
-                                 Class="summary-number">
-
+                        <MudText Typo="Typo.h6" Class="summary-number">
                             @_accounts.Count(x => x.IsCustomer && x.IsSupplier)
-
                         </MudText>
-
                     </div>
-
                 </div>
 
-
-                <!-- OTHER -->
-
                 <div class="summary-item">
-
-                    <MudAvatar Color="Color.Secondary"
-                               Size="Size.Medium">
-
+                    <MudAvatar Color="Color.Secondary" Size="Size.Medium">
                         <MudIcon Icon="@Icons.Material.Filled.MoreHoriz"
                                  Size="Size.Small" />
-
                     </MudAvatar>
-
                     <div class="summary-content">
-
-                        <MudText Typo="Typo.caption"
-                                 Color="Color.Secondary">
-
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">
                             حیسابەکانی تر
-
                         </MudText>
-
-                        <MudText Typo="Typo.h6"
-                                 Class="summary-number">
-
+                        <MudText Typo="Typo.h6" Class="summary-number">
                             @_accounts.Count(x => x.IsOther)
-
                         </MudText>
-
                     </div>
-
                 </div>
 
             </div>
-
         </MudPaper>
 
-
-        <!-- ================================================= -->
-        <!-- TOOLBAR                                           -->
-        <!-- ================================================= -->
-
-        <MudPaper Class="accounts-toolbar"
-                  Elevation="0"
-                  Outlined="true">
+        <MudPaper Class="accounts-toolbar" Elevation="0" Outlined="true">
 
             <div class="accounts-toolbar-left">
 
-                <!-- SEARCH -->
-
                 <MudTextField T="string"
-                              @bind-Value="_searchText"
+                              Value="@_searchText"
+                              ValueChanged="OnSearchChanged"
                               Immediate="true"
-                              Placeholder="ژمارە، ناو، تەلەفۆن یان ناونیشان..."
+                              Placeholder="ژمارە، ناو، تەلەفۆن، دراو یان ناونیشان..."
                               Adornment="Adornment.Start"
                               AdornmentIcon="@Icons.Material.Filled.Search"
                               Variant="Variant.Outlined"
                               Margin="Margin.Dense"
                               Clearable="true"
                               Class="accounts-search" />
-
-
-                <!-- FILTER -->
 
                 <MudSelect T="string"
                            Value="@_filter"
@@ -329,34 +169,14 @@
                            Margin="Margin.Dense"
                            Class="accounts-filter">
 
-                    <MudSelectItem Value="@("All")">
-                        هەموو حیسابەکان
-                    </MudSelectItem>
-
-                    <MudSelectItem Value="@("Customer")">
-                        کڕیار
-                    </MudSelectItem>
-
-                    <MudSelectItem Value="@("Supplier")">
-                        دابینکەر
-                    </MudSelectItem>
-
-                    <MudSelectItem Value="@("Expense")">
-                        لایەنی خەرجی
-                    </MudSelectItem>
-
-                    <MudSelectItem Value="@("Both")">
-                        کڕیار و دابینکەر
-                    </MudSelectItem>
-
-                    <MudSelectItem Value="@("Other")">
-                        حیسابەکانی تر
-                    </MudSelectItem>
+                    <MudSelectItem Value="@("All")">هەموو حیسابەکان</MudSelectItem>
+                    <MudSelectItem Value="@("Customer")">کڕیار</MudSelectItem>
+                    <MudSelectItem Value="@("Supplier")">دابینکەر</MudSelectItem>
+                    <MudSelectItem Value="@("Expense")">لایەنی خەرجی</MudSelectItem>
+                    <MudSelectItem Value="@("Both")">کڕیار و دابینکەر</MudSelectItem>
+                    <MudSelectItem Value="@("Other")">حیسابەکانی تر</MudSelectItem>
 
                 </MudSelect>
-
-
-                <!-- REFRESH -->
 
                 <MudIconButton Icon="@Icons.Material.Filled.Refresh"
                                Color="Color.Primary"
@@ -368,29 +188,17 @@
 
             </div>
 
-
-            <!-- TOTAL -->
-
             <MudChip T="string"
                      Color="Color.Primary"
                      Variant="Variant.Outlined"
                      Size="Size.Small"
                      Class="accounts-total-chip">
-
                 @totalRecords حیساب
-
             </MudChip>
 
         </MudPaper>
 
-
-        <!-- ================================================= -->
-        <!-- TABLE                                             -->
-        <!-- ================================================= -->
-
-        <MudPaper Class="accounts-table-container"
-                  Elevation="0"
-                  Outlined="true">
+        <MudPaper Class="accounts-table-container" Elevation="0" Outlined="true">
 
             <MudTable T="AccountDto"
                       Items="@PagedAccounts"
@@ -404,171 +212,73 @@
 
                 <HeaderContent>
 
-                    <MudTh Class="col-number">
-                        #
-                    </MudTh>
-
-                    <MudTh Class="col-account-number">
-                        ژمارەی حیساب
-                    </MudTh>
-
-                    <MudTh>
-                        ناوی حیساب
-                    </MudTh>
-
-                    <MudTh>
-                        جۆر
-                    </MudTh>
-
-                    <MudTh>
-                        لق
-                    </MudTh>
-
-                    <MudTh>
-                        تەلەفۆن
-                    </MudTh>
-
-                    <MudTh>
-                        ناونیشان
-                    </MudTh>
-
-                    <MudTh>
-                        دۆخ
-                    </MudTh>
-
-                    <MudTh Class="col-actions">
-                        کردارەکان
-                    </MudTh>
+                    <MudTh Class="col-number">#</MudTh>
+                    <MudTh Class="col-account-number">ژمارەی حیساب</MudTh>
+                    <MudTh>ناوی حیساب</MudTh>
+                    <MudTh>دراو</MudTh>
+                    <MudTh>جۆر</MudTh>
+                    <MudTh>لق</MudTh>
+                    <MudTh>تەلەفۆن</MudTh>
+                    <MudTh>ناونیشان</MudTh>
+                    <MudTh>دۆخ</MudTh>
+                    <MudTh Class="col-actions">کردارەکان</MudTh>
 
                 </HeaderContent>
-
-
-                <!-- ================================================= -->
-                <!-- LOADING                                          -->
-                <!-- ================================================= -->
 
                 <LoadingContent>
 
                     @for (var i = 0; i < 7; i++)
                     {
                         <MudTr>
-
+                            <MudTd><MudSkeleton Width="25px" Height="18px" /></MudTd>
+                            <MudTd><MudSkeleton Width="95px" Height="24px" /></MudTd>
                             <MudTd>
-                                <MudSkeleton Width="25px"
-                                             Height="18px" />
-                            </MudTd>
-
-                            <MudTd>
-                                <MudSkeleton Width="95px"
-                                             Height="24px" />
-                            </MudTd>
-
-                            <MudTd>
-
                                 <div class="account-skeleton">
-
                                     <MudSkeleton SkeletonType="SkeletonType.Circle"
-                                                 Width="34px"
-                                                 Height="34px" />
-
-                                    <MudSkeleton Width="130px"
-                                                 Height="18px" />
-
+                                                 Width="34px" Height="34px" />
+                                    <MudSkeleton Width="130px" Height="18px" />
                                 </div>
-
                             </MudTd>
-
-                            <MudTd>
-                                <MudSkeleton Width="80px"
-                                             Height="24px" />
-                            </MudTd>
-
-                            <MudTd>
-                                <MudSkeleton Width="90px"
-                                             Height="24px" />
-                            </MudTd>
-
-                            <MudTd>
-                                <MudSkeleton Width="100px"
-                                             Height="18px" />
-                            </MudTd>
-
-                            <MudTd>
-                                <MudSkeleton Width="120px"
-                                             Height="18px" />
-                            </MudTd>
-
-                            <MudTd>
-                                <MudSkeleton Width="65px"
-                                             Height="24px" />
-                            </MudTd>
-
-                            <MudTd>
-                                <MudSkeleton Width="80px"
-                                             Height="32px" />
-                            </MudTd>
-
+                            <MudTd><MudSkeleton Width="65px" Height="24px" /></MudTd>
+                            <MudTd><MudSkeleton Width="80px" Height="24px" /></MudTd>
+                            <MudTd><MudSkeleton Width="90px" Height="24px" /></MudTd>
+                            <MudTd><MudSkeleton Width="100px" Height="18px" /></MudTd>
+                            <MudTd><MudSkeleton Width="120px" Height="18px" /></MudTd>
+                            <MudTd><MudSkeleton Width="65px" Height="24px" /></MudTd>
+                            <MudTd><MudSkeleton Width="80px" Height="32px" /></MudTd>
                         </MudTr>
                     }
 
                 </LoadingContent>
 
-
-                <!-- ================================================= -->
-                <!-- ROW                                               -->
-                <!-- ================================================= -->
-
                 <RowTemplate Context="account">
 
-                    <!-- ROW NUMBER -->
-
-                    <MudTd DataLabel="#"
-                           Class="row-number">
-
+                    <MudTd DataLabel="#" Class="row-number">
                         @GetRowNumber(account)
-
                     </MudTd>
 
-
-                    <!-- ACCOUNT NUMBER -->
-
                     <MudTd DataLabel="ژمارەی حیساب">
-
                         <MudChip T="string"
                                  Color="Color.Primary"
                                  Variant="Variant.Outlined"
                                  Size="Size.Small"
                                  Icon="@Icons.Material.Filled.Tag"
                                  Class="account-number-chip">
-
                             @account.AccountNumber
-
                         </MudChip>
-
                     </MudTd>
 
-
-                    <!-- ACCOUNT -->
-
                     <MudTd DataLabel="ناوی حیساب">
-
                         <div class="account-info">
 
-                            <MudAvatar Color="Color.Primary"
-                                       Size="Size.Small">
-
+                            <MudAvatar Color="Color.Primary" Size="Size.Small">
                                 <MudIcon Icon="@GetAccountIcon(account)"
                                          Size="Size.Small" />
-
                             </MudAvatar>
 
                             <div class="account-name-wrapper">
-
-                                <MudText Typo="Typo.body2"
-                                         Class="account-name">
-
+                                <MudText Typo="Typo.body2" Class="account-name">
                                     @account.Name
-
                                 </MudText>
 
                                 @if (!string.IsNullOrWhiteSpace(account.Notes))
@@ -576,273 +286,176 @@
                                     <MudText Typo="Typo.caption"
                                              Color="Color.Secondary"
                                              Class="account-note">
-
                                         @account.Notes
-
                                     </MudText>
                                 }
-
                             </div>
 
                         </div>
-
                     </MudTd>
 
-
-                    <!-- TYPE -->
+                    <MudTd DataLabel="دراو">
+                        <MudChip T="string"
+                                 Color="Color.Info"
+                                 Variant="Variant.Outlined"
+                                 Size="Size.Small"
+                                 Icon="@Icons.Material.Filled.CurrencyExchange"
+                                 Class="currency-chip">
+                            @GetCurrencyDisplay(account)
+                        </MudChip>
+                    </MudTd>
 
                     <MudTd DataLabel="جۆر">
-
                         <div class="account-types">
 
                             @if (account.IsCustomer)
                             {
-                                <MudChip T="string"
-                                         Color="Color.Primary"
-                                         Variant="Variant.Outlined"
-                                         Size="Size.Small">
-
+                                <MudChip T="string" Color="Color.Primary"
+                                         Variant="Variant.Outlined" Size="Size.Small">
                                     کڕیار
-
                                 </MudChip>
                             }
 
                             @if (account.IsSupplier)
                             {
-                                <MudChip T="string"
-                                         Color="Color.Info"
-                                         Variant="Variant.Outlined"
-                                         Size="Size.Small">
-
+                                <MudChip T="string" Color="Color.Info"
+                                         Variant="Variant.Outlined" Size="Size.Small">
                                     دابینکەر
-
                                 </MudChip>
                             }
 
                             @if (account.IsExpense)
                             {
-                                <MudChip T="string"
-                                         Color="Color.Error"
-                                         Variant="Variant.Outlined"
-                                         Size="Size.Small">
-
+                                <MudChip T="string" Color="Color.Error"
+                                         Variant="Variant.Outlined" Size="Size.Small">
                                     لایەنی خەرجی
-
                                 </MudChip>
                             }
 
                             @if (account.IsOther)
                             {
-                                <MudChip T="string"
-                                         Color="Color.Secondary"
-                                         Variant="Variant.Outlined"
-                                         Size="Size.Small">
-
+                                <MudChip T="string" Color="Color.Secondary"
+                                         Variant="Variant.Outlined" Size="Size.Small">
                                     حیسابەکانی تر
-
                                 </MudChip>
                             }
 
                         </div>
-
                     </MudTd>
-
-
-                    <!-- BRANCH -->
 
                     <MudTd DataLabel="لق">
-
                         @if (!string.IsNullOrWhiteSpace(account.BranchName))
                         {
-                            <MudChip T="string"
-                                     Color="Color.Info"
-                                     Variant="Variant.Outlined"
-                                     Size="Size.Small"
+                            <MudChip T="string" Color="Color.Info"
+                                     Variant="Variant.Outlined" Size="Size.Small"
                                      Icon="@Icons.Material.Filled.Business">
-
                                 @account.BranchName
-
                             </MudChip>
                         }
                         else
                         {
-                            <MudText Typo="Typo.caption"
-                                     Color="Color.Secondary">
-
+                            <MudText Typo="Typo.caption" Color="Color.Secondary">
                                 بێ لق
-
                             </MudText>
                         }
-
                     </MudTd>
-
-
-                    <!-- PHONE -->
 
                     <MudTd DataLabel="تەلەفۆن">
-
                         @if (!string.IsNullOrWhiteSpace(account.Phone))
                         {
-                            <MudText Typo="Typo.body2">
-
-                                @account.Phone
-
-                            </MudText>
+                            <MudText Typo="Typo.body2">@account.Phone</MudText>
                         }
                         else
                         {
-                            <MudText Typo="Typo.caption"
-                                     Color="Color.Secondary">
-
-                                —
-
-                            </MudText>
+                            <MudText Typo="Typo.caption" Color="Color.Secondary">—</MudText>
                         }
-
                     </MudTd>
-
-
-                    <!-- ADDRESS -->
 
                     <MudTd DataLabel="ناونیشان">
-
                         @if (!string.IsNullOrWhiteSpace(account.Address))
                         {
-                            <MudText Typo="Typo.body2"
-                                     Class="account-address">
-
+                            <MudText Typo="Typo.body2" Class="account-address">
                                 @account.Address
-
                             </MudText>
                         }
                         else
                         {
-                            <MudText Typo="Typo.caption"
-                                     Color="Color.Secondary">
-
-                                —
-
-                            </MudText>
+                            <MudText Typo="Typo.caption" Color="Color.Secondary">—</MudText>
                         }
-
                     </MudTd>
-
-
-                    <!-- STATUS -->
 
                     <MudTd DataLabel="دۆخ">
-
                         @if (account.IsActive)
                         {
-                            <MudChip T="string"
-                                     Color="Color.Success"
-                                     Variant="Variant.Outlined"
-                                     Size="Size.Small"
+                            <MudChip T="string" Color="Color.Success"
+                                     Variant="Variant.Outlined" Size="Size.Small"
                                      Icon="@Icons.Material.Filled.CheckCircle">
-
                                 چالاک
-
                             </MudChip>
                         }
                         else
                         {
-                            <MudChip T="string"
-                                     Color="Color.Default"
-                                     Variant="Variant.Outlined"
-                                     Size="Size.Small"
+                            <MudChip T="string" Color="Color.Default"
+                                     Variant="Variant.Outlined" Size="Size.Small"
                                      Icon="@Icons.Material.Filled.Cancel">
-
                                 ناچالاک
-
                             </MudChip>
                         }
-
                     </MudTd>
 
-
-                    <!-- ACTIONS -->
-
-                    <MudTd DataLabel="کردارەکان"
-                           Class="actions-cell">
+                    <MudTd DataLabel="کردارەکان" Class="actions-cell">
 
                         <MudTooltip Text="دەستکاری">
-
                             <MudIconButton Icon="@Icons.Material.Filled.Edit"
                                            Color="Color.Primary"
                                            Variant="Variant.Outlined"
                                            Size="Size.Small"
                                            OnClick="@(() => OpenEditAccountDialog(account))" />
-
                         </MudTooltip>
 
                         <MudTooltip Text="سڕینەوە">
-
                             <MudIconButton Icon="@Icons.Material.Filled.Delete"
                                            Color="Color.Error"
                                            Variant="Variant.Outlined"
                                            Size="Size.Small"
                                            OnClick="@(() => DeleteAccountAsync(account))" />
-
                         </MudTooltip>
 
                     </MudTd>
 
                 </RowTemplate>
 
-
-                <!-- ================================================= -->
-                <!-- EMPTY                                             -->
-                <!-- ================================================= -->
-
                 <NoRecordsContent>
-
                     <div class="accounts-empty">
 
-                        <MudAvatar Color="Color.Default"
-                                   Size="Size.Large">
-
+                        <MudAvatar Color="Color.Default" Size="Size.Large">
                             <MudIcon Icon="@Icons.Material.Filled.AccountBalanceWallet"
                                      Size="Size.Medium" />
-
                         </MudAvatar>
 
-                        <MudText Typo="Typo.subtitle1"
-                                 Class="mt-3">
-
+                        <MudText Typo="Typo.subtitle1" Class="mt-3">
                             هیچ حیسابێک نەدۆزرایەوە
-
                         </MudText>
 
-                        <MudText Typo="Typo.body2"
-                                 Color="Color.Secondary">
-
+                        <MudText Typo="Typo.body2" Color="Color.Secondary">
                             بۆ دەستپێکردن حیسابێکی نوێ زیاد بکە
-
                         </MudText>
 
                     </div>
-
                 </NoRecordsContent>
 
             </MudTable>
 
         </MudPaper>
 
-
-        <!-- ================================================= -->
-        <!-- PAGINATION                                        -->
-        <!-- ================================================= -->
-
         @if (totalRecords > 0)
         {
             <div class="accounts-pagination">
-
                 <MudPagination Color="Color.Primary"
                                Count="@totalPages"
                                Selected="@currentPage"
                                SelectedChanged="@PageChanged"
                                Variant="Variant.Filled" />
-
             </div>
         }
 
@@ -850,33 +463,18 @@
 
 </MudRTLProvider>
 
-
 @code {
-
-    // =====================================================
-    // DATA
-    // =====================================================
 
     private List<AccountDto> _accounts = new();
 
     private bool _isLoading;
-
     private string _searchText = string.Empty;
-
     private string _filter = "All";
 
     private int currentPage = 1;
-
     private int pageSize = 10;
-
     private int totalRecords;
-
     private int totalPages;
-
-
-    // =====================================================
-    // FILTERED ACCOUNTS
-    // =====================================================
 
     private IEnumerable<AccountDto> FilteredAccounts
     {
@@ -884,102 +482,43 @@
         {
             IEnumerable<AccountDto> query = _accounts;
 
-            // SEARCH
-
             if (!string.IsNullOrWhiteSpace(_searchText))
             {
                 var search = _searchText.Trim();
 
                 query = query.Where(x =>
-                    x.AccountNumber.Contains(
-                        search,
-                        StringComparison.OrdinalIgnoreCase)
-
-                    || x.Name.Contains(
-                        search,
-                        StringComparison.OrdinalIgnoreCase)
-
-                    || (x.Phone?.Contains(
-                        search,
-                        StringComparison.OrdinalIgnoreCase)
-                        ?? false)
-
-                    || (x.Address?.Contains(
-                        search,
-                        StringComparison.OrdinalIgnoreCase)
-                        ?? false)
-
-                    || (x.BranchName?.Contains(
-                        search,
-                        StringComparison.OrdinalIgnoreCase)
-                        ?? false));
+                    (x.AccountNumber?.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false)
+                    || (x.Name?.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false)
+                    || (x.Phone?.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false)
+                    || (x.Address?.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false)
+                    || (x.BranchName?.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false)
+                    || (x.CurrencyCode?.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false)
+                    || (x.CurrencyName?.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false));
             }
-
-
-            // TYPE FILTER
 
             query = _filter switch
             {
-                "Customer" =>
-                    query.Where(x =>
-                        x.IsCustomer &&
-                        !x.IsSupplier &&
-                        !x.IsExpense),
-
-                "Supplier" =>
-                    query.Where(x =>
-                        x.IsSupplier &&
-                        !x.IsCustomer &&
-                        !x.IsExpense),
-
-                "Expense" =>
-                    query.Where(x =>
-                        x.IsExpense &&
-                        !x.IsCustomer &&
-                        !x.IsSupplier),
-
-                "Both" =>
-                    query.Where(x =>
-                        x.IsCustomer &&
-                        x.IsSupplier),
-
-                "Other" =>
-                    query.Where(x =>
-                        x.IsOther),
-
-                _ =>
-                    query
+                "Customer" => query.Where(x => x.IsCustomer && !x.IsSupplier && !x.IsExpense),
+                "Supplier" => query.Where(x => x.IsSupplier && !x.IsCustomer && !x.IsExpense),
+                "Expense" => query.Where(x => x.IsExpense && !x.IsCustomer && !x.IsSupplier),
+                "Both" => query.Where(x => x.IsCustomer && x.IsSupplier),
+                "Other" => query.Where(x => x.IsOther),
+                _ => query
             };
-
 
             return query;
         }
     }
-
-
-    // =====================================================
-    // PAGED ACCOUNTS
-    // =====================================================
 
     private IEnumerable<AccountDto> PagedAccounts =>
         FilteredAccounts
             .Skip((currentPage - 1) * pageSize)
             .Take(pageSize);
 
-
-    // =====================================================
-    // INITIALIZATION
-    // =====================================================
-
     protected override async Task OnInitializedAsync()
     {
         await LoadAccountsAsync();
     }
-
-
-    // =====================================================
-    // LOAD
-    // =====================================================
 
     private async Task LoadAccountsAsync()
     {
@@ -987,10 +526,7 @@
         {
             _isLoading = true;
 
-            _accounts =
-                await AccountService.GetAllAsync();
-
-            currentPage = 1;
+            _accounts = await AccountService.GetAllAsync();
 
             UpdatePagination();
         }
@@ -1006,201 +542,142 @@
         }
     }
 
-
-    // =====================================================
-    // FILTER CHANGE
-    // =====================================================
-
-    private Task OnFilterChanged(string value)
+    private Task OnSearchChanged(string value)
     {
-        _filter = value;
-
+        _searchText = value ?? string.Empty;
         currentPage = 1;
-
         UpdatePagination();
 
         return Task.CompletedTask;
     }
 
+    private Task OnFilterChanged(string value)
+    {
+        _filter = value;
+        currentPage = 1;
+        UpdatePagination();
 
-    // =====================================================
-    // PAGINATION
-    // =====================================================
+        return Task.CompletedTask;
+    }
 
     private void UpdatePagination()
     {
-        totalRecords =
-            FilteredAccounts.Count();
+        totalRecords = FilteredAccounts.Count();
 
-        totalPages =
-            Math.Max(
-                1,
-                (int)Math.Ceiling(
-                    totalRecords /
-                    (double)pageSize));
+        totalPages = Math.Max(
+            1,
+            (int)Math.Ceiling(totalRecords / (double)pageSize));
 
         if (currentPage > totalPages)
             currentPage = totalPages;
     }
 
-
     private Task PageChanged(int page)
     {
         currentPage = page;
-
         StateHasChanged();
 
         return Task.CompletedTask;
     }
 
-
-    // =====================================================
-    // ROW NUMBER
-    // =====================================================
-
-    private int GetRowNumber(
-        AccountDto account)
+    private int GetRowNumber(AccountDto account)
     {
-        var index =
-            PagedAccounts
-                .ToList()
-                .FindIndex(
-                    x => x.Id == account.Id);
+        var index = PagedAccounts.ToList()
+            .FindIndex(x => x.Id == account.Id);
 
-        return
-            ((currentPage - 1) * pageSize)
-            + index
-            + 1;
+        return ((currentPage - 1) * pageSize) + index + 1;
     }
 
-
-    // =====================================================
-    // ACCOUNT ICON
-    // =====================================================
-
-    private string GetAccountIcon(
-        AccountDto account)
+    private string GetAccountIcon(AccountDto account)
     {
-        if (account.IsCustomer &&
-            account.IsSupplier)
-        {
+        if (account.IsCustomer && account.IsSupplier)
             return Icons.Material.Filled.People;
-        }
 
         if (account.IsSupplier)
-        {
             return Icons.Material.Filled.LocalShipping;
-        }
 
         if (account.IsCustomer)
-        {
             return Icons.Material.Filled.Person;
-        }
 
         if (account.IsExpense)
-        {
             return Icons.Material.Filled.AccountBox;
-        }
 
         return Icons.Material.Filled.AccountBalanceWallet;
     }
 
+    private string GetCurrencyDisplay(AccountDto account)
+    {
+        var code = account.CurrencyCode ?? string.Empty;
+        var symbol = account.CurrencySymbol ?? string.Empty;
 
-    // =====================================================
-    // ADD ACCOUNT
-    // =====================================================
+        if (!string.IsNullOrWhiteSpace(symbol))
+            return $"{code} {symbol}".Trim();
+
+        return string.IsNullOrWhiteSpace(code) ? "—" : code;
+    }
 
     private async Task OpenAddAccountDialog()
     {
-        var options =
-            new DialogOptions
-            {
-                MaxWidth = MaxWidth.Medium,
-                FullWidth = true,
-                CloseOnEscapeKey = true,
-                BackdropClick = false
-            };
-
-        var dialog =
-            await DialogService.ShowAsync<AccountDialog>(
-                "زیادکردنی حیساب",
-                options);
-
-        var result =
-            await dialog.Result;
-
-        if (result is not null &&
-            !result.Canceled)
+        var options = new DialogOptions
         {
+            MaxWidth = MaxWidth.Medium,
+            FullWidth = true,
+            CloseOnEscapeKey = true,
+            BackdropClick = false
+        };
+
+        var dialog = await DialogService.ShowAsync<AccountDialog>(
+            "زیادکردنی حیساب",
+            options);
+
+        var result = await dialog.Result;
+
+        if (result is not null && !result.Canceled)
             await LoadAccountsAsync();
-        }
     }
 
-
-    // =====================================================
-    // EDIT ACCOUNT
-    // =====================================================
-
-    private async Task OpenEditAccountDialog(
-        AccountDto account)
+    private async Task OpenEditAccountDialog(AccountDto account)
     {
-        var parameters =
-            new DialogParameters
-            {
-                ["Account"] = account
-            };
-
-        var options =
-            new DialogOptions
-            {
-                MaxWidth = MaxWidth.Medium,
-                FullWidth = true,
-                CloseOnEscapeKey = true,
-                BackdropClick = false
-            };
-
-        var dialog =
-            await DialogService.ShowAsync<AccountDialog>(
-                "دەستکاریکردنی حیساب",
-                parameters,
-                options);
-
-        var result =
-            await dialog.Result;
-
-        if (result is not null &&
-            !result.Canceled)
+        var parameters = new DialogParameters
         {
+            ["Account"] = account
+        };
+
+        var options = new DialogOptions
+        {
+            MaxWidth = MaxWidth.Medium,
+            FullWidth = true,
+            CloseOnEscapeKey = true,
+            BackdropClick = false
+        };
+
+        var dialog = await DialogService.ShowAsync<AccountDialog>(
+            "دەستکاریکردنی حیساب",
+            parameters,
+            options);
+
+        var result = await dialog.Result;
+
+        if (result is not null && !result.Canceled)
             await LoadAccountsAsync();
-        }
     }
 
-
-    // =====================================================
-    // DELETE ACCOUNT
-    // =====================================================
-
-    private async Task DeleteAccountAsync(
-        AccountDto account)
+    private async Task DeleteAccountAsync(AccountDto account)
     {
-        var confirmed =
-            await DialogService.ShowMessageBoxAsync(
-                "سڕینەوەی حیساب",
-                $"ئایا دڵنیایت لە سڕینەوەی «{account.Name}»؟",
-                yesText: "بەڵێ، بیسڕەوە",
-                cancelText: "پاشگەزبوونەوە");
+        var confirmed = await DialogService.ShowMessageBoxAsync(
+            "سڕینەوەی حیساب",
+            $"ئایا دڵنیایت لە سڕینەوەی «{account.Name}»؟",
+            yesText: "بەڵێ، بیسڕەوە",
+            cancelText: "پاشگەزبوونەوە");
 
         if (confirmed != true)
             return;
-
 
         try
         {
             _isLoading = true;
 
-            var deleted =
-                await AccountService.DeleteAsync(
-                    account.Id);
+            var deleted = await AccountService.DeleteAsync(account.Id);
 
             if (!deleted)
             {
@@ -1219,9 +696,7 @@
         }
         catch (Exception ex)
         {
-            Snackbar.Add(
-                ex.Message,
-                Severity.Error);
+            Snackbar.Add(ex.Message, Severity.Error);
         }
         finally
         {
@@ -1230,12 +705,7 @@
     }
 }
 
-
 <style>
-
-    /* ===================================================== */
-    /* CONTAINER                                             */
-    /* ===================================================== */
 
     .accounts-container {
         width: 100%;
@@ -1244,20 +714,10 @@
         padding: 20px;
     }
 
-
-    /* ===================================================== */
-    /* PAGE HEADER                                            */
-    /* ===================================================== */
-
     .accounts-page-header {
         padding: 18px 20px;
         border-radius: 14px;
     }
-
-
-    /* ===================================================== */
-    /* HEADER TOP                                             */
-    /* ===================================================== */
 
     .accounts-header-top {
         display: flex;
@@ -1273,24 +733,13 @@
         min-width: 0;
     }
 
-
-    /* ===================================================== */
-    /* DIVIDER                                                */
-    /* ===================================================== */
-
     .accounts-header-divider {
         margin: 18px 0 14px;
     }
 
-
-    /* ===================================================== */
-    /* SUMMARY                                                */
-    /* ===================================================== */
-
     .summary-grid {
         display: grid;
-        grid-template-columns:
-            repeat(6, minmax(0, 1fr));
+        grid-template-columns: repeat(6, minmax(0, 1fr));
         gap: 10px;
     }
 
@@ -1298,25 +747,17 @@
         display: flex;
         align-items: center;
         gap: 10px;
-
         min-height: 72px;
-
         padding: 10px 12px;
-
         border: 1px solid rgba(0, 0, 0, .07);
         border-radius: 10px;
-
-        transition:
-            transform .15s ease,
-            box-shadow .15s ease;
+        transition: transform .15s ease, box-shadow .15s ease;
     }
 
-    .summary-item:hover {
-        transform: translateY(-1px);
-
-        box-shadow:
-            0 4px 12px rgba(0, 0, 0, .05);
-    }
+        .summary-item:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, .05);
+        }
 
     .summary-content {
         min-width: 0;
@@ -1327,21 +768,13 @@
         line-height: 1.2;
     }
 
-
-    /* ===================================================== */
-    /* TOOLBAR                                                */
-    /* ===================================================== */
-
     .accounts-toolbar {
         display: flex;
         align-items: center;
         justify-content: space-between;
-
         gap: 12px;
         margin-top: 14px;
-
         padding: 12px 14px;
-
         border-radius: 12px;
     }
 
@@ -1349,9 +782,7 @@
         display: flex;
         align-items: center;
         flex-wrap: wrap;
-
         gap: 8px;
-
         min-width: 0;
     }
 
@@ -1370,16 +801,9 @@
         white-space: nowrap;
     }
 
-
-    /* ===================================================== */
-    /* TABLE                                                  */
-    /* ===================================================== */
-
     .accounts-table-container {
         margin-top: 14px;
-
         border-radius: 12px;
-
         overflow: hidden;
     }
 
@@ -1387,29 +811,21 @@
         width: 100%;
     }
 
-    .accounts-table .mud-table-head {
-        background:
-            rgba(108, 63, 212, .035);
-    }
+        .accounts-table .mud-table-head {
+            background: rgba(108, 63, 212, .035);
+        }
 
-    .accounts-table .mud-table-head .mud-table-cell {
-        font-weight: 700;
+            .accounts-table .mud-table-head .mud-table-cell {
+                font-weight: 700;
+                white-space: nowrap;
+                padding-top: 12px;
+                padding-bottom: 12px;
+            }
 
-        white-space: nowrap;
-
-        padding-top: 12px;
-        padding-bottom: 12px;
-    }
-
-    .accounts-table .mud-table-cell {
-        padding-top: 10px;
-        padding-bottom: 10px;
-    }
-
-
-    /* ===================================================== */
-    /* COLUMNS                                                */
-    /* ===================================================== */
+        .accounts-table .mud-table-cell {
+            padding-top: 10px;
+            padding-bottom: 10px;
+        }
 
     .col-number {
         width: 55px;
@@ -1426,45 +842,27 @@
         text-align: center;
     }
 
-
-    /* ===================================================== */
-    /* ROW NUMBER                                             */
-    /* ===================================================== */
-
     .row-number {
         text-align: center;
-
         font-weight: 600;
-
-        color:
-            var(--mud-palette-text-secondary);
+        color: var(--mud-palette-text-secondary);
     }
 
-
-    /* ===================================================== */
-    /* ACCOUNT NUMBER                                         */
-    /* ===================================================== */
-
     .account-number-chip {
-        font-family:
-            "Segoe UI",
-            Tahoma,
-            sans-serif;
-
+        font-family: "Segoe UI", Tahoma, sans-serif;
         direction: ltr;
     }
 
-
-    /* ===================================================== */
-    /* ACCOUNT INFO                                           */
-    /* ===================================================== */
+    .currency-chip {
+        white-space: nowrap;
+        direction: ltr;
+        font-family: "Segoe UI", Tahoma, sans-serif;
+    }
 
     .account-info {
         display: flex;
         align-items: center;
-
         gap: 9px;
-
         min-width: 180px;
     }
 
@@ -1474,7 +872,6 @@
 
     .account-name {
         font-weight: 600;
-
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -1482,112 +879,62 @@
 
     .account-note {
         display: block;
-
         max-width: 220px;
-
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
     }
-
-
-    /* ===================================================== */
-    /* ACCOUNT TYPES                                          */
-    /* ===================================================== */
 
     .account-types {
         display: flex;
         align-items: center;
-
         flex-wrap: wrap;
-
         gap: 4px;
     }
 
-
-    /* ===================================================== */
-    /* ADDRESS                                                */
-    /* ===================================================== */
-
     .account-address {
         max-width: 200px;
-
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
     }
-
-
-    /* ===================================================== */
-    /* ACTIONS                                                */
-    /* ===================================================== */
 
     .actions-cell {
         white-space: nowrap;
         text-align: center;
     }
 
-    .actions-cell .mud-icon-button {
-        margin: 0 2px;
-    }
-
-
-    /* ===================================================== */
-    /* SKELETON                                               */
-    /* ===================================================== */
+        .actions-cell .mud-icon-button {
+            margin: 0 2px;
+        }
 
     .account-skeleton {
         display: flex;
         align-items: center;
-
         gap: 9px;
     }
 
-
-    /* ===================================================== */
-    /* EMPTY                                                  */
-    /* ===================================================== */
-
     .accounts-empty {
         display: flex;
-
         flex-direction: column;
-
         align-items: center;
         justify-content: center;
-
         padding: 55px 20px;
-
         text-align: center;
     }
 
-
-    /* ===================================================== */
-    /* PAGINATION                                             */
-    /* ===================================================== */
-
     .accounts-pagination {
         display: flex;
-
         align-items: center;
         justify-content: center;
-
         padding: 12px 0;
         margin-top: 12px;
-
         direction: ltr;
     }
 
-
-    /* ===================================================== */
-    /* RESPONSIVE                                             */
-    /* ===================================================== */
-
     @@media (max-width: 1200px) {
-
         .summary-grid {
-            grid-template-columns:
-                repeat(3, minmax(0, 1fr));
+            grid-template-columns: repeat(3, minmax(0, 1fr));
         }
 
         .accounts-table-container {
@@ -1595,16 +942,13 @@
         }
 
         .accounts-table {
-            min-width: 1100px;
+            min-width: 1200px;
         }
     }
 
-
     @@media (max-width: 900px) {
-
         .accounts-toolbar {
             align-items: stretch;
-
             flex-direction: column;
         }
 
@@ -1617,9 +961,7 @@
         }
     }
 
-
     @@media (max-width: 700px) {
-
         .accounts-container {
             padding: 12px;
         }
@@ -1629,9 +971,9 @@
             align-items: stretch;
         }
 
-        .accounts-header-top .mud-button {
-            width: 100%;
-        }
+            .accounts-header-top .mud-button {
+                width: 100%;
+            }
 
         .accounts-search,
         .accounts-filter {
@@ -1648,9 +990,7 @@
         }
     }
 
-
     @@media (max-width: 450px) {
-
         .accounts-container {
             padding: 8px;
         }

@@ -6,6 +6,7 @@ public class AccountBalanceDto
 
     public string AccountName { get; set; } = string.Empty;
 
+    // Account Base Currency
     public Guid CurrencyId { get; set; }
 
     public string CurrencyCode { get; set; } = string.Empty;

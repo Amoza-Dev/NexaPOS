@@ -38,6 +38,9 @@ public interface IApplicationDbContext
 
     DbSet<CashBoxOutIn> CashBoxesOutIn { get; }
 
+    DbSet<CashBoxTransfer> CashBoxTransfers { get; }
+
+    DbSet<ExpenseType> ExpenseTypes { get; }
     Task<int> SaveChangesAsync(
         CancellationToken cancellationToken = default);
 }

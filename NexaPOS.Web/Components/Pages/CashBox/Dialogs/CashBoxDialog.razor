@@ -15,7 +15,7 @@
     <MudDialog>
 
         <TitleContent>
-            <div class="cashbox-dialog-header">
+            <div class="cbd-header">
                 <MudAvatar Color="Color.Primary"
                            Variant="Variant.Filled"
                            Size="Size.Large">
@@ -23,8 +23,8 @@
                              Size="Size.Medium" />
                 </MudAvatar>
 
-                <div class="cashbox-dialog-heading">
-                    <MudText Typo="Typo.h6" Class="cashbox-dialog-title">
+                <div class="cbd-heading">
+                    <MudText Typo="Typo.h6" Class="cbd-title">
                         @(_isEditMode ? "دەستکاریکردنی خەزێنە" : "زیادکردنی خەزێنە")
                     </MudText>
 
@@ -39,7 +39,7 @@
 
         <DialogContent>
 
-            <MudPaper Class="cashbox-dialog-form"
+            <MudPaper Class="cbd-form"
                       Elevation="0"
                       Outlined="true">
 
@@ -47,9 +47,9 @@
 
                     @* BASIC INFORMATION *@
 
-                    <div class="form-section">
+                    <div class="cbd-section">
 
-                        <div class="section-heading">
+                        <div class="cbd-section-head">
                             <MudIcon Icon="@Icons.Material.Filled.AccountBalanceWallet"
                                      Color="Color.Primary"
                                      Size="Size.Small" />
@@ -91,13 +91,12 @@
                         </MudGrid>
                     </div>
 
-                    <MudDivider Class="section-divider" />
 
                     @* BRANCH AND CURRENCY *@
 
-                    <div class="form-section">
+                    <div class="cbd-section">
 
-                        <div class="section-heading">
+                        <div class="cbd-section-head">
                             <MudIcon Icon="@Icons.Material.Filled.Business"
                                      Color="Color.Primary"
                                      Size="Size.Small" />
@@ -199,7 +198,7 @@
                                         <MudAlert Severity="Severity.Error"
                                                   Variant="Variant.Outlined"
                                                   Dense="true"
-                                                  Class="currency-information">
+                                                  Class="cbd-note">
 
                                             ناسنامەی دراوی بنەڕەتی ئەم خەزێنەیە لە داتابەیسدا بەتاڵە.
                                             پێویستە CashBoxService و داتای خەزێنەکە بپشکنرێن.
@@ -211,7 +210,7 @@
                                         <MudAlert Severity="Severity.Warning"
                                                   Variant="Variant.Outlined"
                                                   Dense="true"
-                                                  Class="currency-information">
+                                                  Class="cbd-note">
 
                                             زانیاری دراوی ئەم خەزێنەیە لە لیستی دراوەکاندا نەدۆزرایەوە.
 
@@ -251,7 +250,7 @@
                                         <MudAlert Severity="Severity.Warning"
                                                   Variant="Variant.Outlined"
                                                   Dense="true"
-                                                  Class="currency-information">
+                                                  Class="cbd-note">
 
                                             هیچ دراوێک نەدۆزرایەوە.
                                             تکایە سەرەتا دراوێک لە بەشی دراوەکان زیاد بکە.
@@ -269,7 +268,7 @@
                             <MudAlert Severity="Severity.Info"
                                       Variant="Variant.Outlined"
                                       Dense="true"
-                                      Class="currency-information">
+                                      Class="cbd-note">
 
                                 ئەم دراوەیە دراوی بنەڕەتی خەزێنەکەیە و دوای دروستکردن ناگۆڕدرێت.
 
@@ -282,11 +281,10 @@
 
                     @if (!_isEditMode)
                     {
-                        <MudDivider Class="section-divider" />
 
-                        <div class="opening-balance-section">
+                        <div class="cbd-section">
 
-                            <div class="section-heading">
+                            <div class="cbd-section-head">
 
                                 <MudIcon Icon="@Icons.Material.Filled.AccountBalance"
                                          Color="Color.Primary"
@@ -336,7 +334,7 @@
                             <MudAlert Severity="Severity.Info"
                                       Variant="Variant.Text"
                                       Dense="true"
-                                      Class="opening-balance-note">
+                                      Class="cbd-note">
 
                                 مامەڵەی باڵانسی سەرەتایی بە خۆکارانە لە بەشی مامەڵەکانی خەزێنە تۆمار دەکرێت، تەنانەت ئەگەر بڕەکە سفر بێت.
 
@@ -346,11 +344,10 @@
                     }
                     else if (CashBox is not null)
                     {
-                        <MudDivider Class="section-divider" />
 
-                        <div class="opening-balance-section">
+                        <div class="cbd-section">
 
-                            <div class="section-heading">
+                            <div class="cbd-section-head">
                                 <MudIcon Icon="@Icons.Material.Filled.AccountBalance"
                                          Color="Color.Primary"
                                          Size="Size.Small" />
@@ -389,7 +386,7 @@
                             <MudAlert Severity="Severity.Warning"
                                       Variant="Variant.Text"
                                       Dense="true"
-                                      Class="opening-balance-note">
+                                      Class="cbd-note">
 
                                 باڵانسی سەرەتایی دوای دروستکردنی خەزێنە دەستکاری ناکرێت.
 
@@ -398,13 +395,12 @@
                         </div>
                     }
 
-                    <MudDivider Class="section-divider" />
 
                     @* STATUS *@
 
-                    <div class="cashbox-status-section">
+                    <div class="cbd-status">
 
-                        <div class="status-information">
+                        <div class="cbd-status-info">
 
                             <MudIcon Icon="@Icons.Material.Filled.ToggleOn"
                                      Color="Color.Success"
@@ -412,7 +408,7 @@
 
                             <div>
                                 <MudText Typo="Typo.body2"
-                                         Class="status-title">
+                                         Class="cbd-status-title">
                                     دۆخی خەزێنە
                                 </MudText>
 
@@ -431,37 +427,6 @@
 
                     </div>
 
-                    @* SAVE *@
-
-                    <MudButton Variant="Variant.Filled"
-                               Color="Color.Primary"
-                               FullWidth="@true"
-                               Size="Size.Large"
-                               Class="cashbox-save-button"
-                               Disabled="@(_isProcessing || _isLoadingBranches || _isLoadingCurrencies)"
-                               OnClick="SaveAsync">
-
-                        @if (_isProcessing)
-                        {
-                            <MudProgressCircular Indeterminate="true"
-                                                 Size="Size.Small"
-                                                 Class="me-2" />
-                            <span>چاوەڕێ بکە...</span>
-                        }
-                        else
-                        {
-                            <MudIcon Icon="@Icons.Material.Filled.Save"
-                                     Size="Size.Small"
-                                     Class="me-2" />
-
-                            <span>
-                                @(_isEditMode
-                                    ? "پاشەکەوتکردنی گۆڕانکاری"
-                                    : "پاشەکەوتکردنی خەزێنە")
-                            </span>
-                        }
-
-                    </MudButton>
 
                 </MudForm>
 
@@ -470,12 +435,47 @@
         </DialogContent>
 
         <DialogActions>
-            <MudButton Variant="Variant.Text"
-                       Color="Color.Default"
-                       Disabled="@_isProcessing"
-                       OnClick="Close">
-                داخستن
-            </MudButton>
+            <div class="cbd-actions">
+
+                <MudButton Variant="Variant.Text"
+                           Color="Color.Default"
+                           Disabled="@_isProcessing"
+                           OnClick="Close">
+                    داخستن
+                </MudButton>
+
+
+                <MudSpacer />
+
+                <MudButton Variant="Variant.Filled"
+                           Color="Color.Primary"
+                           Class="cbd-save"
+                           Disabled="@(_isProcessing || _isLoadingBranches || _isLoadingCurrencies)"
+                           OnClick="SaveAsync">
+
+                    @if (_isProcessing)
+                    {
+                        <MudProgressCircular Indeterminate="true"
+                                             Size="Size.Small"
+                                             Class="me-2" />
+                        <span>چاوەڕێ بکە...</span>
+                    }
+                    else
+                    {
+                        <MudIcon Icon="@Icons.Material.Filled.Save"
+                                 Size="Size.Small"
+                                 Class="me-2" />
+
+                        <span>
+                            @(_isEditMode
+                                ? "پاشەکەوتکردنی گۆڕانکاری"
+                                : "پاشەکەوتکردنی خەزێنە")
+                        </span>
+                    }
+
+                </MudButton>
+
+            </div>
         </DialogActions>
 
     </MudDialog>
@@ -484,110 +484,149 @@
 
 <style>
 
-    .cashbox-dialog-header {
+    /* =========================================================
+           CASHBOX DIALOG - dialog visual layer (prefix: cbd-)
+           Theme-aware: colors come from the MudBlazor palette.
+           ========================================================= */
+
+    /* ---------- Header ---------- */
+
+    .cbd-header {
         display: flex;
         align-items: center;
         gap: 12px;
         direction: rtl;
-        width: 100%;
-        padding: 4px 2px;
     }
 
-    .cashbox-dialog-heading {
-        flex: 1;
-        text-align: right;
+        .cbd-header .mud-avatar.mud-avatar-filled {
+            width: 42px;
+            height: 42px;
+            flex-shrink: 0;
+            border-radius: 12px;
+            box-shadow: none;
+            color: var(--mud-palette-primary) !important;
+            background: color-mix(in srgb, var(--mud-palette-primary) 12%, transparent) !important;
+        }
+
+    .cbd-heading {
         min-width: 0;
+        text-align: start;
     }
 
-    .cashbox-dialog-title {
-        font-weight: 700;
-        line-height: 1.5;
+        .cbd-heading .mud-typography-h6,
+        .cbd-heading .mud-typography-subtitle1 {
+            font-weight: 800;
+            line-height: 1.4;
+        }
+
+    /* ---------- Content ---------- */
+
+    .cbd-form,
+    .cbd-content {
+        direction: rtl;
+        padding: 4px 0 0;
     }
 
-    .cashbox-dialog-form {
-        padding: 16px;
-        border-radius: 12px;
-        overflow: hidden;
+        .cbd-form.mud-paper {
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            padding: 4px 0 0;
+        }
+
+    /* sections: no nested cards, only a hairline between them */
+    .cbd-section + .cbd-section {
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid var(--mud-palette-lines-default);
     }
 
-    .form-section {
+    .cbd-section-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 14px;
+    }
+
+        .cbd-section-head > .mud-icon-root:first-child {
+            font-size: 1.15rem;
+            color: var(--mud-palette-primary);
+        }
+
+        .cbd-section-head .mud-typography {
+            font-size: .9rem;
+            font-weight: 700;
+            color: var(--mud-palette-text-primary);
+        }
+
+    .cbd-section .mud-alert,
+    .cbd-note {
+        border-radius: 10px;
+    }
+
+    .cbd-note {
+        margin-top: 12px;
+    }
+
+    /* ---------- Actions (same footer in every dialog) ---------- */
+
+    .cbd-actions {
         width: 100%;
-    }
-
-    .section-heading {
         display: flex;
         align-items: center;
         gap: 8px;
         direction: rtl;
-        margin-bottom: 12px;
     }
 
-    .section-divider {
-        margin: 16px 0;
-        opacity: .65;
-    }
+        .cbd-actions .mud-button-root {
+            min-height: 40px;
+            padding-inline: 18px;
+            border-radius: 10px;
+            font-weight: 700;
+        }
 
-    .currency-information {
-        margin-top: 8px;
-    }
-
-    .opening-balance-section {
-        padding: 12px;
-        border: 1px solid var(--mud-palette-lines-default);
-        border-radius: 10px;
-        background: rgba(25, 118, 210, .025);
-    }
-
-    .opening-balance-note {
-        margin-top: 8px;
-    }
-
-    .cashbox-status-section {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        direction: rtl;
-        min-height: 58px;
-        padding: 8px 12px;
-        border: 1px solid var(--mud-palette-lines-default);
-        border-radius: 10px;
-        background: rgba(76, 175, 80, .025);
-    }
-
-    .status-information {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-    }
-
-    .status-title {
-        font-weight: 600;
-    }
-
-    .cashbox-save-button {
-        margin-top: 16px;
-        min-height: 44px;
-        border-radius: 9px;
-        font-weight: 600;
-    }
-
-    .cashbox-dialog-form .mud-input-control {
-        margin-bottom: 2px;
+    .cbd-save {
+        min-width: 170px;
     }
 
     @@media (max-width: 600px) {
-
-        .cashbox-dialog-form {
-            padding: 10px;
+        .cbd-actions {
+            flex-direction: column-reverse;
+            align-items: stretch;
         }
 
-        .opening-balance-section {
-            padding: 10px;
-        }
+            .cbd-actions .mud-button-root {
+                width: 100%;
+            }
 
-        .cashbox-save-button {
-            min-height: 46px;
-        }
+            .cbd-actions .mud-spacer {
+                display: none;
+            }
+    }
+
+    .cbd-status {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 14px;
+        border: 1px solid var(--mud-palette-lines-default);
+        border-radius: 10px;
+    }
+
+    .cbd-status-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .cbd-status-title {
+        font-weight: 700;
+    }
+
+    .cbd-title {
+        font-weight: 800;
+        line-height: 1.4;
     }
 
 </style>

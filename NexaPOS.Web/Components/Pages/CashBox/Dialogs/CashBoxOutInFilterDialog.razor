@@ -1,0 +1,490 @@
+﻿@using MudBlazor
+@using NexaPOS.Application.DTOs.CashBox
+
+@inject ISnackbar Snackbar
+
+<MudRTLProvider RightToLeft="true">
+
+    <MudDialog>
+
+        <TitleContent>
+            <div class="ofd-header">
+
+                <MudAvatar Color="Color.Primary"
+                           Variant="Variant.Filled"
+                           Size="Size.Medium">
+                    <MudIcon Icon="@Icons.Material.Filled.FilterAlt"
+                             Size="Size.Small" />
+                </MudAvatar>
+
+                <div class="ofd-heading">
+
+                    <MudText Typo="Typo.subtitle1"
+                             Class="font-weight-bold">
+                        فلتەری مامەڵەکانی خەزێنە
+                    </MudText>
+
+                    <MudText Typo="Typo.caption"
+                             Color="Color.Secondary">
+                        فلتەرکردنی پارەی هاتوو و دەرچوو
+                    </MudText>
+
+                </div>
+
+            </div>
+        </TitleContent>
+
+        <DialogContent>
+
+            <div class="ofd-content">
+
+                @* DATE FILTER *@
+
+                <div class="ofd-section">
+
+                    <div class="ofd-section-head">
+                        <MudIcon Icon="@Icons.Material.Filled.DateRange"
+                                 Size="Size.Small" />
+
+                        <MudText Typo="Typo.subtitle2">
+                            ماوەی نیشاندان
+                        </MudText>
+                    </div>
+
+                    <MudStack Spacing="3">
+
+                        <MudSelect T="string"
+                                   Label="ماوەی نیشاندان"
+                                   Variant="Variant.Outlined"
+                                   Margin="Margin.Dense"
+                                   Dense="true"
+                                   @bind-Value="_dateMode"
+                                   Adornment="Adornment.Start"
+                                   AdornmentIcon="@Icons.Material.Filled.DateRange"
+                                   AnchorOrigin="Origin.BottomCenter">
+
+                            <MudSelectItem T="string" Value="@("today")">
+                                مامەڵەکانی ئەمڕۆ
+                            </MudSelectItem>
+
+                            <MudSelectItem T="string" Value="@("all")">
+                                گشت مامەڵەکان
+                            </MudSelectItem>
+
+                            <MudSelectItem T="string" Value="@("custom")">
+                                بەرواری دیاریکراو
+                            </MudSelectItem>
+
+                        </MudSelect>
+
+                        <MudGrid Spacing="2">
+
+                            <MudItem xs="12" sm="6">
+
+                                <MudDatePicker Label="لە بەرواری"
+                                               Variant="Variant.Outlined"
+                                               Margin="Margin.Dense"
+                                               DateFormat="yyyy/MM/dd"
+                                               @bind-Date="_fromDate"
+                                               Clearable="true"
+                                               Disabled="@(_dateMode != "custom")"
+                                               Adornment="Adornment.Start"
+                                               AdornmentIcon="@Icons.Material.Filled.Event" />
+
+                            </MudItem>
+
+                            <MudItem xs="12" sm="6">
+
+                                <MudDatePicker Label="تا بەرواری"
+                                               Variant="Variant.Outlined"
+                                               Margin="Margin.Dense"
+                                               DateFormat="yyyy/MM/dd"
+                                               @bind-Date="_toDate"
+                                               Clearable="true"
+                                               Disabled="@(_dateMode != "custom")"
+                                               Adornment="Adornment.Start"
+                                               AdornmentIcon="@Icons.Material.Filled.Event" />
+
+                            </MudItem>
+
+                        </MudGrid>
+
+                    </MudStack>
+
+                </div>
+
+                @* CASHBOX AND TYPE FILTER *@
+
+                <div class="ofd-section">
+
+                    <div class="ofd-section-head">
+                        <MudIcon Icon="@Icons.Material.Filled.Tune"
+                                 Size="Size.Small" />
+
+                        <MudText Typo="Typo.subtitle2">
+                            خەزێنە و جۆری مامەڵە
+                        </MudText>
+                    </div>
+
+                    <MudStack Spacing="3">
+
+                        <MudSelect T="Guid?"
+                                   Label="خەزێنە"
+                                   Variant="Variant.Outlined"
+                                   Margin="Margin.Dense"
+                                   Dense="true"
+                                   @bind-Value="_cashBoxId"
+                                   Adornment="Adornment.Start"
+                                   AdornmentIcon="@Icons.Material.Filled.AccountBalanceWallet"
+                                   AnchorOrigin="Origin.BottomCenter"
+                                   Clearable="true">
+
+                            <MudSelectItem T="Guid?"
+                                           Value="@((Guid?)null)">
+                                هەموو خەزێنەکان
+                            </MudSelectItem>
+
+                            @foreach (var cashBox in CashBoxes)
+                            {
+                                <MudSelectItem T="Guid?"
+                                               Value="@((Guid?)cashBox.Id)">
+                                    @cashBox.Name
+                                </MudSelectItem>
+                            }
+
+                        </MudSelect>
+
+                        <MudSelect T="string"
+                                   Label="جۆری مامەڵە"
+                                   Variant="Variant.Outlined"
+                                   Margin="Margin.Dense"
+                                   Dense="true"
+                                   @bind-Value="_typeFilter"
+                                   Adornment="Adornment.Start"
+                                   AdornmentIcon="@Icons.Material.Filled.SwapHoriz"
+                                   AnchorOrigin="Origin.BottomCenter">
+
+                            <MudSelectItem T="string" Value="@("all")">
+                                هەموو مامەڵەکان
+                            </MudSelectItem>
+
+                            <MudSelectItem T="string" Value="@("in")">
+                                پارەی هاتوو
+                            </MudSelectItem>
+
+                            <MudSelectItem T="string" Value="@("out")">
+                                پارەی دەرچوو
+                            </MudSelectItem>
+
+                        </MudSelect>
+
+                    </MudStack>
+
+                </div>
+
+            </div>
+
+        </DialogContent>
+
+        <DialogActions>
+
+            <div class="ofd-actions">
+
+                <MudButton Variant="Variant.Text"
+                           Color="Color.Default"
+                           OnClick="Cancel">
+                    داخستن
+                </MudButton>
+
+                <MudSpacer />
+
+                <MudButton Variant="Variant.Outlined"
+                           Color="Color.Error"
+                           StartIcon="@Icons.Material.Filled.Clear"
+                           OnClick="ClearFilters">
+                    پاککردنەوە
+                </MudButton>
+
+                <MudButton Variant="Variant.Filled"
+                           Color="Color.Primary"
+                           StartIcon="@Icons.Material.Filled.FilterAlt"
+                           OnClick="ApplyFilters">
+                    پیشاندان
+                </MudButton>
+
+            </div>
+
+        </DialogActions>
+
+    </MudDialog>
+
+</MudRTLProvider>
+
+
+<style>
+
+    /* ---------- Header ---------- */
+
+    .ofd-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        direction: rtl;
+    }
+
+        .ofd-header .mud-avatar.mud-avatar-filled {
+            width: 42px;
+            height: 42px;
+            flex-shrink: 0;
+            border-radius: 12px;
+            box-shadow: none;
+            color: var(--mud-palette-primary) !important;
+            background: color-mix(in srgb, var(--mud-palette-primary) 12%, transparent) !important;
+        }
+
+    .ofd-heading {
+        min-width: 0;
+        text-align: start;
+    }
+
+        .ofd-heading .mud-typography-h6,
+        .ofd-heading .mud-typography-subtitle1 {
+            font-weight: 800;
+            line-height: 1.4;
+        }
+
+    /* ---------- Content ---------- */
+
+    .ofd-content {
+        direction: rtl;
+        padding: 4px 0 0;
+    }
+
+    .ofd-section + .ofd-section {
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid var(--mud-palette-lines-default);
+    }
+
+    .ofd-section-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 14px;
+    }
+
+        .ofd-section-head > .mud-icon-root:first-child {
+            font-size: 1.15rem;
+            color: var(--mud-palette-primary);
+        }
+
+        .ofd-section-head .mud-typography {
+            font-size: .9rem;
+            font-weight: 700;
+            color: var(--mud-palette-text-primary);
+        }
+
+    /* ---------- Actions ---------- */
+
+    .ofd-actions {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        direction: rtl;
+    }
+
+        .ofd-actions .mud-button-root {
+            min-height: 40px;
+            padding-inline: 18px;
+            border-radius: 10px;
+            font-weight: 700;
+        }
+
+    @@media (max-width: 600px) {
+
+        .ofd-actions {
+            flex-direction: column-reverse;
+            align-items: stretch;
+        }
+
+            .ofd-actions .mud-button-root {
+                width: 100%;
+            }
+
+            .ofd-actions .mud-spacer {
+                display: none;
+            }
+    }
+</style>
+
+
+@code {
+
+    // PARAMETERS
+
+    [CascadingParameter]
+    private IMudDialogInstance MudDialog { get; set; } = default!;
+
+    [Parameter]
+    public List<CashBoxDto> CashBoxes { get; set; } = new();
+
+    [Parameter]
+    public DateTime? StartDate { get; set; }
+
+    [Parameter]
+    public DateTime? EndDate { get; set; }
+
+    [Parameter]
+    public Guid? CashBoxId { get; set; }
+
+    [Parameter]
+    public string TypeFilter { get; set; } = "all";
+
+
+    // FILTER VALUES
+
+    private DateTime? _fromDate;
+
+    private DateTime? _toDate;
+
+    private Guid? _cashBoxId;
+
+    private string _typeFilter = "all";
+
+    private string _dateMode = "today";
+
+
+    // INITIALIZE
+
+    protected override void OnInitialized()
+    {
+        _cashBoxId = CashBoxId;
+        _typeFilter = TypeFilter;
+
+        _fromDate = StartDate;
+        _toDate = EndDate;
+
+        if (!StartDate.HasValue && !EndDate.HasValue)
+        {
+            _dateMode = "all";
+        }
+        else if (StartDate?.Date == DateTime.Today &&
+                 EndDate?.Date == DateTime.Today)
+        {
+            _dateMode = "today";
+        }
+        else
+        {
+            _dateMode = "custom";
+        }
+    }
+
+
+    // APPLY FILTERS
+
+    private void ApplyFilters()
+    {
+        switch (_dateMode)
+        {
+            case "today":
+
+                _fromDate = DateTime.Today;
+                _toDate = DateTime.Today;
+
+                break;
+
+            case "all":
+
+                _fromDate = null;
+                _toDate = null;
+
+                break;
+
+            case "custom":
+
+                break;
+        }
+
+        if (_dateMode == "custom")
+        {
+            if (!_fromDate.HasValue && !_toDate.HasValue)
+            {
+                Snackbar.Add(
+                    "تکایە لانیکەم یەک بەروار دیاری بکە.",
+                    Severity.Warning);
+
+                return;
+            }
+
+            if (_fromDate.HasValue &&
+                _toDate.HasValue &&
+                _fromDate.Value.Date > _toDate.Value.Date)
+            {
+                Snackbar.Add(
+                    "بەرواری دەستپێک نابێت لە بەرواری کۆتایی گەورەتر بێت.",
+                    Severity.Warning);
+
+                return;
+            }
+        }
+
+        MudDialog.Close(
+            DialogResult.Ok(
+                new OutInFilterResult
+                {
+                    StartDate = _fromDate,
+                    EndDate = _toDate,
+                    CashBoxId = _cashBoxId,
+                    TypeFilter = _typeFilter
+                }));
+    }
+
+
+    // CLEAR ALL FILTERS
+
+    private void ClearFilters()
+    {
+        _dateMode = "all";
+
+        _fromDate = null;
+        _toDate = null;
+
+        _cashBoxId = null;
+
+        _typeFilter = "all";
+
+        MudDialog.Close(
+            DialogResult.Ok(
+                new OutInFilterResult
+                {
+                    StartDate = null,
+                    EndDate = null,
+                    CashBoxId = null,
+                    TypeFilter = "all"
+                }));
+    }
+
+
+    // CANCEL
+
+    private void Cancel()
+    {
+        MudDialog.Cancel();
+    }
+
+
+    // FILTER RESULT
+
+    public sealed class OutInFilterResult
+    {
+        public DateTime? StartDate { get; set; }
+
+        public DateTime? EndDate { get; set; }
+
+        public Guid? CashBoxId { get; set; }
+
+        public string TypeFilter { get; set; } = "all";
+    }
+
+}

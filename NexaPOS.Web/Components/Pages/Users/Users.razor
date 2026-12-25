@@ -17,291 +17,117 @@
 @inject ISnackbar Snackbar
 @inject IJSRuntime JS
 
-
 <MudRTLProvider>
+    <div class="us-page">
 
-    <div class="users-container">
-
-        <!-- ================================================= -->
-        <!-- PAGE HEADER                                       -->
-        <!-- ================================================= -->
-
-        <MudPaper Class="users-page-header"
-                  Elevation="0"
-                  Outlined="true">
-
-            <div class="users-title-section">
-
-                <MudAvatar Color="Color.Primary"
-                           Size="Size.Large">
-
-                    <MudIcon Icon="@Icons.Material.Filled.People"
-                             Size="Size.Medium" />
-
+        <div class="us-header">
+            <div class="us-header-main">
+                <MudAvatar Color="Color.Primary" Size="Size.Large"
+                           Class="us-header-avatar">
+                    <MudIcon Icon="@Icons.Material.Filled.People" Size="Size.Medium" />
                 </MudAvatar>
 
                 <div>
-
                     <MudText Typo="Typo.h5"
-                             Class="font-weight-bold">
-
+                             Class="us-title">
                         بەکارهێنەران
-
                     </MudText>
-
-                    <MudText Typo="Typo.body2"
-                             Color="Color.Secondary">
-
+                    <MudText Typo="Typo.body2" Color="Color.Secondary">
                         بەڕێوەبردنی بەکارهێنەران، ڕۆڵ و لقەکانی سیستەم
-
                     </MudText>
-
                 </div>
-
             </div>
-
 
             <MudButton Color="Color.Primary"
                        Variant="Variant.Filled"
                        Size="Size.Medium"
                        StartIcon="@Icons.Material.Filled.PersonAdd"
+                       Class="us-header-action"
                        OnClick="OpenAddUserDialog">
-
                 زیادکردنی بەکارهێنەر
-
             </MudButton>
+        </div>
 
-        </MudPaper>
+        <div class="us-stats">
 
-
-        <!-- ================================================= -->
-        <!-- USER SUMMARY                                      -->
-        <!-- ================================================= -->
-
-        <MudPaper Class="user-summary"
-                  Elevation="0"
-                  Outlined="true">
-
-            <div class="summary-header">
-
-                <div class="summary-title">
-
-                    <MudAvatar Color="Color.Primary"
-                               Size="Size.Medium">
-
-                        <MudIcon Icon="@Icons.Material.Filled.Analytics"
-                                 Size="Size.Small" />
-
-                    </MudAvatar>
-
-                    <div>
-
-                        <MudText Typo="Typo.subtitle1"
-                                 Class="summary-title-text">
-
-                            پوختەی بەکارهێنەران
-
-                        </MudText>
-
-                        <MudText Typo="Typo.caption"
-                                 Color="Color.Secondary">
-
-                            دۆخ و ڕۆڵی بەکارهێنەرەکانی سیستەم
-
-                        </MudText>
-
-                    </div>
-
+            <div class="us-stat">
+                <div class="us-stat-icon us-tone-neutral">
+                    <MudIcon Icon="@Icons.Material.Filled.People" />
                 </div>
-
+                <div class="us-stat-body">
+                    <MudText Typo="Typo.caption" Class="us-stat-label">
+                        بەکارهێنەر
+                    </MudText>
+                    <MudText Typo="Typo.h5" Class="us-stat-value">
+                        @_users.Count
+                    </MudText>
+                </div>
             </div>
 
-
-            <div class="summary-grid">
-
-                <!-- All -->
-
-                <div class="summary-item">
-
-                    <MudAvatar Color="Color.Tertiary"
-                               Size="Size.Medium">
-
-                        <MudIcon Icon="@Icons.Material.Filled.People"
-                                 Size="Size.Small" />
-
-                    </MudAvatar>
-
-                    <div class="summary-content">
-
-                        <MudText Typo="Typo.caption"
-                                 Color="Color.Secondary">
-
-                            بەکارهێنەر
-
-                        </MudText>
-
-                        <MudText Typo="Typo.h6"
-                                 Class="summary-number">
-
-                            @_users.Count
-
-                        </MudText>
-
-                    </div>
-
+            <div class="us-stat">
+                <div class="us-stat-icon us-tone-error">
+                    <MudIcon Icon="@Icons.Material.Filled.AdminPanelSettings" />
                 </div>
-
-
-                <!-- Admin -->
-
-                <div class="summary-item">
-
-                    <MudAvatar Color="Color.Error"
-                               Size="Size.Medium">
-
-                        <MudIcon Icon="@Icons.Material.Filled.AdminPanelSettings"
-                                 Size="Size.Small" />
-
-                    </MudAvatar>
-
-                    <div class="summary-content">
-
-                        <MudText Typo="Typo.caption"
-                                 Color="Color.Secondary">
-
-                            بەڕێوەبەر
-
-                        </MudText>
-
-                        <MudText Typo="Typo.h6"
-                                 Class="summary-number">
-
-                            @_users.Count(x => x.RoleName == "Admin")
-
-                        </MudText>
-
-                    </div>
-
+                <div class="us-stat-body">
+                    <MudText Typo="Typo.caption" Class="us-stat-label">
+                        بەڕێوەبەر
+                    </MudText>
+                    <MudText Typo="Typo.h5" Class="us-stat-value">
+                        @_users.Count(x => x.RoleName == "Admin")
+                    </MudText>
                 </div>
-
-
-                <!-- Manager -->
-
-                <div class="summary-item">
-
-                    <MudAvatar Color="Color.Primary"
-                               Size="Size.Medium">
-
-                        <MudIcon Icon="@Icons.Material.Filled.ManageAccounts"
-                                 Size="Size.Small" />
-
-                    </MudAvatar>
-
-                    <div class="summary-content">
-
-                        <MudText Typo="Typo.caption"
-                                 Color="Color.Secondary">
-
-                            بەڕێوەبەری لق
-
-                        </MudText>
-
-                        <MudText Typo="Typo.h6"
-                                 Class="summary-number">
-
-                            @_users.Count(x => x.RoleName == "Manager")
-
-                        </MudText>
-
-                    </div>
-
-                </div>
-
-
-                <!-- Accountant -->
-
-                <div class="summary-item">
-
-                    <MudAvatar Color="Color.Info"
-                               Size="Size.Medium">
-
-                        <MudIcon Icon="@Icons.Material.Filled.AccountBalance"
-                                 Size="Size.Small" />
-
-                    </MudAvatar>
-
-                    <div class="summary-content">
-
-                        <MudText Typo="Typo.caption"
-                                 Color="Color.Secondary">
-
-                            ژمێریار
-
-                        </MudText>
-
-                        <MudText Typo="Typo.h6"
-                                 Class="summary-number">
-
-                            @_users.Count(x => x.RoleName == "Accountant")
-
-                        </MudText>
-
-                    </div>
-
-                </div>
-
-
-                <!-- Cashier -->
-
-                <div class="summary-item">
-
-                    <MudAvatar Color="Color.Warning"
-                               Size="Size.Medium">
-
-                        <MudIcon Icon="@Icons.Material.Filled.PointOfSale"
-                                 Size="Size.Small" />
-
-                    </MudAvatar>
-
-                    <div class="summary-content">
-
-                        <MudText Typo="Typo.caption"
-                                 Color="Color.Secondary">
-
-                            کاشێر
-
-                        </MudText>
-
-                        <MudText Typo="Typo.h6"
-                                 Class="summary-number">
-
-                            @_users.Count(x => x.RoleName == "Cashier")
-
-                        </MudText>
-
-                    </div>
-
-                </div>
-
             </div>
 
-        </MudPaper>
+            <div class="us-stat">
+                <div class="us-stat-icon us-tone-primary">
+                    <MudIcon Icon="@Icons.Material.Filled.ManageAccounts" />
+                </div>
+                <div class="us-stat-body">
+                    <MudText Typo="Typo.caption" Class="us-stat-label">
+                        بەڕێوەبەری لق
+                    </MudText>
+                    <MudText Typo="Typo.h5" Class="us-stat-value">
+                        @_users.Count(x => x.RoleName == "Manager")
+                    </MudText>
+                </div>
+            </div>
 
+            <div class="us-stat">
+                <div class="us-stat-icon us-tone-info">
+                    <MudIcon Icon="@Icons.Material.Filled.AccountBalance" />
+                </div>
+                <div class="us-stat-body">
+                    <MudText Typo="Typo.caption" Class="us-stat-label">
+                        ژمێریار
+                    </MudText>
+                    <MudText Typo="Typo.h5" Class="us-stat-value">
+                        @_users.Count(x => x.RoleName == "Accountant")
+                    </MudText>
+                </div>
+            </div>
 
-        <!-- ================================================= -->
-        <!-- TOOLBAR                                           -->
-        <!-- ================================================= -->
+            <div class="us-stat">
+                <div class="us-stat-icon us-tone-warning">
+                    <MudIcon Icon="@Icons.Material.Filled.PointOfSale" />
+                </div>
+                <div class="us-stat-body">
+                    <MudText Typo="Typo.caption" Class="us-stat-label">
+                        کاشێر
+                    </MudText>
+                    <MudText Typo="Typo.h5" Class="us-stat-value">
+                        @_users.Count(x => x.RoleName == "Cashier")
+                    </MudText>
+                </div>
+            </div>
 
-        <MudPaper Class="users-toolbar"
-                  Elevation="0"
-                  Outlined="true">
+        </div>
 
-            <div class="users-toolbar-left">
-
-                <!-- Search -->
+        <MudPaper Class="us-card us-toolbar" Elevation="0" Outlined="true">
+            <div class="us-toolbar-main">
 
                 <MudTextField T="string"
-                              @bind-Value="_searchText"
+                              Value="@_searchText"
+                              ValueChanged="OnSearchChanged"
                               Immediate="true"
                               Placeholder="ناوی بەکارهێنەر، ناوی تەواو یان تەلەفۆن..."
                               Adornment="Adornment.Start"
@@ -309,10 +135,7 @@
                               Variant="Variant.Outlined"
                               Margin="Margin.Dense"
                               Clearable="true"
-                              Class="users-search" />
-
-
-                <!-- Role -->
+                              Class="us-search" />
 
                 <MudSelect T="string"
                            Value="@_roleFilter"
@@ -320,60 +143,35 @@
                            Label="ڕۆڵ"
                            Variant="Variant.Outlined"
                            Margin="Margin.Dense"
-                           Class="users-filter">
-
-                    <MudSelectItem Value="@("All")">
-                        هەموو ڕۆڵەکان
-                    </MudSelectItem>
-
-                    <MudSelectItem Value="@("Admin")">
-                        بەڕێوەبەر
-                    </MudSelectItem>
-
-                    <MudSelectItem Value="@("Manager")">
-                        بەڕێوەبەری لق
-                    </MudSelectItem>
-
-                    <MudSelectItem Value="@("Accountant")">
-                        ژمێریار
-                    </MudSelectItem>
-
-                    <MudSelectItem Value="@("Cashier")">
-                        کاشێر
-                    </MudSelectItem>
-
+                           Class="us-filter">
+                    <MudSelectItem Value="@("All")">هەموو ڕۆڵەکان</MudSelectItem>
+                    <MudSelectItem Value="@("Admin")">بەڕێوەبەر</MudSelectItem>
+                    <MudSelectItem Value="@("Manager")">بەڕێوەبەری لق</MudSelectItem>
+                    <MudSelectItem Value="@("Accountant")">ژمێریار</MudSelectItem>
+                    <MudSelectItem Value="@("Cashier")">کاشێر</MudSelectItem>
                 </MudSelect>
 
-@if (IsAdmin)
+                @if (IsAdmin)
                 {
-                    <!-- Branch -->
-
                     <MudSelect T="Guid?"
-                    Value="@_branchFilter"
-                    ValueChanged="OnBranchFilterChanged"
-                    Label="لق"
-                    Variant="Variant.Outlined"
-                    Margin="Margin.Dense"
-                    Class="users-filter">
-
+                               Value="@_branchFilter"
+                               ValueChanged="OnBranchFilterChanged"
+                               Label="لق"
+                               Variant="Variant.Outlined"
+                               Margin="Margin.Dense"
+                               Class="us-filter">
                         <MudSelectItem T="Guid?" Value="@((Guid?)null)">
                             هەموو لقەکان
                         </MudSelectItem>
 
                         @foreach (var branch in _branches)
                         {
-                            <MudSelectItem T="Guid?"
-                            Value="@branch.Id">
-
+                            <MudSelectItem T="Guid?" Value="@((Guid?)branch.Id)">
                                 @branch.Name
-
                             </MudSelectItem>
                         }
-
                     </MudSelect>
                 }
-
-                <!-- Status -->
 
                 <MudSelect T="bool?"
                            Value="@_statusFilter"
@@ -381,33 +179,13 @@
                            Label="دۆخ"
                            Variant="Variant.Outlined"
                            Margin="Margin.Dense"
-                           Class="users-filter">
-
-                    <MudSelectItem T="bool?"
-                                   Value="@((bool?)null)">
-
+                           Class="us-filter">
+                    <MudSelectItem T="bool?" Value="@((bool?)null)">
                         هەموو دۆخەکان
-
                     </MudSelectItem>
-
-                    <MudSelectItem T="bool?"
-                                   Value="@true">
-
-                        چالاک
-
-                    </MudSelectItem>
-
-                    <MudSelectItem T="bool?"
-                                   Value="@false">
-
-                        ناچالاک
-
-                    </MudSelectItem>
-
+                    <MudSelectItem T="bool?" Value="@((bool?)true)">چالاک</MudSelectItem>
+                    <MudSelectItem T="bool?" Value="@((bool?)false)">ناچالاک</MudSelectItem>
                 </MudSelect>
-
-
-                <!-- Refresh -->
 
                 <MudIconButton Icon="@Icons.Material.Filled.Refresh"
                                Color="Color.Primary"
@@ -415,34 +193,20 @@
                                Size="Size.Medium"
                                Disabled="_isLoading"
                                OnClick="LoadUsersAsync"
-                               Title="نوێکردنەوە" />
-
+                               Title="نوێکردنەوە"
+                               Class="us-refresh" />
             </div>
-
-
-            <!-- Total -->
 
             <MudChip T="string"
                      Color="Color.Primary"
                      Variant="Variant.Outlined"
                      Size="Size.Small"
-                     Class="users-total-chip">
-
+                     Class="us-count">
                 @totalRecords بەکارهێنەر
-
             </MudChip>
-
         </MudPaper>
 
-
-        <!-- ================================================= -->
-        <!-- TABLE                                             -->
-        <!-- ================================================= -->
-
-        <MudPaper Class="users-table-container"
-                  Elevation="0"
-                  Outlined="true">
-
+        <MudPaper Class="us-card us-table-card" Elevation="0" Outlined="true">
             <MudTable T="UserDto"
                       Items="@PagedUsers"
                       Hover="true"
@@ -451,235 +215,93 @@
                       Elevation="0"
                       Breakpoint="Breakpoint.Sm"
                       Loading="_isLoading"
-                      Class="users-table">
+                      Class="us-table">
 
                 <HeaderContent>
-
-                    <MudTh Class="col-number">
-                        #
-                    </MudTh>
-
-                    <MudTh>
-                        بەکارهێنەر
-                    </MudTh>
-
-                    <MudTh>
-                        ناوی بەکارهێنەر
-                    </MudTh>
-
-                    <MudTh>
-                        ڕۆڵ
-                    </MudTh>
-
-                    <MudTh>
-                        لق
-                    </MudTh>
-
-                    <MudTh>
-                        تەلەفۆن
-                    </MudTh>
-
-                    <MudTh>
-                        دۆخ
-                    </MudTh>
-
-                    <MudTh Class="col-actions">
-                        کردارەکان
-                    </MudTh>
-
+                    <MudTh Class="us-col-number">#</MudTh>
+                    <MudTh>بەکارهێنەر</MudTh>
+                    <MudTh>ناوی بەکارهێنەر</MudTh>
+                    <MudTh>ڕۆڵ</MudTh>
+                    <MudTh>لق</MudTh>
+                    <MudTh>خەزێنەی بنەڕەتی</MudTh>
+                    <MudTh>تەلەفۆن</MudTh>
+                    <MudTh>دۆخ</MudTh>
+                    <MudTh Class="us-col-actions">کردارەکان</MudTh>
                 </HeaderContent>
 
-
-                <!-- Loading -->
-
                 <LoadingContent>
-
                     @for (var i = 0; i < 7; i++)
                     {
                         <MudTr>
-
+                            <MudTd><MudSkeleton Width="25px" Height="18px" /></MudTd>
                             <MudTd>
-
-                                <MudSkeleton Width="25px"
-                                             Height="18px" />
-
-                            </MudTd>
-
-
-                            <MudTd>
-
-                                <div class="user-skeleton">
-
-                                    <MudSkeleton SkeletonType="SkeletonType.Circle"
-                                                 Width="34px"
-                                                 Height="34px" />
-
-                                    <MudSkeleton Width="130px"
-                                                 Height="18px" />
-
+                                <div class="us-cell-flex">
+                                    <MudSkeleton SkeletonType="SkeletonType.Circle" Width="34px" Height="34px" />
+                                    <MudSkeleton Width="130px" Height="18px" />
                                 </div>
-
                             </MudTd>
-
-
-                            <MudTd>
-
-                                <MudSkeleton Width="120px"
-                                             Height="18px" />
-
-                            </MudTd>
-
-
-                            <MudTd>
-
-                                <MudSkeleton Width="85px"
-                                             Height="24px" />
-
-                            </MudTd>
-
-
-                            <MudTd>
-
-                                <MudSkeleton Width="100px"
-                                             Height="18px" />
-
-                            </MudTd>
-
-
-                            <MudTd>
-
-                                <MudSkeleton Width="100px"
-                                             Height="18px" />
-
-                            </MudTd>
-
-
-                            <MudTd>
-
-                                <MudSkeleton Width="70px"
-                                             Height="24px" />
-
-                            </MudTd>
-
-
-                            <MudTd>
-
-                                <MudSkeleton Width="130px"
-                                             Height="32px" />
-
-                            </MudTd>
-
+                            <MudTd><MudSkeleton Width="120px" Height="18px" /></MudTd>
+                            <MudTd><MudSkeleton Width="85px" Height="24px" /></MudTd>
+                            <MudTd><MudSkeleton Width="100px" Height="18px" /></MudTd>
+                            <MudTd><MudSkeleton Width="110px" Height="18px" /></MudTd>
+                            <MudTd><MudSkeleton Width="100px" Height="18px" /></MudTd>
+                            <MudTd><MudSkeleton Width="70px" Height="24px" /></MudTd>
+                            <MudTd><MudSkeleton Width="130px" Height="32px" /></MudTd>
                         </MudTr>
                     }
-
                 </LoadingContent>
 
-
-                <!-- Rows -->
-
                 <RowTemplate Context="user">
-
-                    <!-- Number -->
-
-                    <MudTd DataLabel="#"
-                           Class="row-number">
-
+                    <MudTd DataLabel="#" Class="us-row-number">
                         @GetRowNumber(user)
-
                     </MudTd>
 
-
-                    <!-- User -->
-
                     <MudTd DataLabel="بەکارهێنەر">
-
-                        <div class="user-info">
-
-                            <MudAvatar Color="@GetRoleColor(user.RoleName)"
-                                       Size="Size.Small">
-
-                                <MudIcon Icon="@GetUserIcon(user.RoleName)"
-                                         Size="Size.Small" />
-
+                        <div class="us-cell-flex">
+                            <MudAvatar Color="@GetRoleColor(user.RoleName)" Size="Size.Small"
+                                       Class="us-mini-avatar">
+                                <MudIcon Icon="@GetUserIcon(user.RoleName)" Size="Size.Small" />
                             </MudAvatar>
-
-
-                            <div class="user-name-wrapper">
-
-                                <MudText Typo="Typo.body2"
-                                         Class="user-full-name">
-
+                            <div class="us-name-wrap">
+                                <MudText Typo="Typo.body2" Class="us-name">
                                     @user.FullName
-
                                 </MudText>
-
                                 @if (!string.IsNullOrWhiteSpace(user.PhoneNumber))
                                 {
                                     <MudText Typo="Typo.caption"
                                              Color="Color.Secondary"
-                                             Class="user-phone-small">
-
+                                             Class="us-sub">
                                         @user.PhoneNumber
-
                                     </MudText>
                                 }
-
                             </div>
-
                         </div>
-
                     </MudTd>
-
-
-                    <!-- Username -->
 
                     <MudTd DataLabel="ناوی بەکارهێنەر">
-
-                        <MudText Typo="Typo.body2"
-                                 Class="username-text">
-
-                            @@@user.UserName
-
+                        <MudText Typo="Typo.body2" Class="us-mono">
+                            @($"@{user.UserName}")
                         </MudText>
-
                     </MudTd>
 
-
-                    <!-- Role -->
-
                     <MudTd DataLabel="ڕۆڵ">
-
                         <MudChip T="string"
                                  Color="@GetRoleColor(user.RoleName)"
                                  Variant="Variant.Outlined"
                                  Size="Size.Small"
                                  Icon="@GetRoleIcon(user.RoleName)">
-
                             @GetRoleDisplayName(user.RoleName)
-
                         </MudChip>
-
                     </MudTd>
 
-
-                    <!-- Branch -->
-
                     <MudTd DataLabel="لق">
-
                         @if (!string.IsNullOrWhiteSpace(user.BranchName))
                         {
-                            <div class="branch-info">
-
+                            <div class="us-branch">
                                 <MudIcon Icon="@Icons.Material.Filled.AccountTree"
                                          Size="Size.Small"
                                          Color="Color.Primary" />
-
-                                <MudText Typo="Typo.body2">
-
-                                    @user.BranchName
-
-                                </MudText>
-
+                                <MudText Typo="Typo.body2">@user.BranchName</MudText>
                             </div>
                         }
                         else
@@ -688,44 +310,46 @@
                                      Color="Color.Secondary"
                                      Variant="Variant.Outlined"
                                      Size="Size.Small">
-
                                 هەموو لقەکان
-
                             </MudChip>
                         }
-
                     </MudTd>
 
-
-                    <!-- Phone -->
-
-                    <MudTd DataLabel="تەلەفۆن">
-
-                        @if (!string.IsNullOrWhiteSpace(user.PhoneNumber))
+                    <MudTd DataLabel="خەزێنەی بنەڕەتی">
+                        @if (!string.IsNullOrWhiteSpace(user.DefaultCashBoxName))
                         {
-                            <MudText Typo="Typo.body2">
-
-                                @user.PhoneNumber
-
-                            </MudText>
+                            <div class="us-branch">
+                                <MudIcon Icon="@Icons.Material.Filled.PointOfSale"
+                                         Size="Size.Small"
+                                         Color="Color.Primary" />
+                                <MudText Typo="Typo.body2">
+                                    @user.DefaultCashBoxName
+                                </MudText>
+                            </div>
                         }
                         else
                         {
-                            <MudText Typo="Typo.caption"
-                                     Color="Color.Secondary">
-
-                                —
-
-                            </MudText>
+                            <MudChip T="string"
+                                     Color="Color.Default"
+                                     Variant="Variant.Outlined"
+                                     Size="Size.Small">
+                                دیاری نەکراوە
+                            </MudChip>
                         }
-
                     </MudTd>
 
-
-                    <!-- Status -->
+                    <MudTd DataLabel="تەلەفۆن">
+                        @if (!string.IsNullOrWhiteSpace(user.PhoneNumber))
+                        {
+                            <MudText Typo="Typo.body2">@user.PhoneNumber</MudText>
+                        }
+                        else
+                        {
+                            <MudText Typo="Typo.caption" Color="Color.Secondary">—</MudText>
+                        }
+                    </MudTd>
 
                     <MudTd DataLabel="دۆخ">
-
                         @if (user.IsActive)
                         {
                             <MudChip T="string"
@@ -733,9 +357,7 @@
                                      Variant="Variant.Outlined"
                                      Size="Size.Small"
                                      Icon="@Icons.Material.Filled.CheckCircle">
-
                                 چالاک
-
                             </MudChip>
                         }
                         else
@@ -745,297 +367,152 @@
                                      Variant="Variant.Outlined"
                                      Size="Size.Small"
                                      Icon="@Icons.Material.Filled.Cancel">
-
                                 ناچالاک
-
                             </MudChip>
                         }
-
                     </MudTd>
 
-
-                    <!-- Actions -->
-
-                    <MudTd DataLabel="کردارەکان"
-                           Class="actions-cell">
-
+                    <MudTd DataLabel="کردارەکان" Class="us-actions-cell">
                         <MudTooltip Text="دەستکاری">
-
                             <MudIconButton Icon="@Icons.Material.Filled.Edit"
                                            Color="Color.Primary"
                                            Variant="Variant.Outlined"
                                            Size="Size.Small"
                                            OnClick="@(() => OpenEditUserDialog(user))" />
-
                         </MudTooltip>
 
-
                         <MudTooltip Text="گۆڕینی وشەی نهێنی">
-
                             <MudIconButton Icon="@Icons.Material.Filled.Key"
                                            Color="Color.Warning"
                                            Variant="Variant.Outlined"
                                            Size="Size.Small"
                                            OnClick="@(() => OpenResetPasswordDialog(user))" />
-
                         </MudTooltip>
 
-
                         <MudTooltip Text="سڕینەوە">
-
                             <MudIconButton Icon="@Icons.Material.Filled.Delete"
                                            Color="Color.Error"
                                            Variant="Variant.Outlined"
                                            Size="Size.Small"
                                            OnClick="@(() => DeleteUserAsync(user))" />
-
                         </MudTooltip>
-
                     </MudTd>
-
                 </RowTemplate>
 
-
-                <!-- Empty -->
-
                 <NoRecordsContent>
-
-                    <div class="users-empty">
-
-                        <MudAvatar Color="Color.Default"
-                                   Size="Size.Large">
-
-                            <MudIcon Icon="@Icons.Material.Filled.People"
-                                     Size="Size.Medium" />
-
+                    <div class="us-empty">
+                        <MudAvatar Color="Color.Default" Size="Size.Large">
+                            <MudIcon Icon="@Icons.Material.Filled.People" Size="Size.Medium" />
                         </MudAvatar>
-
-
-                        <MudText Typo="Typo.subtitle1"
-                                 Class="mt-3">
-
+                        <MudText Typo="Typo.subtitle1" Class="mt-3">
                             هیچ بەکارهێنەرێک نەدۆزرایەوە
-
                         </MudText>
-
-
-                        <MudText Typo="Typo.body2"
-                                 Color="Color.Secondary">
-
+                        <MudText Typo="Typo.body2" Color="Color.Secondary">
                             بۆ دەستپێکردن بەکارهێنەرێکی نوێ زیاد بکە
-
                         </MudText>
-
                     </div>
-
                 </NoRecordsContent>
-
             </MudTable>
-
         </MudPaper>
-
-
-        <!-- ================================================= -->
-        <!-- PAGINATION                                        -->
-        <!-- ================================================= -->
 
         @if (totalRecords > 0)
         {
-            <div class="products-pagination">
-
+            <div class="us-pagination">
                 <MudPagination Color="Color.Primary"
                                Count="@totalPages"
                                Selected="@currentPage"
                                SelectedChanged="@PageChanged"
                                Variant="Variant.Filled" />
-
             </div>
         }
-
     </div>
-
 </MudRTLProvider>
 
-
 @code {
-
-    // =====================================================
     // DATA
-    // =====================================================
-
     private List<UserDto> _users = new();
-
     private List<BranchDto> _branches = new();
-
     private bool _isLoading;
-
     private string _searchText = string.Empty;
-
     private string _roleFilter = "All";
-
     private Guid? _branchFilter;
-
     private bool? _statusFilter;
     private bool IsAdmin;
 
-
-    // =====================================================
     // PAGINATION
-    // =====================================================
-
     private int currentPage = 1;
-
     private int pageSize = 10;
-
     private int totalRecords;
-
     private int totalPages;
 
-
-    // =====================================================
     // FILTERED USERS
-    // =====================================================
-
     private IEnumerable<UserDto> FilteredUsers
     {
         get
         {
             IEnumerable<UserDto> query = _users;
 
-
             if (!string.IsNullOrWhiteSpace(_searchText))
             {
-                var search =
-                    _searchText.Trim();
+                var search = _searchText.Trim();
 
                 query = query.Where(x =>
-                    x.FullName.Contains(
-                        search,
-                        StringComparison.OrdinalIgnoreCase)
-
-                    ||
-
-                    x.UserName.Contains(
-                        search,
-                        StringComparison.OrdinalIgnoreCase)
-
-                    ||
-
-                    (x.PhoneNumber?.Contains(
-                        search,
-                        StringComparison.OrdinalIgnoreCase)
-                     ?? false)
-
-                    ||
-
-                    (x.BranchName?.Contains(
-                        search,
-                        StringComparison.OrdinalIgnoreCase)
-                     ?? false));
+                    x.FullName.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+                    x.UserName.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+                    (x.PhoneNumber?.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                    (x.BranchName?.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                    (x.DefaultCashBoxName?.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false));
             }
-
 
             if (_roleFilter != "All")
             {
                 query = query.Where(x =>
-                    string.Equals(
-                        x.RoleName,
-                        _roleFilter,
-                        StringComparison.OrdinalIgnoreCase));
+                    string.Equals(x.RoleName, _roleFilter, StringComparison.OrdinalIgnoreCase));
             }
-
 
             if (_branchFilter.HasValue)
             {
-                query = query.Where(x =>
-                    x.BranchId == _branchFilter.Value);
+                query = query.Where(x => x.BranchId == _branchFilter.Value);
             }
-
 
             if (_statusFilter.HasValue)
             {
-                query = query.Where(x =>
-                    x.IsActive == _statusFilter.Value);
+                query = query.Where(x => x.IsActive == _statusFilter.Value);
             }
-
 
             return query;
         }
     }
 
-
-    // =====================================================
     // PAGED USERS
-    // =====================================================
+    private IEnumerable<UserDto> PagedUsers =>
+        FilteredUsers
+            .Skip((currentPage - 1) * pageSize)
+            .Take(pageSize);
 
-    private IEnumerable<UserDto> PagedUsers
-    {
-        get
-        {
-            return FilteredUsers
-                .Skip((currentPage - 1) * pageSize)
-                .Take(pageSize);
-        }
-    }
-
-
-    // =====================================================
     // INITIALIZE
-    // =====================================================
-
     protected override async Task OnInitializedAsync()
     {
+        IsAdmin = await UserBranchService.IsAdminAsync();
+
         if (IsAdmin)
-{
-        await LoadBranchesAsync();
-}
+        {
+            await LoadBranchesAsync();
+        }
 
         await LoadUsersAsync();
-
-        IsAdmin = await UserBranchService.IsAdminAsync();
-    
     }
 
-
-    // =====================================================
     // LOAD BRANCHES
-    // =====================================================
-
     private async Task LoadBranchesAsync()
     {
         try
         {
-            var isAdmin =
-                await UserBranchService.IsAdminAsync();
+            var result = await BranchService.GetAllBranchesAsync(
+                pageNumber: 1,
+                pageSize: 100);
 
-            if (isAdmin)
-            {
-                var result =
-                    await BranchService.GetAllBranchesAsync(
-                        pageNumber: 1,
-                        pageSize: 100);
-
-                _branches = result.Items;
-                return;
-            }
-
-            var branchId =
-                await UserBranchService.GetBranchIdAsync();
-
-            if (!branchId.HasValue)
-            {
-                _branches = new List<BranchDto>();
-                return;
-            }
-
-            var branch =
-                await BranchService.GetBranchByIdAsync(
-                    branchId.Value);
-
-            _branches =
-                branch is null
-                    ? new List<BranchDto>()
-                    : new List<BranchDto> { branch };
+            _branches = result.Items;
         }
         catch (Exception ex)
         {
@@ -1047,26 +524,20 @@
         }
     }
 
-
-    // =====================================================
     // LOAD USERS
-    // =====================================================
-
     private async Task LoadUsersAsync()
     {
         try
         {
             _isLoading = true;
 
-            var result =
-                await UserService.GetAllAsync(
-                    pageNumber: 1,
-                    pageSize: 100);
+            var result = await UserService.GetAllAsync(
+                pageNumber: 1,
+                pageSize: 100);
 
             _users = result.Items;
 
             currentPage = 1;
-
             UpdatePagination();
         }
         catch (Exception ex)
@@ -1081,70 +552,54 @@
         }
     }
 
+    // SEARCH FILTER
+    private Task OnSearchChanged(string? value)
+    {
+        _searchText = value ?? string.Empty;
+        currentPage = 1;
+        UpdatePagination();
 
-    // =====================================================
+        return Task.CompletedTask;
+    }
+
     // ROLE FILTER
-    // =====================================================
-
     private Task OnRoleFilterChanged(string value)
     {
         _roleFilter = value;
-
         currentPage = 1;
-
         UpdatePagination();
 
         return Task.CompletedTask;
     }
 
-
-    // =====================================================
     // BRANCH FILTER
-    // =====================================================
-
     private Task OnBranchFilterChanged(Guid? value)
     {
         _branchFilter = value;
-
         currentPage = 1;
-
         UpdatePagination();
 
         return Task.CompletedTask;
     }
 
-
-    // =====================================================
     // STATUS FILTER
-    // =====================================================
-
     private Task OnStatusFilterChanged(bool? value)
     {
         _statusFilter = value;
-
         currentPage = 1;
-
         UpdatePagination();
 
         return Task.CompletedTask;
     }
 
-
-    // =====================================================
-    // PAGINATION
-    // =====================================================
-
+    // UPDATE PAGINATION
     private void UpdatePagination()
     {
-        totalRecords =
-            FilteredUsers.Count();
+        totalRecords = FilteredUsers.Count();
 
-        totalPages =
-            Math.Max(
-                1,
-                (int)Math.Ceiling(
-                    totalRecords /
-                    (double)pageSize));
+        totalPages = Math.Max(
+            1,
+            (int)Math.Ceiling(totalRecords / (double)pageSize));
 
         if (currentPage > totalPages)
         {
@@ -1152,40 +607,23 @@
         }
     }
 
-
     private Task PageChanged(int page)
     {
         currentPage = page;
-
         StateHasChanged();
 
         return Task.CompletedTask;
     }
 
-
-    // =====================================================
     // ROW NUMBER
-    // =====================================================
-
     private int GetRowNumber(UserDto user)
     {
-        var index =
-            PagedUsers
-                .ToList()
-                .FindIndex(
-                    x => x.Id == user.Id);
+        var index = PagedUsers.ToList().FindIndex(x => x.Id == user.Id);
 
-        return
-            ((currentPage - 1) * pageSize)
-            + index
-            + 1;
+        return ((currentPage - 1) * pageSize) + index + 1;
     }
 
-
-    // =====================================================
     // ROLE DISPLAY
-    // =====================================================
-
     private string GetRoleDisplayName(string? role)
     {
         return role switch
@@ -1197,7 +635,6 @@
             _ => "بەکارهێنەر"
         };
     }
-
 
     private Color GetRoleColor(string? role)
     {
@@ -1211,140 +648,91 @@
         };
     }
 
-
     private string GetRoleIcon(string? role)
     {
         return role switch
         {
-            "Admin" =>
-                Icons.Material.Filled.AdminPanelSettings,
-
-            "Manager" =>
-                Icons.Material.Filled.ManageAccounts,
-
-            "Accountant" =>
-                Icons.Material.Filled.AccountBalance,
-
-            "Cashier" =>
-                Icons.Material.Filled.PointOfSale,
-
-            _ =>
-                Icons.Material.Filled.Person
+            "Admin" => Icons.Material.Filled.AdminPanelSettings,
+            "Manager" => Icons.Material.Filled.ManageAccounts,
+            "Accountant" => Icons.Material.Filled.AccountBalance,
+            "Cashier" => Icons.Material.Filled.PointOfSale,
+            _ => Icons.Material.Filled.Person
         };
     }
-
 
     private string GetUserIcon(string? role)
     {
         return role switch
         {
-            "Admin" =>
-                Icons.Material.Filled.AdminPanelSettings,
-
-            "Manager" =>
-                Icons.Material.Filled.ManageAccounts,
-
-            "Accountant" =>
-                Icons.Material.Filled.AccountBalance,
-
-            "Cashier" =>
-                Icons.Material.Filled.PointOfSale,
-
-            _ =>
-                Icons.Material.Filled.Person
+            "Admin" => Icons.Material.Filled.AdminPanelSettings,
+            "Manager" => Icons.Material.Filled.ManageAccounts,
+            "Accountant" => Icons.Material.Filled.AccountBalance,
+            "Cashier" => Icons.Material.Filled.PointOfSale,
+            _ => Icons.Material.Filled.Person
         };
     }
 
-
-    // =====================================================
     // ADD USER
-    // =====================================================
-
     private async Task OpenAddUserDialog()
     {
-        var options =
-            new DialogOptions
-            {
-                MaxWidth = MaxWidth.Medium,
-                FullWidth = true,
-                CloseOnEscapeKey = true,
-                BackdropClick = false
-            };
+        var options = new DialogOptions
+        {
+            MaxWidth = MaxWidth.Medium,
+            FullWidth = true,
+            CloseOnEscapeKey = true,
+            BackdropClick = false
+        };
 
+        var dialog = await DialogService.ShowAsync<UserDialog>(
+            "زیادکردنی بەکارهێنەر",
+            options);
 
-        var dialog =
-            await DialogService.ShowAsync<UserDialog>(
-                "زیادکردنی بەکارهێنەر",
-                options);
+        var result = await dialog.Result;
 
-
-        var result =
-            await dialog.Result;
-
-
-        if (result is not null &&
-            !result.Canceled)
+        if (result is not null && !result.Canceled)
         {
             await LoadUsersAsync();
         }
     }
 
-
-    // =====================================================
     // EDIT USER
-    // =====================================================
-
-    private async Task OpenEditUserDialog(
-        UserDto user)
+    private async Task OpenEditUserDialog(UserDto user)
     {
-        var parameters =
-            new DialogParameters
-            {
-                ["User"] = user
-            };
+        var parameters = new DialogParameters
+        {
+            ["User"] = user
+        };
 
+        var options = new DialogOptions
+        {
+            MaxWidth = MaxWidth.Medium,
+            FullWidth = true,
+            CloseOnEscapeKey = true,
+            BackdropClick = false
+        };
 
-        var options =
-            new DialogOptions
-            {
-                MaxWidth = MaxWidth.Medium,
-                FullWidth = true,
-                CloseOnEscapeKey = true,
-                BackdropClick = false
-            };
+        var dialog = await DialogService.ShowAsync<UserDialog>(
+            "دەستکاریکردنی بەکارهێنەر",
+            parameters,
+            options);
 
+        var result = await dialog.Result;
 
-        var dialog =
-            await DialogService.ShowAsync<UserDialog>(
-                "دەستکاریکردنی بەکارهێنەر",
-                parameters,
-                options);
-
-
-        var result =
-            await dialog.Result;
-
-
-        if (result is not null &&
-            !result.Canceled)
+        if (result is not null && !result.Canceled)
         {
             await LoadUsersAsync();
         }
     }
 
-
-    // =====================================================
     // RESET PASSWORD
-    // =====================================================
-
     private async Task OpenResetPasswordDialog(UserDto user)
     {
         var parameters = new DialogParameters
-    {
-        { nameof(ResetUserPasswordDialog.UserId), user.Id },
-        { nameof(ResetUserPasswordDialog.UserName), user.UserName },
-        { nameof(ResetUserPasswordDialog.UserFullName), user.FullName }
-    };
+        {
+            { nameof(ResetUserPasswordDialog.UserId), user.Id },
+            { nameof(ResetUserPasswordDialog.UserName), user.UserName },
+            { nameof(ResetUserPasswordDialog.UserFullName), user.FullName }
+        };
 
         var options = new DialogOptions
         {
@@ -1367,45 +755,31 @@
         }
     }
 
-
-    // =====================================================
     // DELETE USER
-    // =====================================================
-
-    private async Task DeleteUserAsync(
-        UserDto user)
+    private async Task DeleteUserAsync(UserDto user)
     {
-        var confirmed =
-            await JS.InvokeAsync<bool>(
-                "confirm",
-                $"ئایا دڵنیایت لە سڕینەوەی «{user.FullName}»؟");
-
+        var confirmed = await JS.InvokeAsync<bool>(
+            "confirm",
+            $"ئایا دڵنیایت لە سڕینەوەی «{user.FullName}»؟");
 
         if (!confirmed)
             return;
-
 
         try
         {
             _isLoading = true;
 
-
-            await UserService.DeleteAsync(
-                user.Id);
-
+            await UserService.DeleteAsync(user.Id);
 
             Snackbar.Add(
                 "بەکارهێنەر بە سەرکەوتوویی سڕایەوە.",
                 Severity.Success);
 
-
             await LoadUsersAsync();
         }
         catch (Exception ex)
         {
-            Snackbar.Add(
-                ex.Message,
-                Severity.Error);
+            Snackbar.Add(ex.Message, Severity.Error);
         }
         finally
         {
@@ -1414,507 +788,434 @@
     }
 }
 
-
 <style>
 
-    /* =================================================
-       CONTAINER
-       ================================================= */
+    /* =========================================================
+           USERS - visual layer (prefix: us-)
+           Theme-aware: colors come from the MudBlazor palette.
+           ========================================================= */
 
-    .users-container {
+    /* ---------- Page ---------- */
+
+    .us-page,
+    .mud-container.us-page {
         width: 100%;
-        max-width: 1600px;
-        margin: 0 auto;
         padding: 20px;
-    }
-
-
-    /* =================================================
-       PAGE HEADER
-       ================================================= */
-
-    .users-page-header {
         display: flex;
-        align-items: center;
-        justify-content: space-between;
-
-        padding: 18px 20px;
-
-        border-radius: 14px;
-
+        flex-direction: column;
         gap: 16px;
     }
 
-
-    .users-title-section {
-        display: flex;
-        align-items: center;
-
-        gap: 12px;
-
-        min-width: 0;
+    .us-card {
+        border-radius: 16px;
+        background: var(--mud-palette-surface);
+        border-color: var(--mud-palette-lines-default);
     }
 
+    /* ---------- Header ---------- */
 
-    .users-title-section > div:last-child {
-        min-width: 0;
-    }
-
-
-    /* =================================================
-       TOOLBAR
-       ================================================= */
-
-    .users-toolbar {
+    .us-header {
         display: flex;
         align-items: center;
         justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        padding: 4px 2px 0;
+    }
 
-        gap: 12px;
+    .us-header-main {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        min-width: 0;
+    }
 
-        margin-top: 14px;
+    .us-header-avatar {
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        box-shadow: 0 10px 22px -8px color-mix(in srgb, var(--mud-palette-primary) 55%, transparent);
+    }
 
-        padding: 12px 14px;
+    .us-title {
+        font-weight: 800;
+        line-height: 1.3;
+    }
 
+    .us-header-action {
+        min-height: 44px;
+        border-radius: 12px;
+        font-weight: 700;
+        box-shadow: 0 10px 22px -10px color-mix(in srgb, var(--mud-palette-primary) 60%, transparent);
+    }
+
+    .us-refresh {
         border-radius: 12px;
     }
 
+    .us-page {
+        max-width: 1600px;
+        margin: 0 auto;
+    }
 
-    .users-toolbar-left {
+    /* ---------- Stat tiles ---------- */
+
+    .us-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 12px;
+    }
+
+    .us-stat {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 16px 18px;
+        border-radius: 16px;
+        background: var(--mud-palette-surface);
+        border: 1px solid var(--mud-palette-lines-default);
+        transition: box-shadow .2s ease, transform .2s ease, border-color .2s ease;
+    }
+
+        .us-stat:hover {
+            transform: translateY(-2px);
+            border-color: color-mix(in srgb, var(--mud-palette-primary) 35%, var(--mud-palette-lines-default));
+            box-shadow: 0 12px 24px -14px color-mix(in srgb, var(--mud-palette-dark) 40%, transparent);
+        }
+
+    .us-stat-icon {
+        width: 46px;
+        height: 46px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 14px;
+    }
+
+    .us-tone-primary {
+        color: var(--mud-palette-primary);
+        background: color-mix(in srgb, var(--mud-palette-primary) 13%, transparent);
+    }
+
+    .us-tone-success {
+        color: var(--mud-palette-success);
+        background: color-mix(in srgb, var(--mud-palette-success) 13%, transparent);
+    }
+
+    .us-tone-error {
+        color: var(--mud-palette-error);
+        background: color-mix(in srgb, var(--mud-palette-error) 13%, transparent);
+    }
+
+    .us-tone-info {
+        color: var(--mud-palette-info);
+        background: color-mix(in srgb, var(--mud-palette-info) 13%, transparent);
+    }
+
+    .us-tone-warning {
+        color: var(--mud-palette-warning);
+        background: color-mix(in srgb, var(--mud-palette-warning) 16%, transparent);
+    }
+
+    .us-stat-body {
+        min-width: 0;
+    }
+
+    .us-stat-label {
+        display: block;
+        color: var(--mud-palette-text-secondary);
+    }
+
+    .us-stat-value {
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.35;
+    }
+
+    /* ---------- Toolbar ---------- */
+
+    .us-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 12px;
+    }
+
+    .us-toolbar-main {
+        flex: 1;
+        min-width: 0;
         display: flex;
         align-items: center;
         flex-wrap: wrap;
-
-        gap: 8px;
-
-        min-width: 0;
+        gap: 10px;
     }
 
-
-    .users-search {
-        width: 360px;
-        max-width: 100%;
+    .us-search {
+        flex: 1 1 280px;
+        min-width: 220px;
     }
 
-
-    .users-filter {
-        width: 175px;
-        max-width: 100%;
+    .us-filter {
+        flex: 0 1 210px;
+        min-width: 160px;
     }
 
-
-    .users-total-chip {
-        margin-right: auto;
-        white-space: nowrap;
+    .us-toolbar .mud-input-control {
+        margin-top: 0;
     }
 
-
-    /* =================================================
-       USER SUMMARY
-       ================================================= */
-
-    .user-summary {
-        margin-top: 14px;
-
-        padding: 16px 18px;
-
+    .us-toolbar .mud-button-root {
         border-radius: 12px;
     }
 
+        .us-toolbar .mud-button-root:not(.mud-icon-button) {
+            min-height: 40px;
+        }
 
-    .summary-header {
-        display: flex;
-        align-items: center;
-
-        margin-bottom: 14px;
-    }
-
-
-    .summary-title {
-        display: flex;
-        align-items: center;
-
-        gap: 10px;
-    }
-
-
-    .summary-title-text {
+    .us-count {
         font-weight: 700;
-        letter-spacing: .3px;
     }
 
+    /* ---------- Table ---------- */
 
+    .us-table-card {
+        overflow: hidden;
+    }
 
-    .summary-grid {
-        display: grid;
-        grid-template-columns: repeat(5, minmax(0, 1fr));
-        gap: 10px;}
+    .us-table {
+        background: transparent;
+        box-shadow: none;
+    }
 
+        .us-table .mud-table-head .mud-table-cell {
+            white-space: nowrap;
+            font-size: .78rem;
+            font-weight: 700;
+            color: var(--mud-palette-text-secondary);
+            background: color-mix(in srgb, var(--mud-palette-text-primary) 4%, var(--mud-palette-surface));
+            border-bottom: 1px solid var(--mud-palette-lines-default);
+            padding: 12px 14px;
+        }
 
-    .summary-item {
+        .us-table .mud-table-body .mud-table-cell {
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--mud-palette-table-lines);
+            vertical-align: middle;
+        }
+
+        .us-table .mud-table-body .mud-table-row:last-child .mud-table-cell {
+            border-bottom: none;
+        }
+
+    .us-col-number {
+        width: 56px;
+    }
+
+    .us-col-actions {
+        width: 120px;
+    }
+
+    .us-row-number {
+        color: var(--mud-palette-text-secondary);
+        font-weight: 600;
+    }
+
+    .us-actions-cell {
+        white-space: nowrap;
+    }
+
+        .us-actions-cell .mud-button-root,
+        .us-actions-cell .mud-icon-button {
+            border-radius: 10px;
+        }
+
+        .us-actions-cell .mud-tooltip-root + .mud-tooltip-root {
+            margin-inline-start: 6px;
+        }
+
+    .us-cell-flex {
         display: flex;
         align-items: center;
-
         gap: 10px;
+        min-width: 0;
+    }
 
-        min-height: 72px;
-
-        padding: 10px 12px;
-
-        border: 1px solid rgba(0, 0, 0, .07);
-
+    .us-mini-avatar {
+        width: 34px;
+        height: 34px;
         border-radius: 10px;
-
-        transition:
-            transform .15s ease,
-            box-shadow .15s ease;
+        flex-shrink: 0;
     }
 
-
-    .summary-item:hover {
-        transform: translateY(-1px);
-
-        box-shadow:
-            0 4px 12px rgba(0, 0, 0, .05);
-    }
-
-
-    .summary-content {
-        min-width: 0;
-    }
-
-
-    .summary-number {
+    .us-name {
         font-weight: 700;
-
-        line-height: 1.2;
+        line-height: 1.4;
     }
 
-
-    /* =================================================
-       TABLE
-       ================================================= */
-
-    .users-table-container {
-        margin-top: 14px;
-
-        border-radius: 12px;
-
-        overflow: hidden;
-    }
-
-
-    .users-table {
-        width: 100%;
-    }
-
-
-    .users-table .mud-table-head {
-        background:
-            rgba(108, 63, 212, .035);
-    }
-
-
-    .users-table .mud-table-head .mud-table-cell {
-        font-weight: 700;
-
-        white-space: nowrap;
-
-        padding-top: 12px;
-        padding-bottom: 12px;
-    }
-
-
-    .users-table .mud-table-cell {
-        padding-top: 10px;
-        padding-bottom: 10px;
-    }
-
-
-    .col-number {
-        width: 55px;
-
-        text-align: center;
-    }
-
-
-    .col-actions {
-        width: 145px;
-
-        text-align: center;
-    }
-
-
-    .row-number {
-        text-align: center;
-
-        font-weight: 600;
-
-        color:
-            var(--mud-palette-text-secondary);
-    }
-
-
-    /* =================================================
-       USER INFO
-       ================================================= */
-
-    .user-info {
+    .us-name-wrap {
         display: flex;
-        align-items: center;
-
-        gap: 9px;
-
-        min-width: 190px;
-    }
-
-
-    .user-name-wrapper {
-        min-width: 0;
-    }
-
-
-    .user-full-name {
-        font-weight: 600;
-
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-
-
-    .user-phone-small {
-        display: block;
-
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-
-
-    .username-text {
-        direction: ltr;
-
-        text-align: right;
-
-        font-weight: 500;
-    }
-
-
-    .branch-info {
-        display: flex;
-        align-items: center;
-
-        gap: 6px;
-
-        white-space: nowrap;
-    }
-
-
-    /* =================================================
-       ACTIONS
-       ================================================= */
-
-    .actions-cell {
-        white-space: nowrap;
-
-        text-align: center;
-    }
-
-
-    .actions-cell .mud-icon-button {
-        margin: 0 2px;
-    }
-
-
-    /* =================================================
-       SKELETON
-       ================================================= */
-
-    .user-skeleton {
-        display: flex;
-        align-items: center;
-
-        gap: 9px;
-    }
-
-
-    /* =================================================
-       EMPTY STATE
-       ================================================= */
-
-    .users-empty {
-        display: flex;
-
         flex-direction: column;
+        min-width: 0;
+    }
 
+    .us-desc {
+        max-width: 280px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .us-mono {
+        font-family: Consolas, "Cascadia Mono", monospace;
+        font-size: .83rem;
+        color: var(--mud-palette-text-secondary);
+        white-space: nowrap;
+    }
+
+    .us-amount {
+        display: inline-block;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+        .us-amount.us-in,
+        .us-amount.us-out {
+            padding: 2px 10px;
+            border-radius: 8px;
+        }
+
+    .us-in {
+        color: var(--mud-palette-success);
+    }
+
+    .us-out {
+        color: var(--mud-palette-error);
+    }
+
+    .us-amount.us-in {
+        background: color-mix(in srgb, var(--mud-palette-success) 11%, transparent);
+    }
+
+    .us-amount.us-out {
+        background: color-mix(in srgb, var(--mud-palette-error) 11%, transparent);
+    }
+
+    .us-note {
+        max-width: 260px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .us-currency-code {
+        margin-inline-start: 4px;
+        font-size: .75rem;
+        font-weight: 700;
+        color: var(--mud-palette-text-secondary);
+    }
+
+    .us-empty {
+        display: flex;
+        flex-direction: column;
         align-items: center;
-        justify-content: center;
-
-        padding: 55px 20px;
-
+        gap: 4px;
+        padding: 44px 16px;
         text-align: center;
     }
 
+        .us-empty .mud-avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 20px;
+            margin-bottom: 8px;
+        }
 
-    /* =================================================
-       PAGINATION
-       ================================================= */
+    .us-tone-neutral {
+        color: var(--mud-palette-text-secondary);
+        background: color-mix(in srgb, var(--mud-palette-text-primary) 8%, transparent);
+    }
 
-    .products-pagination {
+    .us-sub {
+        display: block;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.3;
+    }
+
+    .us-branch {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .us-actions-cell .mud-icon-button + .mud-icon-button,
+    .us-actions-cell .mud-tooltip-root + .mud-tooltip-root {
+        margin-inline-start: 6px;
+    }
+
+    /* ---------- Pagination ---------- */
+
+    .us-pagination {
         display: flex;
         align-items: center;
         justify-content: center;
-
-        padding: 12px 0;
-
-        margin-top: 12px;
-
-        direction: ltr;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 10px 14px;
+        border-radius: 16px;
+        border: 1px solid var(--mud-palette-lines-default);
+        background: var(--mud-palette-surface);
     }
 
-
-    /* =================================================
-       RESPONSIVE - 1200
-       ================================================= */
-
-    @@media (max-width: 1200px) {
-
-        .summary-grid {
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-        }
-
-        .users-search {
-            width: 300px;
-        }
-
-    }
-
-
-    /* =================================================
-       RESPONSIVE - 1000
-       ================================================= */
-
-    @@media (max-width: 1000px) {
-
-        .users-container {
-            padding: 16px;
-        }
-
-        .users-filter {
-            width: 170px;
-        }
-
-    }
-
-
-    /* =================================================
-       RESPONSIVE - 900
-       ================================================= */
+    /* ---------- Responsive ---------- */
 
     @@media (max-width: 900px) {
-
-        .users-page-header {
-            align-items: flex-start;
-        }
-
-
-        .users-toolbar {
+        .us-toolbar {
             align-items: stretch;
-
-            flex-direction: column;
         }
 
+        .us-toolbar-main {
+            flex-direction: column;
+            align-items: stretch;
+        }
 
-        .users-toolbar-left {
+        .us-search, .us-filter {
+            flex: 1 1 auto;
             width: 100%;
         }
 
-
-        .users-total-chip {
-            margin-right: 0;
+        .us-count {
+            align-self: flex-start;
         }
-
     }
 
-
-    /* =================================================
-       RESPONSIVE - 700
-       ================================================= */
-
     @@media (max-width: 700px) {
-
-        .users-container {
+        .us-page, .mud-container.us-page {
             padding: 12px;
         }
 
-
-        .users-page-header {
-            flex-direction: column;
-
+        .us-header {
             align-items: stretch;
         }
 
-
-        .users-page-header .mud-button {
+        .us-header-main {
             width: 100%;
         }
 
-
-        .users-search {
+        .us-header-action {
             width: 100%;
         }
 
-
-        .users-filter {
-            width: 100%;
-        }
-
-
-        .users-toolbar-left {
-            flex-direction: column;
-
-            align-items: stretch;
-        }
-
-
-        .summary-grid {
+        .us-stats {
             grid-template-columns: 1fr;
         }
 
-    }
-
-
-    /* =================================================
-       RESPONSIVE - 450
-       ================================================= */
-
-    @@media (max-width: 450px) {
-
-        .users-container {
-            padding: 8px;
-        }
-
-
-        .users-page-header {
+        .us-stat {
             padding: 14px;
         }
-
-
-        .user-summary {
-            padding: 12px;
-        }
-
-
-        .summary-item {
-            min-height: 64px;
-        }
-
-
-        .users-table .mud-table-cell {
-            padding: 8px;
-        }
-
     }
 
 </style>

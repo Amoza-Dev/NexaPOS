@@ -6,6 +6,7 @@ using NexaPOS.Domain.Entities;
 using NexaPOS.Domain.Entities.CashBoxEntities;
 using NexaPOS.Domain.Enums;
 using NexaPOS.Infrastructure.Persistence;
+using System.Data;
 
 namespace NexaPOS.Infrastructure.Services;
 
@@ -78,6 +79,138 @@ public class CashBoxOutInService : ICashBoxOutInService
             .ToListAsync(cancellationToken);
     }
 
+
+    public async Task<(
+        List<CashBoxOutInDto> Items,
+        int TotalCount,
+        decimal TotalCashIn,
+        decimal TotalCashOut
+    )> GetPagedAsync(
+        DateOnly? startDate = null,
+        DateOnly? endDate = null,
+        Guid? cashBoxId = null,
+        CashBoxTransactionType? type = null,
+        string? searchText = null,
+        int page = 1,
+        int pageSize = 10,
+        CancellationToken cancellationToken = default)
+    {
+        await _currentBranchContext.InitializeAsync();
+
+        await using var context =
+            await _contextFactory.CreateDbContextAsync(cancellationToken);
+
+        var query = context.CashBoxesOutIn
+            .AsNoTracking()
+            .Where(x =>
+                !x.IsDeleted &&
+                !x.CashBox.IsDeleted);
+
+        // BRANCH FILTER
+        var branchId = _currentBranchContext.BranchId;
+
+        if (branchId.HasValue)
+        {
+            query = query.Where(x =>
+                x.CashBox.BranchId == branchId.Value);
+        }
+
+        // DATE FILTER
+        if (startDate.HasValue)
+        {
+            query = query.Where(x =>
+                x.TransactionDate >= startDate.Value);
+        }
+
+        if (endDate.HasValue)
+        {
+            query = query.Where(x =>
+                x.TransactionDate <= endDate.Value);
+        }
+
+        // CASHBOX FILTER
+        if (cashBoxId.HasValue)
+        {
+            query = query.Where(x =>
+                x.CashBoxId == cashBoxId.Value);
+        }
+
+        // TYPE FILTER
+        if (type.HasValue)
+        {
+            query = query.Where(x =>
+                x.Type == type.Value);
+        }
+
+        // SEARCH FILTER
+        if (!string.IsNullOrWhiteSpace(searchText))
+        {
+            var search = searchText.Trim();
+
+            query = query.Where(x =>
+                x.TransactionNumber.Contains(search) ||
+                (x.Note != null && x.Note.Contains(search)) ||
+                x.CashBox.Name.Contains(search));
+        }
+
+        // TOTAL COUNT
+        var totalCount = await query.CountAsync(cancellationToken);
+
+        // TOTAL CASH IN / CASH OUT
+        var totals = await query
+            .GroupBy(x => 1)
+            .Select(g => new
+            {
+                TotalCashIn = g
+                    .Where(x => x.Type == CashBoxTransactionType.CashIn)
+                    .Sum(x => (decimal?)x.Amount) ?? 0m,
+
+                TotalCashOut = g
+                    .Where(x => x.Type == CashBoxTransactionType.CashOut)
+                    .Sum(x => (decimal?)x.Amount) ?? 0m
+            })
+            .FirstOrDefaultAsync(cancellationToken);
+
+        // PAGINATION VALIDATION
+        page = Math.Max(1, page);
+        pageSize = Math.Clamp(pageSize, 1, 100);
+
+        // LOAD CURRENT PAGE
+        var items = await query
+            .OrderByDescending(x => x.TransactionDate)
+            .ThenByDescending(x => x.CreatedAt)
+            .ThenByDescending(x => x.Id)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(x => new CashBoxOutInDto
+            {
+                Id = x.Id,
+                CashBoxId = x.CashBoxId,
+                CashBoxName = x.CashBox.Name,
+                Type = x.Type,
+                TransactionNumber = x.TransactionNumber,
+                Amount = x.Amount,
+                TransactionDate = x.TransactionDate,
+                Note = x.Note,
+                CreatedAt = x.CreatedAt,
+                CreatedByName = context.Users
+                    .Where(u =>
+                        x.CreatedBy != null &&
+                        u.Id.ToString() == x.CreatedBy)
+                    .Select(u => u.UserName)
+                    .FirstOrDefault()
+            })
+            .ToListAsync(cancellationToken);
+
+        return (
+            items,
+            totalCount,
+            totals?.TotalCashIn ?? 0m,
+            totals?.TotalCashOut ?? 0m
+        );
+    }
+
+
     // =========================================================
     // GET BY ID
     // =========================================================
@@ -135,6 +268,7 @@ public class CashBoxOutInService : ICashBoxOutInService
     // CREATE
     // =========================================================
 
+
     public async Task<CashBoxOutInDto> CreateAsync(
         CreateCashBoxOutInDto dto,
         CancellationToken cancellationToken = default)
@@ -181,84 +315,100 @@ public class CashBoxOutInService : ICashBoxOutInService
                 "خەزێنەکە چالاک نییە.");
         }
 
-        // GENERATE TRANSACTION NUMBER
-
-        // GENERATE TRANSACTION NUMBER
-
-        var invoiceNumber =
-            await _numberingService.GetNextCodeAsync(
-                cashBox.BranchId,
-                dto.Type == CashBoxTransactionType.CashIn
-                    ? NumberingType.CashBoxIn
-                    : NumberingType.CashBoxOut,
-                cancellationToken);
-
-        var transactionNumber =
-            await _numberingService.GetNextCodeAsync(
-                cashBox.BranchId,
-                NumberingType.CashBoxTransaction,
-                cancellationToken);
-
-        // CREATE CASHBOX OUT IN
-
-        var outIn = new CashBoxOutIn
-        {
-            Id = Guid.NewGuid(),
-            CashBoxId = cashBox.Id,
-            Type = dto.Type,
-            TransactionNumber = invoiceNumber,
-            Amount = dto.Amount,
-            TransactionDate = dto.TransactionDate,
-            Note = dto.Note?.Trim()
-        };
-
-        // CREATE MATCHING CASHBOX TRANSACTION
-
-        var cashBoxTransaction = new CashBoxTransaction
-        {
-            Id = Guid.NewGuid(),
-            CashBoxId = cashBox.Id,
-            TransactionType = dto.Type,
-            TransactionNumber = transactionNumber,
-            InvoiceNumber = invoiceNumber,
-            Amount = dto.Amount,
-            TransactionDate =
-                dto.TransactionDate.ToDateTime(TimeOnly.MinValue),
-            Description = dto.Type == CashBoxTransactionType.CashIn
-                ? "پارەدانەوە بۆ خەزێنە"
-                : "پارەدەرهێنان لە خەزێنە",
-            Note = dto.Note?.Trim()
-        };
-
-        // SAVE BOTH ATOMICALLY
-
         await using var dbTransaction =
             await context.Database.BeginTransactionAsync(
+                IsolationLevel.Serializable,
                 cancellationToken);
 
         try
         {
+            // CHECK CASHBOX BALANCE BEFORE CASH OUT
+
+            if (dto.Type == CashBoxTransactionType.CashOut)
+            {
+                var currentBalance = await GetCashBoxBalanceAsync(
+                    context,
+                    cashBox.Id,
+                    cancellationToken);
+
+                if (dto.Amount > currentBalance)
+                {
+                    throw new InvalidOperationException(
+                        $"باڵانسی خەزێنە بەس نییە. " +
+                        $"باڵانسی ئێستا: {currentBalance:N2}");
+                }
+            }
+
+            // GENERATE TRANSACTION NUMBERS
+
+            var invoiceNumber =
+                await _numberingService.GetNextCodeAsync(
+                    cashBox.BranchId,
+                    dto.Type == CashBoxTransactionType.CashIn
+                        ? NumberingType.CashBoxIn
+                        : NumberingType.CashBoxOut,
+                    cancellationToken);
+
+            var transactionNumber =
+                await _numberingService.GetNextCodeAsync(
+                    cashBox.BranchId,
+                    NumberingType.CashBoxTransaction,
+                    cancellationToken);
+
+            // CREATE CASHBOX OUT IN
+
+            var outIn = new CashBoxOutIn
+            {
+                Id = Guid.NewGuid(),
+                CashBoxId = cashBox.Id,
+                Type = dto.Type,
+                TransactionNumber = invoiceNumber,
+                Amount = dto.Amount,
+                TransactionDate = dto.TransactionDate,
+                Note = dto.Note?.Trim()
+            };
+
+            // CREATE MATCHING CASHBOX TRANSACTION
+
+            var cashBoxTransaction = new CashBoxTransaction
+            {
+                Id = Guid.NewGuid(),
+                CashBoxId = cashBox.Id,
+                TransactionType = dto.Type,
+                TransactionNumber = transactionNumber,
+                InvoiceNumber = invoiceNumber,
+                Amount = dto.Amount,
+                TransactionDate =
+                    dto.TransactionDate.ToDateTime(TimeOnly.MinValue),
+                Description = dto.Type == CashBoxTransactionType.CashIn
+                    ? "پارەدانەوە بۆ خەزێنە"
+                    : "پارەدەرهێنان لە خەزێنە",
+                Note = dto.Note?.Trim()
+            };
+
             context.CashBoxesOutIn.Add(outIn);
             context.CashBoxesTransactions.Add(cashBoxTransaction);
 
             await context.SaveChangesAsync(cancellationToken);
 
             await dbTransaction.CommitAsync(cancellationToken);
+
+            outIn.CashBox = cashBox;
+
+            return MapToDto(outIn);
         }
         catch
         {
             await dbTransaction.RollbackAsync(cancellationToken);
             throw;
         }
-
-        outIn.CashBox = cashBox;
-
-        return MapToDto(outIn);
     }
+
 
     // =========================================================
     // UPDATE
     // =========================================================
+
 
     public async Task<CashBoxOutInDto> UpdateAsync(
         UpdateCashBoxOutInDto dto,
@@ -307,7 +457,7 @@ public class CashBoxOutInService : ICashBoxOutInService
                 "مامەڵەکە نەدۆزرایەوە یان دەستگەیشتنت پێی نییە.");
         }
 
-        // FIND MATCHING TRANSACTION BY SAME NUMBER
+        // FIND MATCHING TRANSACTION
 
         var cashBoxTransaction =
             await context.CashBoxesTransactions
@@ -320,10 +470,9 @@ public class CashBoxOutInService : ICashBoxOutInService
         if (cashBoxTransaction is null)
         {
             throw new InvalidOperationException(
-                "مامەڵەی هاوتا لە CashBoxTransaction نەدۆزرایەوە. نوێکردنەوە ڕەتکرایەوە بۆ پاراستنی هاوسەنگی داتا.");
+                "مامەڵەی هاوتا لە CashBoxTransaction نەدۆزرایەوە. " +
+                "نوێکردنەوە ڕەتکرایەوە بۆ پاراستنی هاوسەنگی داتا.");
         }
-
-        // ONLY CASH IN / CASH OUT CAN BE UPDATED HERE
 
         if (cashBoxTransaction.TransactionType is not
             (CashBoxTransactionType.CashIn or
@@ -380,10 +529,38 @@ public class CashBoxOutInService : ICashBoxOutInService
 
         await using var dbTransaction =
             await context.Database.BeginTransactionAsync(
+                IsolationLevel.Serializable,
                 cancellationToken);
 
         try
         {
+            // CHECK TARGET CASHBOX BALANCE
+
+            if (dto.Type == CashBoxTransactionType.CashOut)
+            {
+                var targetBalance = await GetCashBoxBalanceAsync(
+                    context,
+                    targetCashBox.Id,
+                    cancellationToken);
+
+                // REMOVE OLD TRANSACTION EFFECT IF SAME CASHBOX
+
+                if (targetCashBox.Id == outIn.CashBoxId)
+                {
+                    targetBalance -= GetSignedAmount(
+                        cashBoxTransaction.TransactionType,
+                        cashBoxTransaction.Amount);
+                }
+
+                if (dto.Amount > targetBalance)
+                {
+                    throw new InvalidOperationException(
+                        $"باڵانسی خەزێنە بەس نییە. " +
+                        $"باڵانسی بەردەست دوای لابردنی کاریگەری مامەڵەی کۆن: " +
+                        $"{targetBalance:N2}");
+                }
+            }
+
             // UPDATE OUT IN
 
             outIn.CashBoxId = targetCashBox.Id;
@@ -420,6 +597,7 @@ public class CashBoxOutInService : ICashBoxOutInService
 
         return MapToDto(outIn);
     }
+
 
     // =========================================================
     // DELETE
@@ -563,4 +741,50 @@ public class CashBoxOutInService : ICashBoxOutInService
             CreatedAt = transaction.CreatedAt
         };
     }
+
+
+    private static async Task<decimal> GetCashBoxBalanceAsync(
+        ApplicationDbContext context,
+        Guid cashBoxId,
+        CancellationToken cancellationToken)
+    {
+        var transactions = await context.CashBoxesTransactions
+            .AsNoTracking()
+            .Where(x =>
+                x.CashBoxId == cashBoxId &&
+                !x.IsDeleted)
+            .Select(x => new
+            {
+                x.TransactionType,
+                x.Amount
+            })
+            .ToListAsync(cancellationToken);
+
+        return transactions.Sum(x =>
+            GetSignedAmount(x.TransactionType, x.Amount));
+    }
+
+    private static decimal GetSignedAmount(
+        CashBoxTransactionType type,
+        decimal amount)
+    {
+        return type switch
+        {
+            CashBoxTransactionType.OpeningBalance => amount,
+            CashBoxTransactionType.CashIn => amount,
+            CashBoxTransactionType.Sales => amount,
+            CashBoxTransactionType.TransferIn => amount,
+            CashBoxTransactionType.CustomerPayment => amount,
+
+            CashBoxTransactionType.CashOut => -amount,
+            CashBoxTransactionType.PurchasePayment => -amount,
+            CashBoxTransactionType.Expense => -amount,
+            CashBoxTransactionType.TransferOut => -amount,
+            CashBoxTransactionType.CustomerRefund => -amount,
+
+            _ => throw new InvalidOperationException(
+                "جۆری مامەڵەی خەزێنە ناسراو نییە.")
+        };
+    }
+
 }

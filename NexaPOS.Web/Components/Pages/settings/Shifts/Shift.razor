@@ -5,7 +5,7 @@
 @using NexaPOS.Application.DTOs.Shifts
 @using NexaPOS.Application.Interfaces
 @using NexaPOS.Web.Components.Pages.settings.Shifts.Dialogs
- 
+
 @attribute [Authorize]
 @layout MainLayout
 
@@ -15,20 +15,17 @@
 <MudRTLProvider RightToLeft="true">
 
     <MudContainer MaxWidth="MaxWidth.ExtraExtraLarge"
-                  Class="shift-page">
+                  Class="sh-page">
 
-        <!-- ============================================= -->
-        <!-- PAGE HEADER                                   -->
-        <!-- ============================================= -->
+        @* PAGE HEADER *@
 
-        <MudPaper Class="shift-page-header"
-                  Elevation="0"
-                  Outlined="true">
+        <div class="sh-header">
 
-            <div class="shift-title-section">
+            <div class="sh-header-main">
 
                 <MudAvatar Color="Color.Primary"
-                           Size="Size.Large">
+                           Size="Size.Large"
+                           Class="sh-header-avatar">
 
                     <MudIcon Icon="@Icons.Material.Filled.Schedule"
                              Size="Size.Medium" />
@@ -38,7 +35,7 @@
                 <div>
 
                     <MudText Typo="Typo.h5"
-                             Class="font-weight-bold">
+                             Class="sh-title">
 
                         شەفتەکان
 
@@ -55,46 +52,40 @@
 
             </div>
 
-
             <MudButton Color="Color.Primary"
                        Variant="Variant.Filled"
                        Size="Size.Medium"
                        StartIcon="@Icons.Material.Filled.Add"
+                       Class="sh-header-action"
                        OnClick="OpenAddShiftDialog">
 
                 زیادکردنی شەفت
 
             </MudButton>
 
-        </MudPaper>
+        </div>
 
-
-        <!-- ============================================= -->
-        <!-- ALERT                                         -->
-        <!-- ============================================= -->
+        @* ALERT *@
         @if (!string.IsNullOrWhiteSpace(_alertMessage))
         {
             <MudAlert Severity="@_alertSeverity"
                       Variant="Variant.Outlined"
                       ShowCloseIcon="true"
                       CloseIconClicked="ClearAlert"
-                      Class="mt-4">
+                      Class="sh-alert">
 
                 @_alertMessage
 
             </MudAlert>
         }
 
+        @* SEARCH / TOOLBAR *@
 
-        <!-- ============================================= -->
-        <!-- SEARCH / TOOLBAR                              -->
-        <!-- ============================================= -->
-
-        <MudPaper Class="shift-toolbar mt-4"
+        <MudPaper Class="sh-card sh-toolbar"
                   Elevation="0"
                   Outlined="true">
 
-            <div class="shift-search">
+            <div class="sh-toolbar-main">
 
                 <MudTextField @bind-Value="searchText"
                               Label="گەڕان"
@@ -106,16 +97,18 @@
                               Immediate="true"
                               DebounceInterval="300"
                               @bind-Value:after="OnSearchChanged"
-                              Clearable="true" />
+                              Clearable="true"
+                              Class="sh-search" />
 
             </div>
 
-            <div class="shift-summary">
+            <div class="sh-summary">
 
                 <MudChip T="string"
-                         Size="Size.Medium"
+                         Size="Size.Small"
                          Variant="Variant.Outlined"
-                         Color="Color.Primary">
+                         Color="Color.Primary"
+                         Class="sh-count">
 
                     @totalRecords شەفت
 
@@ -125,12 +118,9 @@
 
         </MudPaper>
 
+        @* TABLE *@
 
-        <!-- ============================================= -->
-        <!-- TABLE                                         -->
-        <!-- ============================================= -->
-
-        <MudPaper Class="shift-table-container mt-4"
+        <MudPaper Class="sh-card sh-table-card"
                   Elevation="0"
                   Outlined="true">
 
@@ -140,11 +130,10 @@
                       Elevation="0"
                       Breakpoint="Breakpoint.Sm"
                       Loading="@_isLoading"
-                      Dense="true">
+                      Dense="true"
+                      Class="sh-table">
 
-                <!-- ========================= -->
-                <!-- HEADER -->
-                <!-- ========================= -->
+                @* HEADER *@
 
                 <HeaderContent>
 
@@ -174,10 +163,7 @@
 
                 </HeaderContent>
 
-
-                <!-- ========================= -->
-                <!-- LOADING -->
-                <!-- ========================= -->
+                @* LOADING *@
 
                 <LoadingContent>
 
@@ -207,14 +193,11 @@
 
                 </LoadingContent>
 
-
-                <!-- ========================= -->
-                <!-- ROW -->
-                <!-- ========================= -->
+                @* ROW *@
 
                 <RowTemplate>
 
-                    <!-- NUMBER -->
+                    @* NUMBER *@
 
                     <MudTd DataLabel="#" Style="text-align:center;">
                         <MudText Typo="Typo.body2" Color="Color.Secondary">
@@ -222,12 +205,12 @@
                         </MudText>
                     </MudTd>
 
-
-                    <!-- NAME -->
+                    @* NAME *@
 
                     <MudTd DataLabel="ناوی شەفت">
-                        <div class="shift-name">
-                            <MudAvatar Color="Color.Primary" Size="Size.Small">
+                        <div class="sh-cell-flex">
+                            <MudAvatar Color="Color.Primary" Size="Size.Small"
+                                       Class="sh-mini-avatar">
                                 <MudIcon Icon="@Icons.Material.Filled.Schedule" Size="Size.Small" />
                             </MudAvatar>
                             <div>
@@ -238,24 +221,22 @@
                         </div>
                     </MudTd>
 
-
-                    <!-- TIME RANGE -->
+                    @* TIME RANGE *@
 
                     <MudTd DataLabel="کات">
-                        <div class="shift-time">
+                        <div class="sh-time">
                             <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Color="Color.Info">
                                 @context.StartTime.ToString("HH:mm") — @context.EndTime.ToString("HH:mm")
                             </MudChip>
                         </div>
                     </MudTd>
 
-
-                    <!-- MANAGER -->
+                    @* MANAGER *@
 
                     <MudTd DataLabel="بەڕێوەبەر">
                         @if (!string.IsNullOrWhiteSpace(context.ManagerName))
                         {
-                            <div class="shift-manager">
+                            <div class="sh-manager">
                                 <MudIcon Icon="@Icons.Material.Filled.Person" Size="Size.Small" Color="Color.Secondary" />
                                 <MudText Typo="Typo.body2">
                                     @context.ManagerName
@@ -268,8 +249,7 @@
                         }
                     </MudTd>
 
-
-                    <!-- BRANCH -->
+                    @* BRANCH *@
 
                     <MudTd DataLabel="لق">
                         @if (!string.IsNullOrWhiteSpace(context.BranchName))
@@ -288,11 +268,10 @@
                         }
                     </MudTd>
 
-
-                    <!-- ACTIONS -->
+                    @* ACTIONS *@
 
                     <MudTd DataLabel="کردارەکان">
-                        <div class="shift-actions">
+                        <div class="sh-row-actions">
                             <MudIconButton Icon="@Icons.Material.Filled.Edit"
                                            Color="Color.Primary"
                                            Size="Size.Small"
@@ -311,13 +290,10 @@
 
                 </RowTemplate>
 
-
-                <!-- ========================= -->
-                <!-- EMPTY -->
-                <!-- ========================= -->
+                @* EMPTY *@
 
                 <NoRecordsContent>
-                    <div class="shift-empty">
+                    <div class="sh-empty">
                         <MudAvatar Color="Color.Default" Size="Size.Large">
                             <MudIcon Icon="@Icons.Material.Filled.Schedule" Size="Size.Medium" />
                         </MudAvatar>
@@ -334,13 +310,10 @@
 
         </MudPaper>
 
-
-        <!-- ============================================= -->
-        <!-- PAGINATION                                    -->
-        <!-- ============================================= -->
+        @* PAGINATION *@
         @if (totalRecords > 0)
         {
-            <div class="shift-pagination">
+            <div class="sh-pagination">
                 <MudPagination Color="Color.Primary"
                                Count="@totalPages"
                                Selected="@currentPage"
@@ -356,138 +329,370 @@
 
 <style>
 
-    .shift-page {
-        padding-top: 20px;
-        padding-bottom: 24px;
+    /* =========================================================
+           SHIFTS - visual layer (prefix: sh-)
+           Theme-aware: colors come from the MudBlazor palette.
+           ========================================================= */
+
+    /* ---------- Page ---------- */
+
+    .sh-page,
+    .mud-container.sh-page {
+        width: 100%;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
     }
 
-    .shift-page-header {
+    .sh-card {
+        border-radius: 16px;
+        background: var(--mud-palette-surface);
+        border-color: var(--mud-palette-lines-default);
+    }
+
+    /* ---------- Header ---------- */
+
+    .sh-header {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 20px;
-        padding: 18px 20px;
-        border-radius: 14px;
-        direction: rtl;
+        gap: 16px;
+        flex-wrap: wrap;
+        padding: 4px 2px 0;
     }
 
-    .shift-title-section {
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        direction: rtl;
-    }
-
-    .shift-page-header .mud-button-root {
-        min-height: 40px;
-        border-radius: 9px;
-    }
-
-    .shift-toolbar {
+    .sh-header-main {
         display: flex;
         align-items: center;
         gap: 16px;
-        padding: 12px;
+        min-width: 0;
+    }
+
+    .sh-header-avatar {
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        box-shadow: 0 10px 22px -8px color-mix(in srgb, var(--mud-palette-primary) 55%, transparent);
+    }
+
+    .sh-title {
+        font-weight: 800;
+        line-height: 1.3;
+    }
+
+    .sh-header-action {
+        min-height: 44px;
         border-radius: 12px;
-        direction: rtl;
+        font-weight: 700;
+        box-shadow: 0 10px 22px -10px color-mix(in srgb, var(--mud-palette-primary) 60%, transparent);
     }
 
-    .shift-search {
-        width: 360px;
-        max-width: 100%;
+    .sh-refresh {
+        border-radius: 12px;
     }
 
-    .shift-summary {
-        flex-shrink: 0;
-        margin-right: auto;
+    .sh-page {
+        max-width: 1600px;
+        margin: 0 auto;
     }
 
-        .shift-summary .mud-chip {
-            font-size: 14px;
-            font-weight: 600;
-            min-height: 36px;
-            padding: 0 14px;
+    /* ---------- Toolbar ---------- */
+
+    .sh-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 12px;
+    }
+
+    .sh-toolbar-main {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .sh-search {
+        flex: 1 1 280px;
+        min-width: 220px;
+    }
+
+    .sh-filter {
+        flex: 0 1 210px;
+        min-width: 160px;
+    }
+
+    .sh-toolbar .mud-input-control {
+        margin-top: 0;
+    }
+
+    .sh-toolbar .mud-button-root {
+        border-radius: 12px;
+    }
+
+        .sh-toolbar .mud-button-root:not(.mud-icon-button) {
+            min-height: 40px;
         }
 
-    .shift-table-container {
-        overflow: hidden;
-        border-radius: 14px;
+    .sh-count {
+        font-weight: 700;
     }
 
-    .shift-name {
+    /* ---------- Table ---------- */
+
+    .sh-table-card {
+        overflow: hidden;
+    }
+
+    .sh-table {
+        background: transparent;
+        box-shadow: none;
+    }
+
+        .sh-table .mud-table-head .mud-table-cell {
+            white-space: nowrap;
+            font-size: .78rem;
+            font-weight: 700;
+            color: var(--mud-palette-text-secondary);
+            background: color-mix(in srgb, var(--mud-palette-text-primary) 4%, var(--mud-palette-surface));
+            border-bottom: 1px solid var(--mud-palette-lines-default);
+            padding: 12px 14px;
+        }
+
+        .sh-table .mud-table-body .mud-table-cell {
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--mud-palette-table-lines);
+            vertical-align: middle;
+        }
+
+        .sh-table .mud-table-body .mud-table-row:last-child .mud-table-cell {
+            border-bottom: none;
+        }
+
+    .sh-col-number {
+        width: 56px;
+    }
+
+    .sh-col-actions {
+        width: 120px;
+    }
+
+    .sh-row-number {
+        color: var(--mud-palette-text-secondary);
+        font-weight: 600;
+    }
+
+    .sh-actions-cell {
+        white-space: nowrap;
+    }
+
+        .sh-actions-cell .mud-button-root,
+        .sh-actions-cell .mud-icon-button {
+            border-radius: 10px;
+        }
+
+        .sh-actions-cell .mud-tooltip-root + .mud-tooltip-root {
+            margin-inline-start: 6px;
+        }
+
+    .sh-cell-flex {
         display: flex;
         align-items: center;
         gap: 10px;
-        direction: rtl;
+        min-width: 0;
     }
 
-    .shift-manager {
+    .sh-mini-avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        flex-shrink: 0;
+    }
+
+    .sh-name {
+        font-weight: 700;
+        line-height: 1.4;
+    }
+
+    .sh-name-wrap {
         display: flex;
-        align-items: center;
-        gap: 7px;
-        direction: rtl;
+        flex-direction: column;
+        min-width: 0;
     }
 
-    .shift-actions {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
+    .sh-desc {
+        max-width: 280px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 
-    .shift-empty {
-        min-height: 220px;
+    .sh-mono {
+        font-family: Consolas, "Cascadia Mono", monospace;
+        font-size: .83rem;
+        color: var(--mud-palette-text-secondary);
+        white-space: nowrap;
+    }
+
+    .sh-amount {
+        display: inline-block;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+        .sh-amount.sh-in,
+        .sh-amount.sh-out {
+            padding: 2px 10px;
+            border-radius: 8px;
+        }
+
+    .sh-in {
+        color: var(--mud-palette-success);
+    }
+
+    .sh-out {
+        color: var(--mud-palette-error);
+    }
+
+    .sh-amount.sh-in {
+        background: color-mix(in srgb, var(--mud-palette-success) 11%, transparent);
+    }
+
+    .sh-amount.sh-out {
+        background: color-mix(in srgb, var(--mud-palette-error) 11%, transparent);
+    }
+
+    .sh-note {
+        max-width: 260px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .sh-currency-code {
+        margin-inline-start: 4px;
+        font-size: .75rem;
+        font-weight: 700;
+        color: var(--mud-palette-text-secondary);
+    }
+
+    .sh-empty {
         display: flex;
         flex-direction: column;
         align-items: center;
-        justify-content: center;
-        padding: 40px 20px;
+        gap: 4px;
+        padding: 44px 16px;
         text-align: center;
     }
 
-    .shift-pagination {
+        .sh-empty .mud-avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 20px;
+            margin-bottom: 8px;
+        }
+
+    .sh-alert {
+        border-radius: 12px;
+    }
+
+    .sh-summary {
+        display: flex;
+        align-items: center;
+    }
+
+    .sh-time {
+        display: inline-flex;
+        align-items: center;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .sh-manager {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .sh-description {
+        display: block;
+        max-width: 280px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .sh-row-actions {
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: 20px;
-        padding: 14px 0;
-        margin-top: 12px;
-        direction: rtl;
-        background: var(--mud-palette-background);
+        gap: 6px;
+    }
+
+    /* ---------- Pagination ---------- */
+
+    .sh-pagination {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 10px 14px;
+        border-radius: 16px;
+        border: 1px solid var(--mud-palette-lines-default);
+        background: var(--mud-palette-surface);
+    }
+
+    /* ---------- Responsive ---------- */
+
+    @@media (max-width: 900px) {
+        .sh-toolbar {
+            align-items: stretch;
+        }
+
+        .sh-toolbar-main {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .sh-search, .sh-filter {
+            flex: 1 1 auto;
+            width: 100%;
+        }
+
+        .sh-count {
+            align-self: flex-start;
+        }
     }
 
     @@media (max-width: 700px) {
-        .shift-search {
-            width: 100%;
+        .sh-page, .mud-container.sh-page {
+            padding: 12px;
         }
 
-        .shift-page-header {
-            flex-direction: column;
-            align-items: stretch;
-            padding: 16px;
-        }
-
-        .shift-title-section {
-            justify-content: flex-start;
-        }
-
-        .shift-page-header .mud-button-root {
-            width: 100%;
-        }
-
-        .shift-toolbar {
-            flex-direction: column;
+        .sh-header {
             align-items: stretch;
         }
 
-        .shift-summary {
-            display: flex;
-            justify-content: flex-start;
+        .sh-header-main {
+            width: 100%;
         }
 
-        .shift-pagination {
-            flex-direction: column;
-            gap: 8px;
+        .sh-header-action {
+            width: 100%;
+        }
+
+        .sh-stats {
+            grid-template-columns: 1fr;
+        }
+
+        .sh-stat {
+            padding: 14px;
         }
     }
 

@@ -31,4 +31,9 @@ public interface IProductService
         string code,
         Guid? excludeProductId = null,
         CancellationToken cancellationToken = default);
+
+    Task UpdateProductImagePathAsync(
+    Guid id,
+    string? imagePath,
+    CancellationToken cancellationToken = default);
 }

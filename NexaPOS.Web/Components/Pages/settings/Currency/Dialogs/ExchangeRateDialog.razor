@@ -9,42 +9,42 @@
 @inject ISnackbar Snackbar
 
 <MudRTLProvider RightToLeft="true">
-    <MudDialog Class="exchange-rate-dialog">
+    <MudDialog Class="erd-dialog">
 
         <TitleContent>
-            <div class="dialog-header" dir="rtl">
-                <div class="header-icon">
+            <div class="erd-header" dir="rtl">
+                <div class="erd-header-icon">
                     <MudIcon Icon="@Icons.Material.Filled.CurrencyExchange" />
                 </div>
 
-                <div class="header-content">
-                    <MudText Typo="Typo.h6" Class="header-title">
+                <div class="erd-heading">
+                    <MudText Typo="Typo.h6" Class="erd-title">
                         بەڕێوەبردنی نرخی گۆڕینەوە
                     </MudText>
 
-                    <MudText Typo="Typo.caption" Class="header-subtitle">
-                        تۆمارکردن و نوێکردنەوەی نرخی نێوان دراوەکان
+                    <MudText Typo="Typo.caption" Class="erd-subtitle">
+                        تۆمارکردنی نرخی هەر دراوێک بەرامبەر دراوی بنەڕەت
                     </MudText>
                 </div>
             </div>
         </TitleContent>
 
         <DialogContent>
-            <div class="exchange-content" dir="rtl">
+            <div class="erd-content" dir="rtl">
 
                 @* FORM *@
-                <MudPaper Class="form-card" Outlined="true" Elevation="0">
+                <div class="erd-section erd-form">
 
-                    <div class="section-heading">
+                    <div class="erd-section-head">
                         <div>
-                            <MudText Typo="Typo.subtitle1" Class="section-title">
+                            <MudText Typo="Typo.subtitle1" Class="erd-section-title">
                                 @(isEditing ? "نوێکردنەوەی نرخ" : "تۆمارکردنی نرخی نوێ")
                             </MudText>
 
-                            <MudText Typo="Typo.caption" Class="section-subtitle">
+                            <MudText Typo="Typo.caption" Class="erd-section-sub">
                                 @(isEditing
-                                    ? "تەنها دەتوانیت نرخی گۆڕینەوە بگۆڕیت."
-                                    : "دراوی سەرچاوە و دراوی بەرامبەر و نرخ دیاری بکە.")
+                                    ? "تەنها دەتوانیت نرخی ئەم دراوە بگۆڕیت."
+                                    : "دراو هەڵبژێرە و نرخی یەک یەکەی بەرامبەر دراوی بنەڕەت دیاری بکە.")
                             </MudText>
                         </div>
 
@@ -73,18 +73,17 @@
                         <MudAlert Severity="Severity.Info"
                                   Variant="Variant.Outlined"
                                   Dense="true"
-                                  Class="edit-info">
-                            جفتی دراوەکان دوای تۆمارکردن ناگۆڕدرێن.
-                            بۆ جفتی دراوی نوێ، تۆمارێکی نوێ دروست بکە.
+                                  Class="erd-note">
+                            دراوی هەڵبژێردراو ناگۆڕدرێت؛ تەنها نرخەکەی دەتوانیت نوێ بکەیتەوە.
                         </MudAlert>
                     }
 
                     <MudGrid Spacing="3">
 
-                        <MudItem xs="12" sm="6">
+                        <MudItem xs="12">
                             <MudSelect T="Guid"
-                                       @bind-Value="model.FromCurrencyId"
-                                       Label="دراوی سەرچاوە"
+                                       @bind-Value="model.CurrencyId"
+                                       Label="دراو"
                                        Variant="Variant.Outlined"
                                        Margin="Margin.Dense"
                                        FullWidth="true"
@@ -93,34 +92,10 @@
                                        TransformOrigin="Origin.TopRight"
                                        ToStringFunc="GetCurrencyText">
 
-                                @foreach (var currency in currencies)
+                                @foreach (var currency in currencies.Where(x => !x.IsBaseCurrency))
                                 {
                                     <MudSelectItem T="Guid"
-                                                   Value="@currency.Id"
-                                                   Disabled="@(!currency.IsActive)">
-                                        @currency.Name — @currency.Code
-                                    </MudSelectItem>
-                                }
-                            </MudSelect>
-                        </MudItem>
-
-                        <MudItem xs="12" sm="6">
-                            <MudSelect T="Guid"
-                                       @bind-Value="model.ToCurrencyId"
-                                       Label="دراوی بەرامبەر"
-                                       Variant="Variant.Outlined"
-                                       Margin="Margin.Dense"
-                                       FullWidth="true"
-                                       Disabled="@(isEditing || isProcessing || isLoading)"
-                                       AnchorOrigin="Origin.BottomRight"
-                                       TransformOrigin="Origin.TopRight"
-                                       ToStringFunc="GetCurrencyText">
-
-                                @foreach (var currency in currencies)
-                                {
-                                    <MudSelectItem T="Guid"
-                                                   Value="@currency.Id"
-                                                   Disabled="@(!currency.IsActive)">
+                                                   Value="@currency.Id">
                                         @currency.Name — @currency.Code
                                     </MudSelectItem>
                                 }
@@ -145,35 +120,35 @@
                     </MudGrid>
 
                     @* RATE PREVIEW *@
-                    <div class="rate-preview">
-                        <div class="preview-icon">
+                    <div class="erd-preview">
+                        <div class="erd-preview-icon">
                             <MudIcon Icon="@Icons.Material.Filled.SwapHoriz" />
                         </div>
 
-                        <div class="preview-content">
-                            <MudText Typo="Typo.caption" Class="preview-label">
-                                پوختەی نرخی گۆڕینەوە
+                        <div class="erd-preview-body">
+                            <MudText Typo="Typo.caption" Class="erd-preview-label">
+                                نرخی دراو بەرامبەر دراوی بنەڕەت
                             </MudText>
 
-                            <MudText Typo="Typo.body1" Class="preview-value">
-                                <span>1 @GetCurrencyCode(model.FromCurrencyId)</span>
-                                <span class="preview-equals">=</span>
+                            <MudText Typo="Typo.body1" Class="erd-preview-value">
+                                <span>1 @GetCurrencyCode(model.CurrencyId)</span>
+                                <span class="erd-preview-equals">=</span>
                                 <span>
                                     @model.Rate.ToString("N6")
-                                    @GetCurrencyCode(model.ToCurrencyId)
+                                    @GetBaseCurrencyCode()
                                 </span>
                             </MudText>
                         </div>
                     </div>
 
                     @* FORM ACTIONS *@
-                    <div class="form-actions">
+                    <div class="erd-form-actions">
 
                         <MudButton Variant="Variant.Filled"
                                    Color="Color.Primary"
                                    StartIcon="@(isEditing
                                        ? Icons.Material.Filled.Save
-                                   : Icons.Material.Filled.Add)"
+                               : Icons.Material.Filled.Add)"
                                    Disabled="@(!CanSave)"
                                    OnClick="SaveRate">
 
@@ -181,7 +156,7 @@
                             {
                                 <MudProgressCircular Indeterminate="true"
                                                      Size="Size.Small"
-                                                     Class="button-progress" />
+                                                     Class="erd-spinner" />
                                 <span>چاوەڕوان بە...</span>
                             }
                             else
@@ -201,19 +176,19 @@
                         }
 
                     </div>
-                </MudPaper>
+                </div>
 
                 @* REGISTERED RATES *@
-                <div class="rates-section">
+                <div class="erd-section erd-rates">
 
-                    <div class="section-heading rates-heading">
+                    <div class="erd-section-head">
                         <div>
-                            <MudText Typo="Typo.subtitle1" Class="section-title">
+                            <MudText Typo="Typo.subtitle1" Class="erd-section-title">
                                 نرخە تۆمارکراوەکان
                             </MudText>
 
-                            <MudText Typo="Typo.caption" Class="section-subtitle">
-                                هەموو نرخەکانی گۆڕینەوەی تۆمارکراو
+                            <MudText Typo="Typo.caption" Class="erd-section-sub">
+                                هەموو نرخەکانی تۆمارکراو بەرامبەر دراوی بنەڕەت
                             </MudText>
                         </div>
 
@@ -227,7 +202,7 @@
 
                     @if (isLoading)
                     {
-                        <div class="state-container">
+                        <div class="erd-state">
                             <MudProgressCircular Indeterminate="true"
                                                  Color="Color.Primary" />
                             <MudText Typo="Typo.body2">لە بارکردندایە...</MudText>
@@ -235,7 +210,7 @@
                     }
                     else if (!exchangeRates.Any())
                     {
-                        <div class="state-container empty-state">
+                        <div class="erd-state erd-state-empty">
                             <MudIcon Icon="@Icons.Material.Outlined.CurrencyExchange"
                                      Size="Size.Large" />
                             <MudText Typo="Typo.body2">
@@ -249,55 +224,55 @@
                             @foreach (var item in exchangeRates)
                             {
                                 <MudPaper @key="item.Id"
-                                          Class="rate-card"
+                                          Class="erd-rate"
                                           Outlined="true"
                                           Elevation="0">
 
-                                    <div class="rate-card-main">
+                                    <div class="erd-rate-main">
 
-                                        <div class="currency-pair">
+                                        <div class="erd-pair">
                                             <MudChip T="string"
                                                      Variant="Variant.Outlined"
                                                      Size="Size.Small"
-                                                     Class="currency-chip">
-                                                @item.FromCurrencyCode
+                                                     Class="erd-chip">
+                                                @item.CurrencyCode
                                             </MudChip>
 
                                             <MudIcon Icon="@Icons.Material.Filled.ArrowForward"
                                                      Size="Size.Small"
-                                                     Class="pair-arrow" />
+                                                     Class="erd-arrow" />
 
                                             <MudChip T="string"
                                                      Variant="Variant.Outlined"
                                                      Color="Color.Primary"
                                                      Size="Size.Small"
-                                                     Class="currency-chip">
-                                                @item.ToCurrencyCode
+                                                     Class="erd-chip">
+                                                @GetBaseCurrencyCode()
                                             </MudChip>
                                         </div>
 
-                                        <div class="rate-value">
-                                            <MudText Typo="Typo.caption" Class="rate-caption">
+                                        <div class="erd-rate-value">
+                                            <MudText Typo="Typo.caption" Class="erd-rate-caption">
                                                 نرخی گۆڕینەوە
                                             </MudText>
 
-                                            <MudText Typo="Typo.body1" Class="rate-number">
-                                                @item.Rate.ToString("N6")
+                                            <MudText Typo="Typo.body1" Class="erd-rate-number">
+                                                @($"1 {item.CurrencyCode} = {item.Rate:N6} {GetBaseCurrencyCode()}")
                                             </MudText>
                                         </div>
 
                                     </div>
 
-                                    <MudDivider Class="card-divider" />
+                                    <MudDivider Class="erd-divider" />
 
-                                    <div class="rate-card-footer">
-                                        <MudText Typo="Typo.caption" Class="created-date">
+                                    <div class="erd-rate-footer">
+                                        <MudText Typo="Typo.caption" Class="erd-date">
                                             <MudIcon Icon="@Icons.Material.Outlined.CalendarToday"
                                                      Size="Size.Small" />
                                             @item.CreatedAt.ToString("yyyy/MM/dd")
                                         </MudText>
 
-                                        <div class="rate-actions">
+                                        <div class="erd-rate-actions">
                                             <MudTooltip Text="دەستکاریکردنی نرخ">
                                                 <MudIconButton Icon="@Icons.Material.Outlined.Edit"
                                                                Color="Color.Primary"
@@ -326,7 +301,7 @@
         </DialogContent>
 
         <DialogActions>
-            <div class="dialog-footer">
+            <div class="erd-actions">
                 <MudButton Variant="Variant.Text"
                            Color="Color.Default"
                            Disabled="@isProcessing"
@@ -357,10 +332,12 @@
     private bool CanSave =>
         !isLoading &&
         !isProcessing &&
-        model.FromCurrencyId != Guid.Empty &&
-        model.ToCurrencyId != Guid.Empty &&
-        model.FromCurrencyId != model.ToCurrencyId &&
-        model.Rate > 0;
+        model.CurrencyId != Guid.Empty &&
+        model.Rate > 0 &&
+        currencies.Any(x =>
+            x.Id == model.CurrencyId &&
+            x.IsActive &&
+            !x.IsBaseCurrency);
 
     protected override async Task OnInitializedAsync()
     {
@@ -408,6 +385,12 @@
     private string GetCurrencyCode(Guid currencyId)
     {
         return currencies.FirstOrDefault(x => x.Id == currencyId)?.Code
+            ?? "---";
+    }
+
+    private string GetBaseCurrencyCode()
+    {
+        return currencies.FirstOrDefault(x => x.IsBaseCurrency)?.Code
             ?? "---";
     }
 
@@ -481,8 +464,7 @@
 
         model = new CreateExchangeRateDto
         {
-            FromCurrencyId = rate.FromCurrencyId,
-            ToCurrencyId = rate.ToCurrencyId,
+            CurrencyId = rate.CurrencyId,
             Rate = rate.Rate
         };
     }
@@ -543,250 +525,297 @@
 }
 
 <style>
-    .exchange-rate-dialog {
+
+    /* =========================================================
+           EXCHANGE RATE DIALOG - visual layer (prefix: erd-)
+           Theme-aware: colors come from the MudBlazor palette.
+           ========================================================= */
+
+    .erd-dialog {
         direction: rtl;
     }
 
-    .dialog-header {
+    /* ---------- Header ---------- */
+
+    .erd-header {
         display: flex;
         align-items: center;
         gap: 12px;
-        padding: 4px 2px;
     }
 
-    .header-icon {
-        width: 44px;
-        height: 44px;
+    .erd-header-icon {
+        width: 42px;
+        height: 42px;
+        flex-shrink: 0;
         display: flex;
         align-items: center;
         justify-content: center;
-        flex-shrink: 0;
         border-radius: 12px;
-        background: var(--mud-palette-primary-hover);
         color: var(--mud-palette-primary);
+        background: color-mix(in srgb, var(--mud-palette-primary) 12%, transparent);
     }
 
-    .header-content {
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
+    .erd-heading {
+        min-width: 0;
+        text-align: start;
     }
 
-    .header-title,
-    .section-title {
-        font-weight: 700;
+    .erd-title {
+        font-weight: 800;
+        line-height: 1.4;
     }
 
-    .header-subtitle,
-    .section-subtitle {
+    .erd-subtitle {
+        display: block;
         color: var(--mud-palette-text-secondary);
     }
 
-    .exchange-content {
+    /* ---------- Content: sections split by a hairline ---------- */
+
+    .erd-content {
         display: flex;
         flex-direction: column;
-        gap: 22px;
         padding-top: 4px;
     }
 
-    .form-card {
-        padding: 18px;
-        border-radius: 14px;
+    .erd-section + .erd-section {
+        margin-top: 22px;
+        padding-top: 22px;
+        border-top: 1px solid var(--mud-palette-lines-default);
     }
 
-    .section-heading {
+    .erd-section-head {
         display: flex;
-        align-items: center;
+        align-items: flex-start;
         justify-content: space-between;
         gap: 12px;
-        margin-bottom: 16px;
+        margin-bottom: 14px;
     }
 
-    .edit-info {
-        margin-bottom: 16px;
-        border-radius: 9px;
+    .erd-section-title {
+        font-weight: 700;
     }
 
-    .rate-preview {
+    .erd-section-sub {
+        display: block;
+        color: var(--mud-palette-text-secondary);
+    }
+
+    .erd-rates {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+    }
+
+        .erd-rates .mud-stack {
+            width: 100%;
+        }
+
+    .erd-note {
+        margin-bottom: 14px;
+        border-radius: 10px;
+    }
+
+    .erd-form .mud-input-control {
+        margin-top: 0;
+    }
+
+    /* ---------- Rate preview ---------- */
+
+    .erd-preview {
         display: flex;
         align-items: center;
         gap: 12px;
         margin-top: 16px;
-        padding: 12px 14px;
-        border: 1px solid var(--mud-palette-divider);
+        padding: 10px 14px;
         border-radius: 10px;
-        background: var(--mud-palette-background-gray);
+        background: color-mix(in srgb, var(--mud-palette-primary) 6%, transparent);
     }
 
-    .preview-icon {
-        width: 34px;
-        height: 34px;
+    .erd-preview-icon {
+        width: 36px;
+        height: 36px;
+        flex-shrink: 0;
         display: flex;
         align-items: center;
         justify-content: center;
-        flex-shrink: 0;
-        border-radius: 9px;
-        background: var(--mud-palette-primary-hover);
+        border-radius: 10px;
         color: var(--mud-palette-primary);
+        background: color-mix(in srgb, var(--mud-palette-primary) 12%, transparent);
     }
 
-    .preview-content {
-        display: flex;
-        flex-direction: column;
-        gap: 3px;
+    .erd-preview-body {
+        min-width: 0;
     }
 
-    .preview-label,
-    .rate-caption {
+    .erd-preview-label {
+        display: block;
         color: var(--mud-palette-text-secondary);
     }
 
-    .preview-value {
+    .erd-preview-value {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
         gap: 8px;
-        direction: ltr;
         font-weight: 700;
+        font-variant-numeric: tabular-nums;
     }
 
-    .preview-equals {
+    .erd-preview-equals {
         color: var(--mud-palette-text-secondary);
     }
 
-    .form-actions {
+    /* ---------- Form actions ---------- */
+
+    .erd-form-actions {
         display: flex;
         align-items: center;
         gap: 8px;
-        margin-top: 18px;
+        margin-top: 16px;
     }
 
-        .form-actions .mud-button-root {
-            min-width: 120px;
-            border-radius: 9px;
+        .erd-form-actions .mud-button-root,
+        .erd-actions .mud-button-root {
+            min-height: 40px;
+            padding-inline: 18px;
+            border-radius: 10px;
+            font-weight: 700;
         }
 
-    .button-progress {
+    .erd-spinner {
         margin-inline-end: 8px;
     }
 
-    .rates-section {
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-    }
+    /* ---------- States ---------- */
 
-    .rates-heading {
-        margin-bottom: 2px;
-    }
-
-    .rate-card {
-        padding: 13px 15px;
-        border-radius: 11px;
-        transition: border-color 0.15s ease;
-    }
-
-        .rate-card:hover {
-            border-color: var(--mud-palette-primary);
-        }
-
-    .rate-card-main,
-    .rate-card-footer {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-    }
-
-    .currency-pair {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-    }
-
-    .currency-chip {
-        font-weight: 700;
-    }
-
-    .pair-arrow {
-        color: var(--mud-palette-text-secondary);
-    }
-
-    .rate-value {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 2px;
-    }
-
-    .rate-number {
-        direction: ltr;
-        font-weight: 700;
-    }
-
-    .card-divider {
-        margin: 10px 0;
-    }
-
-    .created-date {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        color: var(--mud-palette-text-secondary);
-    }
-
-    .rate-actions {
-        display: flex;
-        align-items: center;
-        gap: 2px;
-    }
-
-    .state-container {
+    .erd-state {
         min-height: 150px;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
         gap: 12px;
+        text-align: center;
         color: var(--mud-palette-text-secondary);
     }
 
-    .empty-state {
-        border: 1px dashed var(--mud-palette-divider);
+    .erd-state-empty .mud-icon-root {
+        opacity: .6;
+    }
+
+    /* ---------- Registered rates ---------- */
+
+    .erd-rate {
+        padding: 12px 14px;
         border-radius: 12px;
+        border-color: var(--mud-palette-lines-default);
+        background: var(--mud-palette-surface);
+        transition: border-color .15s ease;
     }
 
-    .dialog-footer {
-        width: 100%;
-        display: flex;
-        justify-content: flex-start;
-        padding: 0 12px;
-    }
-
-    @@media (max-width: 600px) {
-        .form-card {
-            padding: 13px;
+        .erd-rate:hover {
+            border-color: color-mix(in srgb, var(--mud-palette-primary) 40%, var(--mud-palette-lines-default));
         }
 
-        .section-heading {
+    .erd-rate-main {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .erd-pair {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .erd-arrow {
+        color: var(--mud-palette-text-secondary);
+    }
+
+    .erd-chip {
+        font-weight: 700;
+    }
+
+    .erd-rate-value {
+        text-align: end;
+    }
+
+    .erd-rate-caption {
+        display: block;
+        color: var(--mud-palette-text-secondary);
+    }
+
+    .erd-rate-number {
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .erd-divider {
+        margin: 10px 0;
+    }
+
+    .erd-rate-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .erd-date {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--mud-palette-text-secondary);
+    }
+
+    .erd-rate-actions {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+        .erd-rate-actions .mud-icon-button {
+            border-radius: 10px;
+        }
+
+    /* ---------- Footer ---------- */
+
+    .erd-actions {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        direction: rtl;
+    }
+
+    /* ---------- Responsive ---------- */
+
+    @@media (max-width: 600px) {
+        .erd-section-head {
+            flex-direction: column;
+        }
+
+        .erd-rate-main {
+            flex-direction: column;
             align-items: flex-start;
         }
 
-        .form-actions {
-            flex-direction: column;
+        .erd-rate-value {
+            text-align: start;
+        }
+
+        .erd-form-actions {
+            flex-direction: column-reverse;
             align-items: stretch;
         }
 
-            .form-actions .mud-button-root {
+            .erd-form-actions .mud-button-root {
                 width: 100%;
             }
-
-        .rate-card-main {
-            align-items: flex-start;
-            flex-direction: column;
-        }
-
-        .rate-value {
-            align-items: flex-start;
-        }
     }
+
 </style>

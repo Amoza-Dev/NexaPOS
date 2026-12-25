@@ -1,0 +1,1063 @@
+@page "/cashbox-transfers"
+
+@using Microsoft.AspNetCore.Authorization
+@using MudBlazor
+@using NexaPOS.Application.DTOs.CashBoxTransfer
+@using NexaPOS.Application.Interfaces
+@using NexaPOS.Web.Components.Pages.CashBox.Dialogs
+
+@attribute [Authorize]
+@layout MainLayout
+
+@inject ICashBoxTransferService CashBoxTransferService
+@inject IDialogService DialogService
+@inject ISnackbar Snackbar
+
+<MudRTLProvider RightToLeft="true">
+
+    <div class="ct-page">
+
+        @* ===================== HEADER ===================== *@
+        <div class="ct-header">
+
+            <div class="ct-header-main">
+                <MudAvatar Color="Color.Primary" Size="Size.Large" Class="ct-header-avatar">
+                    <MudIcon Icon="@Icons.Material.Filled.SwapHoriz" Size="Size.Medium" />
+                </MudAvatar>
+
+                <div>
+                    <MudText Typo="Typo.h5" Class="ct-title">
+                        گواستنەوەی پارە
+                    </MudText>
+
+                    <MudText Typo="Typo.body2" Color="Color.Secondary">
+                        بەڕێوەبردنی گواستنەوەی پارە لەنێوان خەزێنەکان
+                    </MudText>
+                </div>
+            </div>
+
+            <MudButton Color="Color.Primary"
+                       Variant="Variant.Filled"
+                       Size="Size.Medium"
+                       StartIcon="@Icons.Material.Filled.Add"
+                       OnClick="OpenAddDialog"
+                       Class="ct-header-action">
+                گواستنەوەی نوێ
+            </MudButton>
+
+        </div>
+
+        @* ===================== SUMMARY ===================== *@
+        <div class="ct-stats">
+
+            <div class="ct-stat">
+                <div class="ct-stat-icon ct-tone-primary">
+                    <MudIcon Icon="@Icons.Material.Filled.ReceiptLong" />
+                </div>
+                <div class="ct-stat-body">
+                    <MudText Typo="Typo.caption" Class="ct-stat-label">
+                        کۆی گواستنەوەکان
+                    </MudText>
+                    <MudText Typo="Typo.h5" Class="ct-stat-value">
+                        @totalRecords
+                    </MudText>
+                </div>
+            </div>
+
+            <div class="ct-stat">
+                <div class="ct-stat-icon ct-tone-success">
+                    <MudIcon Icon="@Icons.Material.Filled.AccountBalanceWallet" />
+                </div>
+                <div class="ct-stat-body">
+                    <MudText Typo="Typo.caption" Class="ct-stat-label">
+                        ژمارەی خەزێنەکان
+                    </MudText>
+                    <MudText Typo="Typo.h5" Class="ct-stat-value">
+                        @_cashBoxCount
+                    </MudText>
+                </div>
+            </div>
+
+            <div class="ct-stat">
+                <div class="ct-stat-icon ct-tone-info">
+                    <MudIcon Icon="@Icons.Material.Filled.CurrencyExchange" />
+                </div>
+                <div class="ct-stat-body">
+                    <MudText Typo="Typo.caption" Class="ct-stat-label">
+                        جۆری دراوەکان
+                    </MudText>
+                    <MudText Typo="Typo.h5" Class="ct-stat-value">
+                        @_currencyCount
+                    </MudText>
+                </div>
+            </div>
+
+        </div>
+
+        @* ===================== TOOLBAR ===================== *@
+        <MudPaper Class="ct-card ct-toolbar" Elevation="0" Outlined="true">
+
+            <div class="ct-toolbar-main">
+
+                <MudTextField T="string"
+                              Value="@_searchText"
+                              ValueChanged="OnSearchChanged"
+                              Immediate="true"
+                              Placeholder="گەڕان بە ژمارە، خەزێنە یان تێبینی..."
+                              Adornment="Adornment.Start"
+                              AdornmentIcon="@Icons.Material.Filled.Search"
+                              Variant="Variant.Outlined"
+                              Margin="Margin.Dense"
+                              Clearable="true"
+                              Class="ct-search" />
+
+                @* ADVANCED FILTER BUTTON *@
+                <MudButton Color="Color.Primary"
+                           Variant="Variant.Outlined"
+                           StartIcon="@Icons.Material.Filled.FilterAlt">
+                    فلتەر
+                </MudButton>
+
+                <MudIconButton Icon="@Icons.Material.Filled.Refresh"
+                               Color="Color.Primary"
+                               Variant="Variant.Outlined"
+                               Size="Size.Medium"
+                               Disabled="_isLoading"
+                               OnClick="LoadTransfersAsync"
+                               Title="نوێکردنەوە"
+                               Class="ct-refresh" />
+
+            </div>
+
+        </MudPaper>
+
+        @* ===================== TABLE ===================== *@
+        <MudPaper Class="ct-card ct-table-card" Elevation="0" Outlined="true">
+
+            <MudTable T="CashBoxTransferDto"
+                      Items="@PagedTransfers"
+                      Hover="true"
+                      Striped="true"
+                      Dense="true"
+                      Elevation="0"
+                      Breakpoint="Breakpoint.Sm"
+                      Loading="_isLoading"
+                      Class="ct-table">
+
+                <HeaderContent>
+                    <MudTh Class="ct-col-number">#</MudTh>
+                    <MudTh>ژمارەی گواستنەوە</MudTh>
+                    <MudTh>خەزێنەی سەرچاوە</MudTh>
+                    <MudTh>خەزێنەی مەبەست</MudTh>
+                    <MudTh>بڕی دەرچوو</MudTh>
+                    <MudTh>بڕی گەیشتوو</MudTh>
+                    <MudTh>جۆری دراوی مامەڵە</MudTh>
+                    <MudTh>نرخی ئاڵوگۆڕ</MudTh>
+                    <MudTh>بەروار</MudTh>
+                    <MudTh Class="ct-col-actions">کردارەکان</MudTh>
+                </HeaderContent>
+
+                @* LOADING *@
+                <LoadingContent>
+
+                    @for (var i = 0; i < 6; i++)
+                    {
+                        <MudTr>
+                            <MudTd>
+                                <MudSkeleton Width="25px" />
+                            </MudTd>
+                            <MudTd>
+                                <MudSkeleton Width="110px" Height="20px" />
+                            </MudTd>
+                            <MudTd>
+                                <MudSkeleton Width="120px" Height="20px" />
+                            </MudTd>
+                            <MudTd>
+                                <MudSkeleton Width="120px" Height="20px" />
+                            </MudTd>
+                            <MudTd>
+                                <MudSkeleton Width="90px" Height="20px" />
+                            </MudTd>
+                            <MudTd>
+                                <MudSkeleton Width="90px" Height="20px" />
+                            </MudTd>
+                            <MudTd>
+                                <MudSkeleton Width="80px" Height="20px" />
+                            </MudTd>
+                            <MudTd>
+                                <MudSkeleton Width="100px" Height="20px" />
+                            </MudTd>
+                            <MudTd>
+                                <MudSkeleton Width="80px" Height="30px" />
+                            </MudTd>
+                        </MudTr>
+                    }
+
+                </LoadingContent>
+
+                @* ROW *@
+                <RowTemplate Context="transfer">
+
+                    <MudTd DataLabel="#" Class="ct-row-number">
+                        @GetRowNumber(transfer)
+                    </MudTd>
+
+                    <MudTd DataLabel="ژمارەی گواستنەوە">
+                        <MudText Typo="Typo.body2" Class="ct-mono">
+                            @transfer.TransferNumber
+                        </MudText>
+                    </MudTd>
+
+                    <MudTd DataLabel="خەزێنەی سەرچاوە">
+
+                        <div class="ct-cell-flex">
+
+                            <MudAvatar Color="Color.Error" Size="Size.Small" Class="ct-mini-avatar">
+                                <MudIcon Icon="@Icons.Material.Filled.AccountBalanceWallet" Size="Size.Small" />
+                            </MudAvatar>
+
+                            <MudText Typo="Typo.body2" Class="ct-name">
+                                @transfer.FromCashBoxName
+                            </MudText>
+
+                        </div>
+
+                    </MudTd>
+
+                    <MudTd DataLabel="خەزێنەی مەبەست">
+
+                        <div class="ct-cell-flex">
+
+                            <MudAvatar Color="Color.Success" Size="Size.Small" Class="ct-mini-avatar">
+                                <MudIcon Icon="@Icons.Material.Filled.AccountBalanceWallet" Size="Size.Small" />
+                            </MudAvatar>
+
+                            <MudText Typo="Typo.body2" Class="ct-name">
+                                @transfer.ToCashBoxName
+                            </MudText>
+
+                        </div>
+
+                    </MudTd>
+
+                    <MudTd DataLabel="بڕی دەرچوو">
+
+                        <MudText Typo="Typo.body2" Class="ct-amount ct-out">
+                            @transfer.FromAmount.ToString("N2")
+                            <span class="ct-currency-code">
+                                @transfer.FromCurrencyCode
+                            </span>
+                        </MudText>
+
+                    </MudTd>
+
+                    <MudTd DataLabel="بڕی گەیشتوو">
+
+                        <MudText Typo="Typo.body2" Class="ct-amount ct-in">
+                            @transfer.ToAmount.ToString("N2")
+                            <span class="ct-currency-code">
+                                @transfer.ToCurrencyCode
+                            </span>
+                        </MudText>
+                    </MudTd>
+
+                    <MudTd DataLabel="جۆری دراوی مامەڵە">
+                        <MudChip T="string"
+                                 Color="Color.Primary"
+                                 Variant="Variant.Outlined"
+                                 Size="Size.Small">
+                            @($"{transfer.FromCurrencyCode} → {transfer.ToCurrencyCode}")
+                        </MudChip>
+                    </MudTd>
+
+                    <MudTd DataLabel="نرخی ئاڵوگۆڕ">
+
+                        <MudText Typo="Typo.body2" Class="ct-mono">
+                            @transfer.ExchangeRate.ToString("N4")
+                        </MudText>
+
+                    </MudTd>
+
+                    <MudTd DataLabel="بەروار">
+                        <MudText Typo="Typo.body2">
+                            @transfer.TransferDate.ToString("yyyy/MM/dd")
+                        </MudText>
+                    </MudTd>
+
+                    <MudTd DataLabel="کردارەکان" Class="ct-actions-cell">
+
+                        <MudTooltip Text="دەستکاری">
+                            <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                                           Color="Color.Primary"
+                                           Variant="Variant.Outlined"
+                                           Size="Size.Small"
+                                           OnClick="@(() => OpenEditDialog(transfer))" />
+                        </MudTooltip>
+
+                        <MudTooltip Text="سڕینەوە">
+                            <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                                           Color="Color.Error"
+                                           Variant="Variant.Outlined"
+                                           Size="Size.Small"
+                                           OnClick="@(() => DeleteTransferAsync(transfer))" />
+                        </MudTooltip>
+
+                    </MudTd>
+
+                </RowTemplate>
+
+                @* EMPTY *@
+                <NoRecordsContent>
+
+                    <div class="ct-empty">
+
+                        <MudAvatar Color="Color.Default" Size="Size.Large">
+                            <MudIcon Icon="@Icons.Material.Filled.SwapHoriz" Size="Size.Medium" />
+                        </MudAvatar>
+
+                        <MudText Typo="Typo.subtitle1" Class="mt-3">
+                            هیچ گواستنەوەیەک نەدۆزرایەوە
+                        </MudText>
+
+                        <MudText Typo="Typo.body2" Color="Color.Secondary">
+                            گواستنەوەیەکی نوێ زیاد بکە بۆ دەستپێکردن
+                        </MudText>
+
+                    </div>
+
+                </NoRecordsContent>
+
+            </MudTable>
+
+        </MudPaper>
+
+        @* ===================== PAGINATION ===================== *@
+        @if (totalRecords > 0)
+        {
+            <div class="ct-pagination">
+
+                <MudPagination Color="Color.Primary"
+                               Count="@totalPages"
+                               Selected="@currentPage"
+                               SelectedChanged="@PageChanged"
+                               Variant="Variant.Filled" />
+
+            </div>
+        }
+
+    </div>
+
+</MudRTLProvider>
+
+@code {
+
+    // DATA
+
+    private List<CashBoxTransferDto> _transfers = new();
+
+    private bool _isLoading;
+
+    private string _searchText = string.Empty;
+
+
+    // SUMMARY
+
+    private int _cashBoxCount;
+
+    private int _currencyCount;
+
+
+    // PAGINATION
+
+    private int currentPage = 1;
+
+    private int pageSize = 10;
+
+    private int totalRecords;
+
+    private int totalPages;
+
+
+    // FILTERED TRANSFERS
+
+    private IEnumerable<CashBoxTransferDto> FilteredTransfers
+    {
+        get
+        {
+            IEnumerable<CashBoxTransferDto> query = _transfers;
+
+            if (!string.IsNullOrWhiteSpace(_searchText))
+            {
+                var search = _searchText.Trim();
+
+                query = query.Where(x =>
+                    (x.TransferNumber?.Contains(
+                        search,
+                        StringComparison.OrdinalIgnoreCase) ?? false)
+
+                    || (x.FromCashBoxName?.Contains(
+                        search,
+                        StringComparison.OrdinalIgnoreCase) ?? false)
+
+                    || (x.ToCashBoxName?.Contains(
+                        search,
+                        StringComparison.OrdinalIgnoreCase) ?? false)
+
+                    || (x.CurrencyCode?.Contains(
+                        search,
+                        StringComparison.OrdinalIgnoreCase) ?? false)
+                    || (x.ToCurrencyCode?.Contains(
+                        search,
+                        StringComparison.OrdinalIgnoreCase) ?? false)
+
+                    || (x.Description?.Contains(
+                        search,
+                        StringComparison.OrdinalIgnoreCase) ?? false)
+
+                    || (x.Note?.Contains(
+                        search,
+                        StringComparison.OrdinalIgnoreCase) ?? false));
+            }
+
+            return query
+                .OrderByDescending(x => x.TransferDate);
+        }
+    }
+
+
+    // PAGED TRANSFERS
+
+    private IEnumerable<CashBoxTransferDto> PagedTransfers =>
+        FilteredTransfers
+            .Skip((currentPage - 1) * pageSize)
+            .Take(pageSize);
+
+
+    // INITIALIZATION
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadTransfersAsync();
+    }
+
+
+    // LOAD TRANSFERS
+
+    private async Task LoadTransfersAsync()
+    {
+        try
+        {
+            _isLoading = true;
+
+            _transfers = await CashBoxTransferService.GetAllAsync();
+
+            UpdatePagination();
+
+            CalculateSummary();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add(
+                $"نەتوانرا گواستنەوەکان باربکرێن: {ex.Message}",
+                Severity.Error);
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+
+    // CALCULATE SUMMARY
+
+    private void CalculateSummary()
+    {
+        _cashBoxCount = _transfers
+            .SelectMany(x => new[]
+            {
+                x.FromCashBoxId,
+                x.ToCashBoxId
+            })
+            .Distinct()
+            .Count();
+
+        _currencyCount = _transfers
+            .Select(x => x.CurrencyId)
+            .Distinct()
+            .Count();
+    }
+
+
+    // SEARCH CHANGE
+
+    private Task OnSearchChanged(string value)
+    {
+        _searchText = value ?? string.Empty;
+
+        RefreshFilteredData();
+
+        return Task.CompletedTask;
+    }
+
+
+    // REFRESH FILTERED DATA
+
+    private void RefreshFilteredData()
+    {
+        currentPage = 1;
+
+        UpdatePagination();
+
+        StateHasChanged();
+    }
+
+
+    // PAGINATION
+
+    private void UpdatePagination()
+    {
+        totalRecords = FilteredTransfers.Count();
+
+        totalPages = Math.Max(
+            1,
+            (int)Math.Ceiling(
+                totalRecords / (double)pageSize));
+
+        if (currentPage > totalPages)
+            currentPage = totalPages;
+    }
+
+
+    private Task PageChanged(int page)
+    {
+        currentPage = page;
+
+        return Task.CompletedTask;
+    }
+
+
+    // ROW NUMBER
+
+    private int GetRowNumber(CashBoxTransferDto transfer)
+    {
+        var index = PagedTransfers
+            .ToList()
+            .FindIndex(x => x.Id == transfer.Id);
+
+        return ((currentPage - 1) * pageSize) + index + 1;
+    }
+
+
+    // ADD TRANSFER DIALOG
+
+    private async Task OpenAddDialog()
+    {
+        var options = new DialogOptions
+        {
+            MaxWidth = MaxWidth.Medium,
+            FullWidth = true,
+            CloseOnEscapeKey = true
+        };
+
+        var dialog = await DialogService.ShowAsync<CashBoxTransferDialog>(
+            "گواستنەوەی نوێ",
+            new DialogParameters(),
+            options);
+
+        var result = await dialog.Result;
+
+        if (result is not null && !result.Canceled)
+        {
+            await LoadTransfersAsync();
+        }
+    }
+
+
+    // EDIT TRANSFER DIALOG
+
+    private async Task OpenEditDialog(CashBoxTransferDto transfer)
+    {
+        var parameters = new DialogParameters
+        {
+            ["Transfer"] = transfer
+        };
+
+        var options = new DialogOptions
+        {
+            MaxWidth = MaxWidth.Medium,
+            FullWidth = true,
+            CloseOnEscapeKey = true
+        };
+
+        var dialog = await DialogService.ShowAsync<CashBoxTransferDialog>(
+            "دەستکاریکردنی گواستنەوە",
+            parameters,
+            options);
+
+        var result = await dialog.Result;
+
+        if (result is not null && !result.Canceled)
+        {
+            await LoadTransfersAsync();
+        }
+    }
+
+
+    // DELETE TRANSFER
+
+    private async Task DeleteTransferAsync(
+        CashBoxTransferDto transfer)
+    {
+        var confirmed = await DialogService.ShowMessageBoxAsync(
+            "سڕینەوەی گواستنەوە",
+            $"ئایا دڵنیایت لە سڕینەوەی گواستنەوەی «{transfer.TransferNumber}»؟",
+            yesText: "بەڵێ، بیسڕەوە",
+            cancelText: "پاشگەزبوونەوە");
+
+        if (confirmed != true)
+            return;
+
+        try
+        {
+            _isLoading = true;
+
+            var deleted = await CashBoxTransferService.DeleteAsync(
+                transfer.Id);
+
+            if (!deleted)
+            {
+                Snackbar.Add(
+                    "ئەم گواستنەوەیە نەدۆزرایەوە یان ناتوانرێت بسڕدرێتەوە.",
+                    Severity.Warning);
+
+                return;
+            }
+
+            Snackbar.Add(
+                "گواستنەوەکە بە سەرکەوتوویی سڕایەوە.",
+                Severity.Success);
+
+            await LoadTransfersAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add(ex.Message, Severity.Error);
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+}
+
+
+<style>
+
+    /* =========================================================
+           CASHBOX TRANSFERS - visual layer (prefix: ct-)
+           Theme-aware: colors come from the MudBlazor palette.
+           ========================================================= */
+
+    /* ---------- Page ---------- */
+
+    .ct-page,
+    .mud-container.ct-page {
+        width: 100%;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .ct-card {
+        border-radius: 16px;
+        background: var(--mud-palette-surface);
+        border-color: var(--mud-palette-lines-default);
+    }
+
+    /* ---------- Header ---------- */
+
+    .ct-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        padding: 4px 2px 0;
+    }
+
+    .ct-header-main {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        min-width: 0;
+    }
+
+    .ct-header-avatar {
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        box-shadow: 0 10px 22px -8px color-mix(in srgb, var(--mud-palette-primary) 55%, transparent);
+    }
+
+    .ct-title {
+        font-weight: 800;
+        line-height: 1.3;
+    }
+
+    .ct-header-action {
+        min-height: 44px;
+        border-radius: 12px;
+        font-weight: 700;
+        box-shadow: 0 10px 22px -10px color-mix(in srgb, var(--mud-palette-primary) 60%, transparent);
+    }
+
+    .ct-refresh {
+        border-radius: 12px;
+    }
+
+    .ct-page {
+        max-width: 1600px;
+        margin: 0 auto;
+    }
+
+    /* ---------- Stat tiles ---------- */
+
+    .ct-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 12px;
+    }
+
+    .ct-stat {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 16px 18px;
+        border-radius: 16px;
+        background: var(--mud-palette-surface);
+        border: 1px solid var(--mud-palette-lines-default);
+        transition: box-shadow .2s ease, transform .2s ease, border-color .2s ease;
+    }
+
+        .ct-stat:hover {
+            transform: translateY(-2px);
+            border-color: color-mix(in srgb, var(--mud-palette-primary) 35%, var(--mud-palette-lines-default));
+            box-shadow: 0 12px 24px -14px color-mix(in srgb, var(--mud-palette-dark) 40%, transparent);
+        }
+
+    .ct-stat-icon {
+        width: 46px;
+        height: 46px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 14px;
+    }
+
+    .ct-tone-primary {
+        color: var(--mud-palette-primary);
+        background: color-mix(in srgb, var(--mud-palette-primary) 13%, transparent);
+    }
+
+    .ct-tone-success {
+        color: var(--mud-palette-success);
+        background: color-mix(in srgb, var(--mud-palette-success) 13%, transparent);
+    }
+
+    .ct-tone-error {
+        color: var(--mud-palette-error);
+        background: color-mix(in srgb, var(--mud-palette-error) 13%, transparent);
+    }
+
+    .ct-tone-info {
+        color: var(--mud-palette-info);
+        background: color-mix(in srgb, var(--mud-palette-info) 13%, transparent);
+    }
+
+    .ct-tone-warning {
+        color: var(--mud-palette-warning);
+        background: color-mix(in srgb, var(--mud-palette-warning) 16%, transparent);
+    }
+
+    .ct-stat-body {
+        min-width: 0;
+    }
+
+    .ct-stat-label {
+        display: block;
+        color: var(--mud-palette-text-secondary);
+    }
+
+    .ct-stat-value {
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.35;
+    }
+
+    /* ---------- Toolbar ---------- */
+
+    .ct-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 12px;
+    }
+
+    .ct-toolbar-main {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .ct-search {
+        flex: 1 1 280px;
+        min-width: 220px;
+    }
+
+    .ct-filter {
+        flex: 0 1 210px;
+        min-width: 160px;
+    }
+
+    .ct-toolbar .mud-input-control {
+        margin-top: 0;
+    }
+
+    .ct-toolbar .mud-button-root {
+        border-radius: 12px;
+    }
+
+        .ct-toolbar .mud-button-root:not(.mud-icon-button) {
+            min-height: 40px;
+        }
+
+    .ct-count {
+        font-weight: 700;
+    }
+
+    /* ---------- Table ---------- */
+
+    .ct-table-card {
+        overflow: hidden;
+    }
+
+    .ct-table {
+        background: transparent;
+        box-shadow: none;
+    }
+
+        .ct-table .mud-table-head .mud-table-cell {
+            white-space: nowrap;
+            font-size: .78rem;
+            font-weight: 700;
+            color: var(--mud-palette-text-secondary);
+            background: color-mix(in srgb, var(--mud-palette-text-primary) 4%, var(--mud-palette-surface));
+            border-bottom: 1px solid var(--mud-palette-lines-default);
+            padding: 12px 14px;
+        }
+
+        .ct-table .mud-table-body .mud-table-cell {
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--mud-palette-table-lines);
+            vertical-align: middle;
+        }
+
+        .ct-table .mud-table-body .mud-table-row:last-child .mud-table-cell {
+            border-bottom: none;
+        }
+
+    .ct-col-number {
+        width: 56px;
+    }
+
+    .ct-col-actions {
+        width: 120px;
+    }
+
+    .ct-row-number {
+        color: var(--mud-palette-text-secondary);
+        font-weight: 600;
+    }
+
+    .ct-actions-cell {
+        white-space: nowrap;
+    }
+
+        .ct-actions-cell .mud-button-root,
+        .ct-actions-cell .mud-icon-button {
+            border-radius: 10px;
+        }
+
+        .ct-actions-cell .mud-tooltip-root + .mud-tooltip-root {
+            margin-inline-start: 6px;
+        }
+
+    .ct-cell-flex {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+    }
+
+    .ct-mini-avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        flex-shrink: 0;
+    }
+
+    .ct-name {
+        font-weight: 700;
+        line-height: 1.4;
+    }
+
+    .ct-name-wrap {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    .ct-desc {
+        max-width: 280px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .ct-mono {
+        font-family: Consolas, "Cascadia Mono", monospace;
+        font-size: .83rem;
+        color: var(--mud-palette-text-secondary);
+        white-space: nowrap;
+    }
+
+    .ct-amount {
+        display: inline-block;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+        .ct-amount.ct-in,
+        .ct-amount.ct-out {
+            padding: 2px 10px;
+            border-radius: 8px;
+        }
+
+    .ct-in {
+        color: var(--mud-palette-success);
+    }
+
+    .ct-out {
+        color: var(--mud-palette-error);
+    }
+
+    .ct-amount.ct-in {
+        background: color-mix(in srgb, var(--mud-palette-success) 11%, transparent);
+    }
+
+    .ct-amount.ct-out {
+        background: color-mix(in srgb, var(--mud-palette-error) 11%, transparent);
+    }
+
+    .ct-note {
+        max-width: 260px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .ct-currency-code {
+        margin-inline-start: 4px;
+        font-size: .75rem;
+        font-weight: 700;
+        color: var(--mud-palette-text-secondary);
+    }
+
+    .ct-empty {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        padding: 44px 16px;
+        text-align: center;
+    }
+
+        .ct-empty .mud-avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 20px;
+            margin-bottom: 8px;
+        }
+
+    /* ---------- Pagination ---------- */
+
+    .ct-pagination {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 10px 14px;
+        border-radius: 16px;
+        border: 1px solid var(--mud-palette-lines-default);
+        background: var(--mud-palette-surface);
+    }
+
+    /* ---------- Responsive ---------- */
+
+    @@media (max-width: 900px) {
+        .ct-toolbar {
+            align-items: stretch;
+        }
+
+        .ct-toolbar-main {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .ct-search, .ct-filter {
+            flex: 1 1 auto;
+            width: 100%;
+        }
+
+        .ct-count {
+            align-self: flex-start;
+        }
+    }
+
+    @@media (max-width: 700px) {
+        .ct-page, .mud-container.ct-page {
+            padding: 12px;
+        }
+
+        .ct-header {
+            align-items: stretch;
+        }
+
+        .ct-header-main {
+            width: 100%;
+        }
+
+        .ct-header-action {
+            width: 100%;
+        }
+
+        .ct-stats {
+            grid-template-columns: 1fr;
+        }
+
+        .ct-stat {
+            padding: 14px;
+        }
+    }
+
+</style>

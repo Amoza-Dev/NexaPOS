@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿
+using Microsoft.EntityFrameworkCore;
 using NexaPOS.Application.DTOs.Account;
 using NexaPOS.Application.Interfaces;
 using NexaPOS.Domain.Entities;
@@ -36,55 +37,34 @@ public class AccountService : IAccountService
     {
         await _currentBranchContext.InitializeAsync();
 
-        var isAdmin =
-            await _userBranchService.IsAdminAsync();
-
-        // =====================================================
-        // NON-ADMIN
-        // =====================================================
+        var isAdmin = await _userBranchService.IsAdminAsync();
 
         if (!isAdmin)
         {
-            var branchId =
-                _currentBranchContext.BranchId;
+            var branchId = _currentBranchContext.BranchId;
 
             if (!branchId.HasValue)
-            {
                 throw new UnauthorizedAccessException(
                     "بەکارهێنەر بە هیچ لقێکەوە پەیوەندی نییە.");
-            }
 
             return branchId.Value;
         }
 
-        // =====================================================
-        // ADMIN + SELECTED BRANCH
-        // =====================================================
-
         if (!_currentBranchContext.IsAllBranches)
         {
-            var currentBranchId =
-                _currentBranchContext.BranchId;
+            var currentBranchId = _currentBranchContext.BranchId;
 
             if (!currentBranchId.HasValue)
-            {
                 throw new UnauthorizedAccessException(
                     "لقی ئێستا دیاری نەکراوە.");
-            }
 
             if (requestedBranchId.HasValue &&
                 requestedBranchId.Value != currentBranchId.Value)
-            {
                 throw new UnauthorizedAccessException(
                     "ناتوانیت لە دەرەوەی لقی ئێستا کار بکەیت.");
-            }
 
             return currentBranchId.Value;
         }
-
-        // =====================================================
-        // ADMIN + ALL BRANCHES
-        // =====================================================
 
         return requestedBranchId;
     }
@@ -100,26 +80,17 @@ public class AccountService : IAccountService
         await using var context =
             await _contextFactory.CreateDbContextAsync();
 
-        var branchId =
-            _currentBranchContext.BranchId;
+        var branchId = _currentBranchContext.BranchId;
 
-        var query =
-            context.Accounts
-                .AsNoTracking()
-                .Include(x => x.Branch)
-                .Where(x => !x.IsDeleted)
-                .AsQueryable();
-
-        // -----------------------------------------------------
-        // Selected Branch
-        // -----------------------------------------------------
+        var query = context.Accounts
+            .AsNoTracking()
+            .Include(x => x.Branch)
+            .Include(x => x.Currency)
+            .Where(x => !x.IsDeleted)
+            .AsQueryable();
 
         if (branchId.HasValue)
-        {
-            query =
-                query.Where(x =>
-                    x.BranchId == branchId.Value);
-        }
+            query = query.Where(x => x.BranchId == branchId.Value);
 
         return await query
             .OrderBy(x => x.AccountNumber)
@@ -127,55 +98,31 @@ public class AccountService : IAccountService
             .ThenBy(x => x.Id)
             .Select(x => new AccountDto
             {
-                Id =
-                    x.Id,
+                Id = x.Id,
+                AccountNumber = x.AccountNumber,
+                Name = x.Name,
+                Phone = x.Phone,
+                Address = x.Address,
+                Notes = x.Notes,
 
-                AccountNumber =
-                    x.AccountNumber,
+                IsCustomer = x.IsCustomer,
+                IsSupplier = x.IsSupplier,
+                IsExpense = x.IsExpense,
+                IsOther = x.IsOther,
 
-                Name =
-                    x.Name,
+                OpeningBalance = x.OpeningBalance,
+                IsActive = x.IsActive,
 
-                Phone =
-                    x.Phone,
+                BranchId = x.BranchId,
+                BranchName = x.Branch != null ? x.Branch.Name : null,
 
-                Address =
-                    x.Address,
+                CurrencyId = x.CurrencyId,
+                CurrencyCode = x.Currency != null ? x.Currency.Code : null,
+                CurrencyName = x.Currency != null ? x.Currency.Name : null,
+                CurrencySymbol = x.Currency != null ? x.Currency.Symbol : null,
 
-                Notes =
-                    x.Notes,
-
-                IsCustomer =
-                    x.IsCustomer,
-
-                IsSupplier =
-                    x.IsSupplier,
-
-                IsExpense =
-                    x.IsExpense,
-
-                IsOther =
-                    x.IsOther,
-
-                OpeningBalance =
-                    x.OpeningBalance,
-
-                IsActive =
-                    x.IsActive,
-
-                BranchId =
-                    x.BranchId,
-
-                BranchName =
-                    x.Branch != null
-                        ? x.Branch.Name
-                        : null,
-
-                CreatedAt =
-                    x.CreatedAt,
-
-                UpdatedAt =
-                    x.UpdatedAt
+                CreatedAt = x.CreatedAt,
+                UpdatedAt = x.UpdatedAt
             })
             .ToListAsync();
     }
@@ -191,81 +138,46 @@ public class AccountService : IAccountService
         await using var context =
             await _contextFactory.CreateDbContextAsync();
 
-        var branchId =
-            _currentBranchContext.BranchId;
+        var branchId = _currentBranchContext.BranchId;
 
-        var query =
-            context.Accounts
-                .AsNoTracking()
-                .Include(x => x.Branch)
-                .Where(x =>
-                    x.Id == id &&
-                    !x.IsDeleted)
-                .AsQueryable();
-
-        // -----------------------------------------------------
-        // Selected Branch
-        // -----------------------------------------------------
+        var query = context.Accounts
+            .AsNoTracking()
+            .Include(x => x.Branch)
+            .Include(x => x.Currency)
+            .Where(x => x.Id == id && !x.IsDeleted)
+            .AsQueryable();
 
         if (branchId.HasValue)
-        {
-            query =
-                query.Where(x =>
-                    x.BranchId == branchId.Value);
-        }
+            query = query.Where(x => x.BranchId == branchId.Value);
 
         return await query
             .Select(x => new AccountDto
             {
-                Id =
-                    x.Id,
+                Id = x.Id,
+                AccountNumber = x.AccountNumber,
+                Name = x.Name,
+                Phone = x.Phone,
+                Address = x.Address,
+                Notes = x.Notes,
 
-                AccountNumber =
-                    x.AccountNumber,
+                IsCustomer = x.IsCustomer,
+                IsSupplier = x.IsSupplier,
+                IsExpense = x.IsExpense,
+                IsOther = x.IsOther,
 
-                Name =
-                    x.Name,
+                OpeningBalance = x.OpeningBalance,
+                IsActive = x.IsActive,
 
-                Phone =
-                    x.Phone,
+                BranchId = x.BranchId,
+                BranchName = x.Branch != null ? x.Branch.Name : null,
 
-                Address =
-                    x.Address,
+                CurrencyId = x.CurrencyId,
+                CurrencyCode = x.Currency != null ? x.Currency.Code : null,
+                CurrencyName = x.Currency != null ? x.Currency.Name : null,
+                CurrencySymbol = x.Currency != null ? x.Currency.Symbol : null,
 
-                Notes =
-                    x.Notes,
-
-                IsCustomer =
-                    x.IsCustomer,
-
-                IsSupplier =
-                    x.IsSupplier,
-
-                IsExpense =
-                    x.IsExpense,
-
-                IsOther =
-                    x.IsOther,
-
-                OpeningBalance =
-                    x.OpeningBalance,
-
-                IsActive =
-                    x.IsActive,
-
-                BranchId =
-                    x.BranchId,
-
-                BranchName =
-                    x.Branch != null
-                        ? x.Branch.Name
-                        : null,
-
-                CreatedAt =
-                    x.CreatedAt,
-
-                UpdatedAt =
-                    x.UpdatedAt
+                CreatedAt = x.CreatedAt,
+                UpdatedAt = x.UpdatedAt
             })
             .FirstOrDefaultAsync();
     }
@@ -274,183 +186,113 @@ public class AccountService : IAccountService
     // CREATE
     // =========================================================
 
-    public async Task<AccountDto> CreateAsync(
-        CreateAccountDto dto)
+    public async Task<AccountDto> CreateAsync(CreateAccountDto dto)
     {
         if (dto is null)
-        {
             throw new ArgumentNullException(nameof(dto));
-        }
 
         if (string.IsNullOrWhiteSpace(dto.Name))
-        {
-            throw new InvalidOperationException(
-                "ناوی حیساب پێویستە.");
-        }
+            throw new InvalidOperationException("ناوی حیساب پێویستە.");
 
         await _currentBranchContext.InitializeAsync();
 
         var accountBranchId =
-            await GetEffectiveBranchIdAsync(
-                dto.BranchId);
-
-        // -----------------------------------------------------
-        // Account MUST have a concrete branch
-        // -----------------------------------------------------
+            await GetEffectiveBranchIdAsync(dto.BranchId);
 
         if (!accountBranchId.HasValue)
-        {
             throw new InvalidOperationException(
                 "پێش دروستکردنی حیساب دەبێت لقێک هەڵبژێردرێت.");
-        }
 
         await using var context =
             await _contextFactory.CreateDbContextAsync();
 
-        // -----------------------------------------------------
-        // Validate Branch
-        // -----------------------------------------------------
-
-        var branch =
-            await context.Branches
-                .FirstOrDefaultAsync(
-                    x =>
-                        x.Id == accountBranchId.Value &&
-                        !x.IsDeleted);
+        var branch = await context.Branches
+            .FirstOrDefaultAsync(x =>
+                x.Id == accountBranchId.Value &&
+                !x.IsDeleted);
 
         if (branch is null)
-        {
-            throw new InvalidOperationException(
-                "لقەکە نەدۆزرایەوە.");
-        }
+            throw new InvalidOperationException("لقەکە نەدۆزرایەوە.");
 
         if (!branch.IsActive)
-        {
-            throw new InvalidOperationException(
-                "ئەم لقە چالاک نییە.");
-        }
+            throw new InvalidOperationException("ئەم لقە چالاک نییە.");
 
-        // -----------------------------------------------------
-        // Generate Account Number
-        // -----------------------------------------------------
+        var currency = await context.Currencies
+            .FirstOrDefaultAsync(x => x.Id == dto.CurrencyId);
 
+        if (currency is null)
+            throw new InvalidOperationException("دراوی حیساب نەدۆزرایەوە.");
+
+        if (!currency.IsActive)
+            throw new InvalidOperationException("ئەم دراوە چالاک نییە.");
+
+        // Generate Account Number: AAC-01-100001
         var accountNumber =
             await _numberingService.GetNextCodeAsync(
                 accountBranchId.Value,
                 NumberingType.Account);
 
-        // -----------------------------------------------------
-        // Create Account
-        // -----------------------------------------------------
+        var account = new Account
+        {
+            Id = Guid.NewGuid(),
 
-        var account =
-            new Account
-            {
-                Id =
-                    Guid.NewGuid(),
+            AccountNumber = accountNumber,
+            Name = dto.Name.Trim(),
+            Phone = dto.Phone,
+            Address = dto.Address,
+            Notes = dto.Notes,
 
-                AccountNumber =
-                    accountNumber,
+            IsCustomer = dto.IsCustomer,
+            IsSupplier = dto.IsSupplier,
+            IsExpense = dto.IsExpense,
+            IsOther = dto.IsOther,
 
-                Name =
-                    dto.Name.Trim(),
+            OpeningBalance = dto.OpeningBalance,
+            IsActive = dto.IsActive,
 
-                Phone =
-                    dto.Phone,
+            BranchId = accountBranchId.Value,
+            Branch = branch,
 
-                Address =
-                    dto.Address,
-
-                Notes =
-                    dto.Notes,
-
-                IsCustomer =
-                    dto.IsCustomer,
-
-                IsSupplier =
-                    dto.IsSupplier,
-
-                IsExpense =
-                    dto.IsExpense,
-
-                IsOther =
-                    dto.IsOther,
-
-                OpeningBalance =
-                    dto.OpeningBalance,
-
-                IsActive =
-                    dto.IsActive,
-
-                BranchId =
-                    accountBranchId.Value,
-
-                Branch =
-                    branch
-            };
+            CurrencyId = currency.Id,
+            Currency = currency
+        };
 
         context.Accounts.Add(account);
 
-        // =====================================================
-        // OPENING BALANCE
-        // =====================================================
+        // Opening Balance Transaction
+        var openingTransactionType =
+            dto.OpeningBalance < 0
+                ? FinancialTransactionType.OpeningBalanceCredit
+                : FinancialTransactionType.OpeningBalance;
 
-        if (!dto.OpeningBalanceCurrencyId.HasValue)
+        var openingTransaction = new FinancialTransaction
         {
-            throw new InvalidOperationException(
-                "دراوی بڕی سەرەتایی پێویستە.");
-        }
+            Id = Guid.NewGuid(),
 
-        var currencyExists =
-            await context.Currencies
-                .AnyAsync(
-                    x =>
-                        x.Id ==
-                        dto.OpeningBalanceCurrencyId.Value);
+            AccountId = account.Id,
+            Account = account,
 
-        if (!currencyExists)
-        {
-            throw new InvalidOperationException(
-                "دراوی بڕی سەرەتایی نەدۆزرایەوە.");
-        }
+            OriginalCurrencyId = currency.Id,
+            OriginalCurrency = currency,
 
-        var openingTransaction =
-            new FinancialTransaction
-            {
-                Id =
-                    Guid.NewGuid(),
+            OriginalAmount = Math.Abs(dto.OpeningBalance),
+            Amount = Math.Abs(dto.OpeningBalance),
+            ExchangeRate = 1,
 
-                AccountId =
-                    account.Id,
+            Type = openingTransactionType,
 
-                CurrencyId =
-                    dto.OpeningBalanceCurrencyId.Value,
+            ReferenceNumber =
+                await _numberingService.GetNextCodeAsync(
+                    accountBranchId.Value,
+                    NumberingType.AccountOpeningBalance),
 
-                Amount =
-                    Math.Abs(dto.OpeningBalance),
+            Description = "بڕی سەرەتایی حیساب",
+            Date = DateTime.UtcNow
+        };
 
-                Type =
-                    FinancialTransactionType.OpeningBalance,
+        context.FinancialTransactions.Add(openingTransaction);
 
-                ReferenceNumber =
-                    await _numberingService.GetNextCodeAsync(
-                        accountBranchId.Value,
-                        NumberingType.AccountOpeningBalance),
-
-                Description =
-                    "بڕی سەرەتایی حیساب",
-
-                Date =
-                    DateTime.UtcNow
-            };
-
-        context.FinancialTransactions.Add(
-            openingTransaction);
-
-        // =====================================================
-        // SAVE
-        // =====================================================
-
+        // Save Account and Opening Balance together
         await context.SaveChangesAsync();
 
         return MapToDto(account);
@@ -460,100 +302,51 @@ public class AccountService : IAccountService
     // UPDATE
     // =========================================================
 
-    public async Task<AccountDto?> UpdateAsync(
-        UpdateAccountDto dto)
+    public async Task<AccountDto?> UpdateAsync(UpdateAccountDto dto)
     {
         if (dto is null)
-        {
             throw new ArgumentNullException(nameof(dto));
-        }
 
         if (string.IsNullOrWhiteSpace(dto.Name))
-        {
-            throw new InvalidOperationException(
-                "ناوی حیساب پێویستە.");
-        }
+            throw new InvalidOperationException("ناوی حیساب پێویستە.");
 
         await _currentBranchContext.InitializeAsync();
 
-        var currentBranchId =
-            _currentBranchContext.BranchId;
+        var currentBranchId = _currentBranchContext.BranchId;
 
         await using var context =
             await _contextFactory.CreateDbContextAsync();
 
-        var query =
-            context.Accounts
-                .Include(x => x.Branch)
-                .Where(x =>
-                    x.Id == dto.Id &&
-                    !x.IsDeleted)
-                .AsQueryable();
-
-        // -----------------------------------------------------
-        // Selected Branch
-        // -----------------------------------------------------
+        var query = context.Accounts
+            .Include(x => x.Branch)
+            .Include(x => x.Currency)
+            .Where(x => x.Id == dto.Id && !x.IsDeleted)
+            .AsQueryable();
 
         if (currentBranchId.HasValue)
-        {
-            query =
-                query.Where(x =>
-                    x.BranchId == currentBranchId.Value);
-        }
+            query = query.Where(x => x.BranchId == currentBranchId.Value);
 
-        var account =
-            await query.FirstOrDefaultAsync();
+        var account = await query.FirstOrDefaultAsync();
 
         if (account is null)
-        {
             return null;
-        }
-
-        // -----------------------------------------------------
-        // ACCOUNT BRANCH CANNOT BE CHANGED
-        // -----------------------------------------------------
 
         if (dto.BranchId.HasValue &&
             dto.BranchId.Value != account.BranchId)
-        {
             throw new UnauthorizedAccessException(
                 "ناتوانیت لقەی حیساب بگۆڕیت.");
-        }
 
-        // -----------------------------------------------------
-        // BASIC INFORMATION
-        // -----------------------------------------------------
+        account.Name = dto.Name.Trim();
+        account.Phone = dto.Phone;
+        account.Address = dto.Address;
+        account.Notes = dto.Notes;
 
-        account.Name =
-            dto.Name.Trim();
+        account.IsCustomer = dto.IsCustomer;
+        account.IsSupplier = dto.IsSupplier;
+        account.IsExpense = dto.IsExpense;
+        account.IsOther = dto.IsOther;
 
-        account.Phone =
-            dto.Phone;
-
-        account.Address =
-            dto.Address;
-
-        account.Notes =
-            dto.Notes;
-
-        account.IsCustomer =
-            dto.IsCustomer;
-
-        account.IsSupplier =
-            dto.IsSupplier;
-
-        account.IsExpense =
-            dto.IsExpense;
-
-        account.IsOther =
-            dto.IsOther;
-
-        account.IsActive =
-            dto.IsActive;
-
-        // -----------------------------------------------------
-        // SAVE
-        // -----------------------------------------------------
+        account.IsActive = dto.IsActive;
 
         await context.SaveChangesAsync();
 
@@ -571,55 +364,27 @@ public class AccountService : IAccountService
         await using var context =
             await _contextFactory.CreateDbContextAsync();
 
-        var branchId =
-            _currentBranchContext.BranchId;
+        var branchId = _currentBranchContext.BranchId;
 
-        var query =
-            context.Accounts
-                .Where(x =>
-                    x.Id == id &&
-                    !x.IsDeleted)
-                .AsQueryable();
-
-        // -----------------------------------------------------
-        // Selected Branch
-        // -----------------------------------------------------
+        var query = context.Accounts
+            .Where(x => x.Id == id && !x.IsDeleted)
+            .AsQueryable();
 
         if (branchId.HasValue)
-        {
-            query =
-                query.Where(x =>
-                    x.BranchId == branchId.Value);
-        }
+            query = query.Where(x => x.BranchId == branchId.Value);
 
-        var account =
-            await query.FirstOrDefaultAsync();
+        var account = await query.FirstOrDefaultAsync();
 
         if (account is null)
-        {
             return false;
-        }
-
-        // -----------------------------------------------------
-        // Financial Transactions
-        // -----------------------------------------------------
 
         var hasTransactions =
             await context.FinancialTransactions
-                .AnyAsync(
-                    x =>
-                        x.AccountId == id &&
-                        !x.IsDeleted);
+                .AnyAsync(x => x.AccountId == id && !x.IsDeleted);
 
         if (hasTransactions)
-        {
             throw new InvalidOperationException(
                 "حیسابێک کە مامەڵەی دارایی هەیە ناتوانرێت بسڕدرەوە.");
-        }
-
-        // -----------------------------------------------------
-        // DELETE
-        // -----------------------------------------------------
 
         context.Accounts.Remove(account);
 
@@ -640,81 +405,56 @@ public class AccountService : IAccountService
         await using var context =
             await _contextFactory.CreateDbContextAsync();
 
-        var branchId =
-            _currentBranchContext.BranchId;
+        var branchId = _currentBranchContext.BranchId;
 
-        var accountQuery =
-            context.Accounts
-                .AsNoTracking()
-                .Where(x =>
-                    x.Id == accountId &&
-                    !x.IsDeleted)
-                .AsQueryable();
-
-        // -----------------------------------------------------
-        // Selected Branch
-        // -----------------------------------------------------
+        var accountQuery = context.Accounts
+            .AsNoTracking()
+            .Include(x => x.Currency)
+            .Where(x => x.Id == accountId && !x.IsDeleted)
+            .AsQueryable();
 
         if (branchId.HasValue)
-        {
-            accountQuery =
-                accountQuery.Where(x =>
-                    x.BranchId == branchId.Value);
-        }
+            accountQuery = accountQuery.Where(
+                x => x.BranchId == branchId.Value);
 
-        var accountExists =
-            await accountQuery.AnyAsync();
+        var account = await accountQuery.FirstOrDefaultAsync();
 
-        if (!accountExists)
-        {
+        if (account is null)
             return new List<AccountBalanceDto>();
+
+        var transactions = await context.FinancialTransactions
+            .AsNoTracking()
+            .Where(x => x.AccountId == accountId && !x.IsDeleted)
+            .OrderBy(x => x.Date)
+            .ThenBy(x => x.Id)
+            .ToListAsync();
+
+        decimal totalIncoming = 0;
+        decimal totalOutgoing = 0;
+
+        foreach (var transaction in transactions)
+        {
+            if (IsIncoming(transaction.Type))
+                totalIncoming += transaction.Amount;
+            else
+                totalOutgoing += transaction.Amount;
         }
 
-        var transactions =
-            await context.FinancialTransactions
-                .AsNoTracking()
-                .Include(x => x.Currency)
-                .Where(x =>
-                    x.AccountId == accountId &&
-                    !x.IsDeleted)
-                .ToListAsync();
-
-        return transactions
-            .GroupBy(x => new
+        return new List<AccountBalanceDto>
+        {
+            new AccountBalanceDto
             {
-                x.CurrencyId,
+                AccountId = account.Id,
+                AccountName = account.Name,
 
-                CurrencyCode =
-                    x.Currency != null
-                        ? x.Currency.Code
-                        : string.Empty
-            })
-            .Select(group =>
-            {
-                decimal balance = 0;
+                CurrencyId = account.CurrencyId,
+                CurrencyCode = account.Currency?.Code ?? string.Empty,
 
-                foreach (var transaction in group)
-                {
-                    balance =
-                        IsIncoming(transaction.Type)
-                            ? balance + transaction.Amount
-                            : balance - transaction.Amount;
-                }
-
-                return new AccountBalanceDto
-                {
-                    CurrencyId =
-                        group.Key.CurrencyId,
-
-                    CurrencyCode =
-                        group.Key.CurrencyCode,
-
-                    Balance =
-                        balance
-                };
-            })
-            .OrderBy(x => x.CurrencyCode)
-            .ToList();
+                TotalIncoming = totalIncoming,
+                TotalOutgoing = totalOutgoing,
+                Balance = totalIncoming - totalOutgoing
+            }
+        };
     }
 
     // =========================================================
@@ -732,165 +472,105 @@ public class AccountService : IAccountService
         await using var context =
             await _contextFactory.CreateDbContextAsync();
 
-        var branchId =
-            _currentBranchContext.BranchId;
+        var branchId = _currentBranchContext.BranchId;
 
-        var accountQuery =
-            context.Accounts
-                .AsNoTracking()
-                .Where(x =>
-                    x.Id == accountId &&
-                    !x.IsDeleted)
-                .AsQueryable();
+        var accountQuery = context.Accounts
+            .AsNoTracking()
+            .Include(x => x.Currency)
+            .Where(x => x.Id == accountId && !x.IsDeleted)
+            .AsQueryable();
 
         if (branchId.HasValue)
-        {
-            accountQuery =
-                accountQuery.Where(x =>
-                    x.BranchId == branchId.Value);
-        }
+            accountQuery = accountQuery.Where(
+                x => x.BranchId == branchId.Value);
 
-        var accountExists =
-            await accountQuery.AnyAsync();
+        var account = await accountQuery.FirstOrDefaultAsync();
 
-        if (!accountExists)
-        {
+        if (account is null)
             return new List<AccountStatementDto>();
-        }
 
-        var from =
-            fromDate?.Date;
+        var from = fromDate?.Date;
+        var to = toDate?.Date.AddDays(1);
 
-        var to =
-            toDate?.Date.AddDays(1);
-
-        var query =
-            context.FinancialTransactions
-                .AsNoTracking()
-                .Include(x => x.Currency)
-                .Where(x =>
-                    x.AccountId == accountId &&
-                    !x.IsDeleted);
+        var query = context.FinancialTransactions
+            .AsNoTracking()
+            .Include(x => x.OriginalCurrency)
+            .Where(x => x.AccountId == accountId && !x.IsDeleted);
 
         if (to.HasValue)
+            query = query.Where(x => x.Date < to.Value);
+
+        var transactions = await query
+            .OrderBy(x => x.Date)
+            .ThenBy(x => x.Id)
+            .ToListAsync();
+
+        var result = new List<AccountStatementDto>();
+
+        decimal balance = 0;
+        int rowNumber = 1;
+
+        foreach (var transaction in transactions)
         {
-            query =
-                query.Where(x =>
-                    x.Date < to.Value);
-        }
+            var incoming = IsIncoming(transaction.Type);
 
-        var transactions =
-            await query
-                .OrderBy(x => x.CurrencyId)
-                .ThenBy(x => x.Date)
-                .ThenBy(x => x.Id)
-                .ToListAsync();
+            balance = incoming
+                ? balance + transaction.Amount
+                : balance - transaction.Amount;
 
-        var result =
-            new List<AccountStatementDto>();
+            if (from.HasValue && transaction.Date < from.Value)
+                continue;
 
-        foreach (var currencyGroup in
-                 transactions.GroupBy(x => new
-                 {
-                     x.CurrencyId,
+            if (transactionType.HasValue &&
+                transaction.Type != transactionType.Value)
+                continue;
 
-                     CurrencyCode =
-                         x.Currency != null
-                             ? x.Currency.Code
-                             : string.Empty
-                 }))
-        {
-            decimal balance = 0;
+            string? userName = null;
 
-            int rowNumber = 1;
-
-            foreach (var transaction in
-                     currencyGroup
-                         .OrderBy(x => x.Date)
-                         .ThenBy(x => x.Id))
+            if (!string.IsNullOrWhiteSpace(transaction.CreatedBy))
             {
-                var incoming =
-                    IsIncoming(transaction.Type);
-
-                balance =
-                    incoming
-                        ? balance + transaction.Amount
-                        : balance - transaction.Amount;
-
-                if (from.HasValue &&
-                    transaction.Date < from.Value)
-                {
-                    continue;
-                }
-
-                if (transactionType.HasValue &&
-                    transaction.Type != transactionType.Value)
-                {
-                    continue;
-                }
-
-                // هێنانی ناوی بەکارهێنەر لە ڕێگەی CreatedBy ـەوە
-                string? userName = null;
-                if (!string.IsNullOrWhiteSpace(transaction.CreatedBy))
-                {
-                    userName = await context.Users
-                        .Where(u => u.Id.ToString() == transaction.CreatedBy)
-                        .Select(u => u.UserName)
-                        .FirstOrDefaultAsync();
-                }
-
-                result.Add(
-                    new AccountStatementDto
-                    {
-                        RowNumber =
-                            rowNumber,
-
-                        TransactionId =
-                            transaction.Id,
-
-                        ReferenceNumber =
-                            transaction.ReferenceNumber,
-
-                        Date =
-                            transaction.Date,
-
-                        TransactionType =
-                            transaction.Type,
-
-                        Description =
-                            transaction.Description,
-
-                        Amount =
-                            transaction.Amount,
-
-                        Direction =
-                            incoming
-                                ? "هات"
-                                : "دەرچوو",
-
-                        CreatedBy =
-                            transaction.CreatedBy,
-
-                        UserName =
-                            userName,
-
-                        Balance =
-                            balance,
-
-                        CurrencyId =
-                            transaction.CurrencyId,
-
-                        CurrencyCode =
-                            currencyGroup.Key.CurrencyCode
-                    });
-
-                rowNumber++;
+                userName = await context.Users
+                    .Where(u => u.Id.ToString() == transaction.CreatedBy)
+                    .Select(u => u.UserName)
+                    .FirstOrDefaultAsync();
             }
+
+            result.Add(new AccountStatementDto
+            {
+                RowNumber = rowNumber++,
+
+                TransactionId = transaction.Id,
+                ReferenceNumber = transaction.ReferenceNumber,
+                Date = transaction.Date,
+
+                TransactionType = transaction.Type,
+                Description = transaction.Description,
+
+                Amount = transaction.Amount,
+
+                OriginalAmount = transaction.OriginalAmount,
+                OriginalCurrencyId = transaction.OriginalCurrencyId,
+                OriginalCurrencyCode =
+                    transaction.OriginalCurrency != null
+                        ? transaction.OriginalCurrency.Code
+                        : string.Empty,
+
+                ExchangeRate = transaction.ExchangeRate,
+
+                Direction = incoming ? "هات" : "دەرچوو",
+
+                CreatedBy = transaction.CreatedBy,
+                UserName = userName,
+
+                Balance = balance,
+
+                CurrencyId = account.CurrencyId,
+                CurrencyCode = account.Currency?.Code ?? string.Empty
+            });
         }
 
         return result
-            .OrderBy(x => x.CurrencyCode)
-            .ThenBy(x => x.Date)
+            .OrderBy(x => x.Date)
             .ThenBy(x => x.RowNumber)
             .ToList();
     }
@@ -911,195 +591,111 @@ public class AccountService : IAccountService
         await using var context =
             await _contextFactory.CreateDbContextAsync();
 
-        var branchId =
-            _currentBranchContext.BranchId;
+        var branchId = _currentBranchContext.BranchId;
 
-        var accountQuery =
-            context.Accounts
-                .AsNoTracking()
-                .Where(x =>
-                    x.Id == accountId &&
-                    !x.IsDeleted)
-                .AsQueryable();
+        var accountQuery = context.Accounts
+            .AsNoTracking()
+            .Include(x => x.Currency)
+            .Where(x => x.Id == accountId && !x.IsDeleted)
+            .AsQueryable();
 
         if (branchId.HasValue)
-        {
-            accountQuery =
-                accountQuery.Where(x =>
-                    x.BranchId == branchId.Value);
-        }
+            accountQuery = accountQuery.Where(
+                x => x.BranchId == branchId.Value);
 
-        var accountExists =
-            await accountQuery.AnyAsync();
+        var account = await accountQuery.FirstOrDefaultAsync();
 
-        if (!accountExists)
-        {
+        if (account is null)
             return new List<AccountStatementSummaryDto>();
-        }
 
-        var from =
-            fromDate?.Date;
+        var from = fromDate?.Date;
+        var to = toDate?.Date.AddDays(1);
 
-        var to =
-            toDate?.Date.AddDays(1);
-
-        var query =
-            context.FinancialTransactions
-                .AsNoTracking()
-                .Include(x => x.Currency)
-                .Where(x =>
-                    x.AccountId == accountId &&
-                    !x.IsDeleted);
+        var query = context.FinancialTransactions
+            .AsNoTracking()
+            .Where(x => x.AccountId == accountId && !x.IsDeleted);
 
         if (to.HasValue)
+            query = query.Where(x => x.Date < to.Value);
+
+        var transactions = await query
+            .OrderBy(x => x.Date)
+            .ThenBy(x => x.Id)
+            .ToListAsync();
+
+        decimal openingBalance = 0;
+        decimal totalIncoming = 0;
+        decimal totalOutgoing = 0;
+
+        foreach (var transaction in transactions)
         {
-            query =
-                query.Where(x =>
-                    x.Date < to.Value);
-        }
+            var incoming = IsIncoming(transaction.Type);
 
-        var transactions =
-            await query
-                .OrderBy(x => x.CurrencyId)
-                .ThenBy(x => x.Date)
-                .ThenBy(x => x.Id)
-                .ToListAsync();
-
-        var summaries =
-            new List<AccountStatementSummaryDto>();
-
-        foreach (var currencyGroup in
-                 transactions.GroupBy(x => new
-                 {
-                     x.CurrencyId,
-
-                     CurrencyCode =
-                         x.Currency != null
-                             ? x.Currency.Code
-                             : string.Empty
-                 }))
-        {
-            decimal openingBalance = 0;
-            decimal totalIncoming = 0;
-            decimal totalOutgoing = 0;
-
-            foreach (var transaction in
-                     currencyGroup
-                         .OrderBy(x => x.Date)
-                         .ThenBy(x => x.Id))
+            if (from.HasValue && transaction.Date < from.Value)
             {
-                var incoming =
-                    IsIncoming(transaction.Type);
+                openingBalance += incoming
+                    ? transaction.Amount
+                    : -transaction.Amount;
 
-                if (from.HasValue &&
-                    transaction.Date < from.Value)
-                {
-                    openingBalance =
-                        incoming
-                            ? openingBalance + transaction.Amount
-                            : openingBalance - transaction.Amount;
-
-                    continue;
-                }
-
-                if (transactionType.HasValue &&
-                    transaction.Type != transactionType.Value)
-                {
-                    continue;
-                }
-
-                if (incoming)
-                {
-                    totalIncoming +=
-                        transaction.Amount;
-                }
-                else
-                {
-                    totalOutgoing +=
-                        transaction.Amount;
-                }
+                continue;
             }
 
-            var closingBalance =
-                openingBalance +
-                totalIncoming -
-                totalOutgoing;
+            if (transactionType.HasValue &&
+                transaction.Type != transactionType.Value)
+                continue;
 
-            summaries.Add(
-                new AccountStatementSummaryDto
-                {
-                    CurrencyId =
-                        currencyGroup.Key.CurrencyId,
-
-                    CurrencyCode =
-                        currencyGroup.Key.CurrencyCode,
-
-                    OpeningBalance =
-                        openingBalance,
-
-                    TotalIncoming =
-                        totalIncoming,
-
-                    TotalOutgoing =
-                        totalOutgoing,
-
-                    ClosingBalance =
-                        closingBalance
-                });
+            if (incoming)
+                totalIncoming += transaction.Amount;
+            else
+                totalOutgoing += transaction.Amount;
         }
 
-        return summaries
-            .OrderBy(x => x.CurrencyCode)
-            .ToList();
+        var closingBalance =
+            openingBalance + totalIncoming - totalOutgoing;
+
+        return new List<AccountStatementSummaryDto>
+        {
+            new AccountStatementSummaryDto
+            {
+                CurrencyId = account.CurrencyId,
+                CurrencyCode = account.Currency?.Code ?? string.Empty,
+
+                OpeningBalance = openingBalance,
+                TotalIncoming = totalIncoming,
+                TotalOutgoing = totalOutgoing,
+                ClosingBalance = closingBalance
+            }
+        };
     }
 
     // =========================================================
     // IS INCOMING
     // =========================================================
 
-    private static bool IsIncoming(
-        FinancialTransactionType type)
+    private static bool IsIncoming(FinancialTransactionType type)
     {
         return type switch
         {
-            FinancialTransactionType.OpeningBalance
-                => true,
+            FinancialTransactionType.OpeningBalance => true,
+            FinancialTransactionType.OpeningBalanceCredit => false,
 
-            FinancialTransactionType.Purchase
-                => true,
+            FinancialTransactionType.Purchase => true,
+            FinancialTransactionType.PurchaseDiscount => false,
 
-            FinancialTransactionType.PurchaseDiscount
-                => false,
+            FinancialTransactionType.Sale => false,
+            FinancialTransactionType.SaleDiscount => true,
 
-            FinancialTransactionType.Sale
-                => false,
+            FinancialTransactionType.Payment => false,
+            FinancialTransactionType.PaymentDiscount => true,
 
-            FinancialTransactionType.SaleDiscount
-                => true,
+            FinancialTransactionType.Receipt => true,
+            FinancialTransactionType.ReceiptDiscount => false,
 
-            FinancialTransactionType.Payment
-                => false,
+            FinancialTransactionType.Return => true,
+            FinancialTransactionType.DamageAdjustment => false,
 
-            FinancialTransactionType.PaymentDiscount
-                => true,
-
-            FinancialTransactionType.Receipt
-                => true,
-
-            FinancialTransactionType.ReceiptDiscount
-                => false,
-
-            FinancialTransactionType.Return
-                => true,
-
-            FinancialTransactionType.DamageAdjustment
-                => false,
-
-            FinancialTransactionType.Adjustment
-                => true,
-
-            FinancialTransactionType.Other
-                => true,
+            FinancialTransactionType.Adjustment => true,
+            FinancialTransactionType.Other => true,
 
             _ => false
         };
@@ -1109,58 +705,36 @@ public class AccountService : IAccountService
     // MAP ACCOUNT TO DTO
     // =========================================================
 
-    private static AccountDto MapToDto(
-        Account account)
+    private static AccountDto MapToDto(Account account)
     {
         return new AccountDto
         {
-            Id =
-                account.Id,
+            Id = account.Id,
 
-            AccountNumber =
-                account.AccountNumber,
+            AccountNumber = account.AccountNumber,
+            Name = account.Name,
+            Phone = account.Phone,
+            Address = account.Address,
+            Notes = account.Notes,
 
-            Name =
-                account.Name,
+            IsCustomer = account.IsCustomer,
+            IsSupplier = account.IsSupplier,
+            IsExpense = account.IsExpense,
+            IsOther = account.IsOther,
 
-            Phone =
-                account.Phone,
+            OpeningBalance = account.OpeningBalance,
+            IsActive = account.IsActive,
 
-            Address =
-                account.Address,
+            BranchId = account.BranchId,
+            BranchName = account.Branch?.Name,
 
-            Notes =
-                account.Notes,
+            CurrencyId = account.CurrencyId,
+            CurrencyCode = account.Currency?.Code,
+            CurrencyName = account.Currency?.Name,
+            CurrencySymbol = account.Currency?.Symbol,
 
-            IsCustomer =
-                account.IsCustomer,
-
-            IsSupplier =
-                account.IsSupplier,
-
-            IsExpense =
-                account.IsExpense,
-
-            IsOther =
-                account.IsOther,
-
-            OpeningBalance =
-                account.OpeningBalance,
-
-            IsActive =
-                account.IsActive,
-
-            BranchId =
-                account.BranchId,
-
-            BranchName =
-                account.Branch?.Name,
-
-            CreatedAt =
-                account.CreatedAt,
-
-            UpdatedAt =
-                account.UpdatedAt
+            CreatedAt = account.CreatedAt,
+            UpdatedAt = account.UpdatedAt
         };
     }
 }

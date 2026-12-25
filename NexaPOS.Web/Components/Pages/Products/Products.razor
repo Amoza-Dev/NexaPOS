@@ -1,6 +1,7 @@
 ﻿@page "/products"
 
 @using Microsoft.AspNetCore.Authorization
+@using Microsoft.JSInterop
 @using MudBlazor
 @using NexaPOS.Application.DTOs.Product
 @using NexaPOS.Application.Interfaces
@@ -8,20 +9,16 @@
 
 @attribute [Authorize]
 @layout MainLayout
+@implements IAsyncDisposable
 
 @inject IProductService ProductService
 @inject ICategoryService CategoryService
 @inject IDialogService DialogService
-
+@inject IJSRuntime JS
 
 <MudRTLProvider RightToLeft="true">
 
-    <MudContainer MaxWidth="MaxWidth.ExtraExtraLarge"
-                  Class="products-container mt-5">
-
-        <!-- ================================================= -->
-        <!-- ALERT                                             -->
-        <!-- ================================================= -->
+    <MudContainer MaxWidth="MaxWidth.ExtraExtraLarge" Class="pr-page">
 
         @if (!string.IsNullOrWhiteSpace(_alertMessage))
         {
@@ -29,929 +26,830 @@
                       Variant="Variant.Outlined"
                       ShowCloseIcon="true"
                       CloseIconClicked="ClearAlert"
-                      Class="products-alert">
-
+                      Class="pr-alert">
                 @_alertMessage
-
             </MudAlert>
         }
 
-
-        <!-- ================================================= -->
-        <!-- PAGE HEADER                                       -->
-        <!-- ================================================= -->
-
-        <MudPaper Class="products-page-header"
-                  Elevation="0"
-                  Outlined="true">
-
-            <div class="products-title-section">
-
-                <MudAvatar Color="Color.Primary"
-                           Size="Size.Large">
-
-                    <MudIcon Icon="@Icons.Material.Filled.Inventory2"
-                             Size="Size.Medium" />
-
+        <div class="pr-header">
+            <div class="pr-header-main">
+                <MudAvatar Color="Color.Primary" Size="Size.Large" Class="pr-header-avatar">
+                    <MudIcon Icon="@Icons.Material.Filled.Inventory2" />
                 </MudAvatar>
 
                 <div>
-
-                    <MudText Typo="Typo.h5"
-                             Class="font-weight-bold">
-
-                        بەرهەمەکان
-
-                    </MudText>
-
-                    <MudText Typo="Typo.body2"
-                             Color="Color.Secondary">
-
+                    <MudText Typo="Typo.h5" Class="pr-title">بەرهەمەکان</MudText>
+                    <MudText Typo="Typo.body2" Color="Color.Secondary">
                         بەڕێوەبردنی بەرهەم و زانیارییەکانی کاڵاکان
-
                     </MudText>
-
                 </div>
-
             </div>
-
 
             <MudButton Color="Color.Primary"
                        Variant="Variant.Filled"
-                       Size="Size.Medium"
                        StartIcon="@Icons.Material.Filled.Add"
+                       Class="pr-add-button"
                        OnClick="OpenAddProductDialog">
-
                 زیادکردنی بەرهەم
-
             </MudButton>
+        </div>
 
-        </MudPaper>
+        <MudPaper Class="pr-toolbar" Elevation="0" Outlined="true">
+            <div class="pr-toolbar-inner">
 
-
-        <!-- ================================================= -->
-        <!-- TOOLBAR                                           -->
-        <!-- ================================================= -->
-
-        <MudPaper Class="products-toolbar"
-                  Elevation="0"
-                  Outlined="true">
-
-            <div class="products-toolbar-inner">
-
-
-                <!-- SEARCH -->
-
-                <div class="products-search">
-
-                    <MudTextField @bind-Value="searchText"
-                                  Label="گەڕان"
-                                  Placeholder="ناوی بەرهەم، بارکۆد یان کۆدی دەستی..."
+                <div class="pr-search">
+                    <MudTextField T="string"
+                                  Value="@searchText"
+                                  ValueChanged="OnSearchChanged"
+                                  Placeholder="گەڕان بە ناو، بارکۆد یان SKU..."
                                   Adornment="Adornment.Start"
                                   AdornmentIcon="@Icons.Material.Filled.Search"
-                                  Variant="Variant.Outlined"
-                                  Margin="Margin.Dense"
                                   Immediate="true"
                                   DebounceInterval="300"
                                   Clearable="true"
-                                  Class="products-search-field"
-                                  @bind-Value:after="OnSearchChanged" />
-
+                                  Variant="Variant.Outlined"
+                                  Margin="Margin.Dense" />
                 </div>
 
+                <MudChip T="string"
+                         Color="Color.Primary"
+                         Variant="Variant.Outlined"
+                         Icon="@Icons.Material.Filled.Inventory2"
+                         Class="pr-count-chip">
+                    @totalRecords بەرهەم
+                </MudChip>
 
-                <!-- SUMMARY -->
-
-                <div class="products-summary">
-
-                    <MudChip T="string"
-                             Size="Size.Medium"
-                             Variant="Variant.Outlined"
-                             Color="Color.Primary">
-
-                        @totalRecords بەرهەم
-
-                    </MudChip>
-
-                </div>
-
-
-                <!-- MANAGEMENT -->
-
-                <div class="products-management-buttons">
+                <div class="pr-management">
 
                     <MudButton Color="Color.Primary"
                                Variant="Variant.Outlined"
-                               Size="Size.Medium"
                                StartIcon="@Icons.Material.Filled.Category"
-                               Class="products-management-button"
+                               Class="pr-management-button"
                                OnClick="OpenCategoryDialog">
-
                         پۆلێنەکان
-
                     </MudButton>
-
 
                     <MudButton Color="Color.Primary"
                                Variant="Variant.Outlined"
-                               Size="Size.Medium"
                                StartIcon="@Icons.Material.Filled.Straighten"
-                               Class="products-management-button"
+                               Class="pr-management-button"
                                OnClick="OpenUnitDialog">
-
                         یەکەکان
-
                     </MudButton>
 
                 </div>
-
             </div>
-
         </MudPaper>
 
+        <div class="pr-results-header">
+            <div>
+                <MudText Typo="Typo.h6" Class="pr-results-title">
+                    هەموو بەرهەمەکان
+                </MudText>
 
-        <!-- ================================================= -->
-        <!-- PRODUCTS TABLE                                    -->
-        <!-- ================================================= -->
+                <MudText Typo="Typo.caption" Color="Color.Secondary">
+                    پیشاندانی @products.Count لە @totalRecords بەرهەم
+                </MudText>
+            </div>
+        </div>
 
-        <MudPaper Elevation="0"
-                  Outlined="true"
-                  Class="products-table-container">
+        @if (_isLoading)
+        {
+            <div class="pr-grid">
 
-            <MudTable Items="@products"
-                      Hover="true"
-                      Striped="true"
-                      Elevation="0"
-                      Breakpoint="Breakpoint.Sm"
-                      Loading="@_isLoading"
-                      Dense="true">
+                @for (int i = 0; i < 10; i++)
+                {
+                    <MudPaper @key="i"
+                              Outlined="true"
+                              Class="pr-product-card">
 
+                        <MudSkeleton Animation="Animation.Wave"
+                                     Height="105px"
+                                     Width="100%" />
 
-                <!-- HEADER -->
-
-                <HeaderContent>
-
-                    <MudTh Style="width:55px; text-align:center;">
-                        #
-                    </MudTh>
-
-                    <MudTh>
-                        ناوی بەرهەم
-                    </MudTh>
-
-                    <MudTh>
-                        بارکۆد
-                    </MudTh>
-
-                    <MudTh>
-                        کۆدی دەستی
-                    </MudTh>
-
-                    <MudTh>
-                        پۆلێن
-                    </MudTh>
-
-                    <MudTh>
-                        کەمترین کۆگا
-                    </MudTh>
-
-                    <MudTh>
-                        دۆخ
-                    </MudTh>
-
-                    <MudTh Style="text-align:center;">
-                        کردارەکان
-                    </MudTh>
-
-                </HeaderContent>
-
-
-                <!-- LOADING -->
-
-                <LoadingContent>
-
-                    @for (int i = 0; i < 5; i++)
-                    {
-                        <MudTr>
-
-                            <MudTd>
-                                <MudSkeleton Animation="Animation.Wave"
-                                             Width="30px" />
-                            </MudTd>
-
-                            <MudTd>
-                                <MudSkeleton Animation="Animation.Wave"
-                                             Width="130px" />
-                            </MudTd>
-
-                            <MudTd>
-                                <MudSkeleton Animation="Animation.Wave"
-                                             Width="90px" />
-                            </MudTd>
-
-                            <MudTd>
-                                <MudSkeleton Animation="Animation.Wave"
-                                             Width="70px" />
-                            </MudTd>
-
-                            <MudTd>
-                                <MudSkeleton Animation="Animation.Wave"
-                                             Width="90px" />
-                            </MudTd>
-
-                            <MudTd>
-                                <MudSkeleton Animation="Animation.Wave"
-                                             Width="80px" />
-                            </MudTd>
-
-                            <MudTd>
-                                <MudSkeleton Animation="Animation.Wave"
-                                             Width="60px" />
-                            </MudTd>
-
-                            <MudTd>
-                                <MudSkeleton Animation="Animation.Wave"
-                                             Width="80px" />
-                            </MudTd>
-
-                        </MudTr>
-                    }
-
-                </LoadingContent>
-
-
-                <!-- ROW -->
-
-                <RowTemplate>
-
-
-                    <!-- ROW NUMBER -->
-
-                    <MudTd DataLabel="#"
-                            Style="text-align:center;">
-
-                        <MudText Typo="Typo.body2"
-                                 Color="Color.Secondary">
-
-                            @GetRowNumber(context)
-
-                        </MudText>
-
-                    </MudTd>
-
-
-                    <!-- PRODUCT -->
-
-                    <MudTd DataLabel="ناوی بەرهەم">
-
-                        <div class="product-info">
-
-                            <MudAvatar Color="Color.Primary"
-                                       Size="Size.Small"
-                                       Variant="Variant.Filled">
-
-                                <MudIcon Icon="@Icons.Material.Filled.Inventory2"
-                                         Size="Size.Small" />
-
-                            </MudAvatar>
-
-                            <MudText Typo="Typo.body2"
-                                     Class="product-name">
-
-                                @context.Name
-
-                            </MudText>
-
+                        <div class="pr-card-content">
+                            <MudSkeleton Animation="Animation.Wave" Width="80%" Height="20px" />
+                            <MudSkeleton Animation="Animation.Wave" Width="55%" />
+                            <MudDivider />
+                            <MudSkeleton Animation="Animation.Wave" Width="100%" />
+                            <MudSkeleton Animation="Animation.Wave" Width="100%" />
                         </div>
 
-                    </MudTd>
+                    </MudPaper>
+                }
 
+            </div>
+        }
+        else if (products.Count == 0)
+        {
+            <MudPaper Outlined="true" Class="pr-empty-card">
 
-                    <!-- BARCODE -->
+                <div class="pr-empty">
 
-                    <MudTd DataLabel="بارکۆد">
+                    <MudAvatar Color="Color.Primary"
+                               Size="Size.Large"
+                               Variant="Variant.Outlined">
+                        <MudIcon Icon="@Icons.Material.Filled.Inventory2"
+                                 Size="Size.Large" />
+                    </MudAvatar>
 
-                        <div class="product-codes">
+                    <MudText Typo="Typo.h6">
+                        هیچ بەرهەمێک نەدۆزرایەوە
+                    </MudText>
 
-                            @if (context.Barcodes.Any())
-                            {
-                                @foreach (var barcode in context.Barcodes)
+                    <MudText Typo="Typo.body2" Color="Color.Secondary">
+                        وشەیەکی تر بگەڕێ یان بەرهەمێکی نوێ زیاد بکە.
+                    </MudText>
+
+                    <MudButton Color="Color.Primary"
+                               Variant="Variant.Filled"
+                               StartIcon="@Icons.Material.Filled.Add"
+                               OnClick="OpenAddProductDialog">
+                        زیادکردنی بەرهەم
+                    </MudButton>
+
+                </div>
+
+            </MudPaper>
+        }
+        else
+        {
+            <div class="pr-grid">
+
+                @foreach (var product in products)
+                {
+                    <MudPaper @key="product.Id"
+                              Elevation="0"
+                              Outlined="true"
+                              Class="pr-product-card">
+
+                        <div class="pr-image-area">
+
+                            <MudImage Src="@GetProductImage(product.MainImagePath)"
+                                      Alt="@product.Name"
+                                      ObjectFit="ObjectFit.Contain"
+                                      Class="pr-product-image" />
+
+                            <div class="pr-status">
+
+                                @if (product.IsActive)
+                                {
+                                    <MudChip T="string"
+                                             Size="Size.Small"
+                                             Color="Color.Success"
+                                             Variant="Variant.Filled">
+                                        چالاک
+                                    </MudChip>
+                                }
+                                else
                                 {
                                     <MudChip T="string"
                                              Size="Size.Small"
                                              Color="Color.Default"
                                              Variant="Variant.Outlined">
-
-                                        @barcode.Barcode
-
+                                        ناچالاک
                                     </MudChip>
                                 }
-                            }
-                            else
-                            {
-                                <MudText Typo="Typo.caption"
-                                         Color="Color.Secondary">
 
-                                    ـ
+                            </div>
 
+                        </div>
+
+                        <div class="pr-card-content">
+
+                            <div class="pr-product-heading">
+
+                                <MudText Typo="Typo.subtitle1"
+                                         Class="pr-product-name">
+                                    @product.Name
                                 </MudText>
-                            }
 
-                        </div>
+                                <div class="pr-category">
 
-                    </MudTd>
+                                    <MudIcon Icon="@Icons.Material.Filled.Category"
+                                             Size="Size.Small"
+                                             Color="Color.Secondary" />
 
+                                    <MudText Typo="Typo.caption"
+                                             Color="Color.Secondary">
+                                        @GetCategoryName(product.CategoryId)
+                                    </MudText>
 
-                    <!-- SKU -->
+                                </div>
 
-                    <MudTd DataLabel="کۆدی دەستی">
+                            </div>
 
-                        @if (!string.IsNullOrWhiteSpace(context.SKU))
-                        {
-                            <MudChip T="string"
-                                     Size="Size.Small"
-                                     Color="Color.Primary"
-                                     Variant="Variant.Outlined">
+                            <MudDivider />
 
-                                @context.SKU
+                            <div class="pr-information">
 
-                            </MudChip>
-                        }
-                        else
-                        {
-                            <MudText Typo="Typo.caption"
-                                     Color="Color.Secondary">
+                                <div class="pr-info-row">
 
-                                ـ
+                                    <span class="pr-info-label">
+                                        <MudIcon Icon="@Icons.Material.Filled.QrCode2" />
+                                        بارکۆدەکان
+                                    </span>
 
-                            </MudText>
-                        }
+                                    <MudButton Size="Size.Small"
+                                               Variant="Variant.Text"
+                                               Color="Color.Primary"
+                                               Class="pr-barcode-button"
+                                               Disabled="@(product.Barcodes == null || product.Barcodes.Count == 0)"
+                                               OnClick="@(() => ShowBarcodesAsync(product))">
 
-                    </MudTd>
+                                        @(product.Barcodes?.Count ?? 0) بارکۆد
 
+                                        <MudIcon Icon="@Icons.Material.Filled.Visibility"
+                                                 Size="Size.Small" />
 
-                    <!-- CATEGORY -->
+                                    </MudButton>
 
-                    <MudTd DataLabel="پۆلێن">
+                                </div>
 
-                        <MudChip T="string"
-                                 Size="Size.Small"
-                                 Color="Color.Default"
-                                 Variant="Variant.Outlined"
-                                 StartIcon="@Icons.Material.Filled.Category">
+                                <div class="pr-info-row">
 
-                            @GetCategoryName(context.CategoryId)
+                                    <span class="pr-info-label">
+                                        <MudIcon Icon="@Icons.Material.Filled.Tag" />
+                                        کۆدی دەستی
+                                    </span>
 
-                        </MudChip>
+                                    <span class="pr-info-value">
+                                        @(string.IsNullOrWhiteSpace(product.SKU)
+                                            ? "ـ"
+                                            : product.SKU)
+                                    </span>
 
-                    </MudTd>
+                                </div>
 
+                                <div class="pr-info-row">
 
-                    <!-- MINIMUM STOCK -->
+                                    <span class="pr-info-label">
+                                        <MudIcon Icon="@Icons.Material.Filled.Inventory" />
+                                        کەمترین کۆگا
+                                    </span>
 
-                    <MudTd DataLabel="کەمترین کۆگا">
+                                    <span class="pr-info-value">
+                                        @product.MinimumStock
+                                    </span>
 
-                        <div class="minimum-stock">
+                                </div>
 
-                            <MudIcon Icon="@Icons.Material.Filled.Inventory"
-                                     Size="Size.Small"
-                                     Color="Color.Secondary" />
+                            </div>
 
-                            <MudText Typo="Typo.body2">
+                            <div class="pr-card-actions">
 
-                                @context.MinimumStock
-
-                            </MudText>
-
-                        </div>
-
-                    </MudTd>
-
-
-                    <!-- STATUS -->
-
-                    <MudTd DataLabel="دۆخ">
-
-                        @if (context.IsActive)
-                        {
-                            <MudChip T="string"
-                                     Size="Size.Small"
-                                     Color="Color.Success"
-                                     Variant="Variant.Filled">
-
-                                چالاک
-
-                            </MudChip>
-                        }
-                        else
-                        {
-                            <MudChip T="string"
-                                     Size="Size.Small"
-                                     Color="Color.Default"
-                                     Variant="Variant.Outlined">
-
-                                ناچالاک
-
-                            </MudChip>
-                        }
-
-                    </MudTd>
-
-
-                    <!-- ACTIONS -->
-
-                    <MudTd DataLabel="کردارەکان">
-
-                        <div class="products-row-actions">
-
-                            <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                                <MudButton Variant="Variant.Outlined"
                                            Color="Color.Primary"
-                                           Size="Size.Small"
-                                           Variant="Variant.Outlined"
-                                           Title="دەستکاری"
-                                           OnClick="@(() => OpenEditProductDialog(context.Id))" />
+                                           StartIcon="@Icons.Material.Filled.Edit"
+                                           FullWidth="true"
+                                           OnClick="@(() => OpenEditProductDialog(product.Id))">
+                                    دەستکاری
+                                </MudButton>
 
+                                <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                                               Color="Color.Error"
+                                               Variant="Variant.Outlined"
+                                               Size="Size.Medium"
+                                               Title="سڕینەوە"
+                                               OnClick="@(() => DeleteProductAsync(product))" />
 
-                            <MudIconButton Icon="@Icons.Material.Filled.Delete"
-                                           Color="Color.Error"
-                                           Size="Size.Small"
-                                           Variant="Variant.Outlined"
-                                           Title="سڕینەوە"
-                                           OnClick="@(() => DeleteProductAsync(context))" />
+                            </div>
 
                         </div>
 
-                    </MudTd>
-
-                </RowTemplate>
-
-
-                <!-- EMPTY -->
-
-                <NoRecordsContent>
-
-                    <div class="products-empty">
-
-                        <MudAvatar Color="Color.Primary"
-                                   Size="Size.Large"
-                                   Variant="Variant.Outlined">
-
-                            <MudIcon Icon="@Icons.Material.Filled.Inventory2"
-                                     Size="Size.Medium" />
-
-                        </MudAvatar>
-
-                        <MudText Typo="Typo.body1"
-                                 Color="Color.Secondary">
-
-                            هیچ بەرهەمێک نەدۆزرایەوە
-
-                        </MudText>
-
-                    </div>
-
-                </NoRecordsContent>
-
-            </MudTable>
-
-        </MudPaper>
-
-
-        <!-- ================================================= -->
-        <!-- PAGINATION                                        -->
-        <!-- ================================================= -->
-
-        @if (totalRecords > 0)
-        {
-            <div class="products-pagination">
-
-                <MudPagination Color="Color.Primary"
-                               Count="@totalPages"
-                               Selected="@currentPage"
-                               SelectedChanged="@PageChanged"
-                               Variant="Variant.Filled" />
+                    </MudPaper>
+                }
 
             </div>
+        }
+
+        @* INFINITE SCROLL SENTINEL *@
+        <div @ref="_loadMoreElement" class="pr-scroll-sentinel"></div>
+
+        @if (_isLoadingMore)
+        {
+            <div class="pr-loading-more">
+
+                <MudProgressCircular Indeterminate="true"
+                                     Color="Color.Primary"
+                                     Size="Size.Medium" />
+
+                <MudText Typo="Typo.body2" Color="Color.Secondary">
+                    بەرهەمی زیاتر لۆد دەکرێت...
+                </MudText>
+
+            </div>
+        }
+        else if (!_hasMoreProducts && products.Count > 0)
+        {
+            <MudText Typo="Typo.caption"
+                     Color="Color.Secondary"
+                     Class="pr-end-message">
+                هەموو بەرهەمەکان پیشان دران
+            </MudText>
         }
 
     </MudContainer>
 
 </MudRTLProvider>
 
-
-<!-- ========================================================= -->
-<!-- PAGE STYLES                                               -->
-<!-- ========================================================= -->
-
 <style>
 
-    /* =================================================
-       CONTAINER
-       ================================================= */
-
-    .products-container {
-        padding-bottom: 24px;
+    .pr-page {
+        width: 100%;
+        max-width: 1900px;
+        margin: 0 auto;
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
     }
 
-
-    /* =================================================
-       ALERT
-       ================================================= */
-
-    .products-alert {
-        margin-bottom: 16px;
-        border-radius: 10px;
-    }
-
-
-    /* =================================================
-       PAGE HEADER
-       ================================================= */
-
-    .products-page-header {
+    .pr-header {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 20px;
-
-        padding: 18px 20px;
-
-        margin-bottom: 18px;
-
-        border-radius: 14px;
-
-        direction: rtl;
-    }
-
-    .products-title-section {
-        display: flex;
-        align-items: center;
-        gap: 14px;
-
-        direction: rtl;
-    }
-
-    .products-title-section .mud-avatar {
-        flex-shrink: 0;
-    }
-
-    .products-page-header .mud-button-root {
-        min-height: 40px;
-        border-radius: 9px;
-        font-weight: 600;
-    }
-
-
-    /* =================================================
-       TOOLBAR
-       ================================================= */
-
-    .products-toolbar {
-        padding: 12px;
-        margin-bottom: 16px;
-
-        border-radius: 12px;
-
-        direction: rtl;
-    }
-
-    .products-toolbar-inner {
-        width: 100%;
-
-        display: flex;
-        align-items: center;
-
-        gap: 16px;
-
-        direction: rtl;
-    }
-
-
-    /* =================================================
-       SEARCH
-       ================================================= */
-
-    .products-search {
-        width: 360px;
-        max-width: 100%;
-        flex-shrink: 0;
-    }
-
-    .products-search-field {
-        width: 100%;
-    }
-
-
-    /* =================================================
-       SUMMARY
-       ================================================= */
-
-    .products-summary {
-        flex-shrink: 0;
-        margin-right: auto;
-    }
-
-    .products-summary .mud-chip {
-        min-height: 36px;
-
-        padding: 0 14px;
-
-        font-size: 14px;
-        font-weight: 600;
-    }
-
-
-    /* =================================================
-       MANAGEMENT BUTTONS
-       ================================================= */
-
-    .products-management-buttons {
-        display: flex;
-        align-items: center;
-
-        gap: 8px;
-
-        flex-shrink: 0;
-    }
-
-    .products-management-button {
-        min-width: 115px;
-        min-height: 40px;
-
-        border-radius: 9px;
-
-        font-size: 13px;
-        font-weight: 600;
-    }
-
-
-    /* =================================================
-       TABLE
-       ================================================= */
-
-    .products-table-container {
-        overflow: hidden;
-
-        border-radius: 12px;
-    }
-
-
-    /* =================================================
-       PRODUCT INFO
-       ================================================= */
-
-    .product-info {
-        display: flex;
-        align-items: center;
-
-        gap: 10px;
-
-        min-width: 180px;
-    }
-
-    .product-info .mud-avatar {
-        flex-shrink: 0;
-    }
-
-    .product-name {
-        font-weight: 600;
-    }
-
-
-    /* =================================================
-       CODES
-       ================================================= */
-
-    .product-codes {
-        display: flex;
         flex-wrap: wrap;
-        align-items: center;
-
-        gap: 4px;
-
-        max-width: 320px;
+        gap: 12px;
     }
 
-    .product-codes .mud-chip {
-        margin: 0;
-    }
-
-
-    /* =================================================
-       MINIMUM STOCK
-       ================================================= */
-
-    .minimum-stock {
-        display: inline-flex;
-        align-items: center;
-
-        gap: 6px;
-    }
-
-
-    /* =================================================
-       ACTIONS
-       ================================================= */
-
-    .products-row-actions {
+    .pr-header-main {
         display: flex;
         align-items: center;
-        justify-content: center;
-
-        gap: 6px;
+        gap: 11px;
     }
 
-    .products-row-actions .mud-icon-button {
+    .pr-header-avatar {
+        width: 46px;
+        height: 46px;
+        border-radius: 13px;
+    }
+
+    .pr-title {
+        font-weight: 800;
+        font-size: 1.25rem;
+    }
+
+    .pr-add-button {
+        min-height: 39px;
+        border-radius: 9px;
+        font-weight: 700;
+        padding-inline: 15px;
+    }
+
+    .pr-toolbar {
+        padding: 10px 12px;
+        border-radius: 12px;
+        border-color: var(--mud-palette-lines-default);
+        background: var(--mud-palette-surface);
+    }
+
+    .pr-toolbar-inner {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .pr-search {
+        flex: 1 1 280px;
+        min-width: 200px;
+    }
+
+        .pr-search .mud-input-control {
+            margin-top: 0;
+        }
+
+    .pr-count-chip {
+        min-height: 34px;
+        font-weight: 700;
+    }
+
+    .pr-management {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        margin-inline-start: auto;
+    }
+
+    .pr-management-button {
+        min-height: 35px;
         border-radius: 8px;
+        font-weight: 700;
+        font-size: .78rem;
     }
 
+    .pr-results-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 2px;
+    }
 
-    /* =================================================
-       EMPTY
-       ================================================= */
+    .pr-results-title {
+        font-weight: 800;
+        font-size: 1.1rem;
+    }
 
-    .products-empty {
-        min-height: 190px;
+    .pr-grid {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 12px;
+        align-items: stretch;
+    }
 
+    .pr-product-card {
+        min-width: 0;
         display: flex;
         flex-direction: column;
-
-        align-items: center;
-        justify-content: center;
-
-        gap: 10px;
+        overflow: hidden;
+        border-radius: 11px;
+        border-color: var(--mud-palette-lines-default);
+        background: var(--mud-palette-surface);
+        transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
     }
 
-    .products-empty .mud-avatar {
-        opacity: 0.45;
-    }
+        .pr-product-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--mud-palette-primary);
+            box-shadow: 0 7px 18px -13px var(--mud-palette-text-primary);
+        }
 
-
-    /* =================================================
-       PAGINATION
-       ================================================= */
-
-    .products-pagination {
+    .pr-image-area {
+        position: relative;
+        height: 105px;
+        width: 100%;
         display: flex;
         align-items: center;
         justify-content: center;
+        overflow: hidden;
+        padding: 8px;
+        background: color-mix(in srgb, var(--mud-palette-text-primary) 3%, var(--mud-palette-surface));
+        border-bottom: 1px solid var(--mud-palette-lines-default);
+    }
 
-        padding: 12px 0;
+    .pr-product-image {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        transition: transform .25s ease;
+    }
 
-        margin-top: 12px;
+    .pr-product-card:hover .pr-product-image {
+        transform: scale(1.04);
+    }
 
+    .pr-status {
+        position: absolute;
+        top: 6px;
+        inset-inline-start: 6px;
+    }
+
+        .pr-status .mud-chip {
+            height: 21px;
+            font-size: .65rem;
+        }
+
+    .pr-card-content {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        padding: 10px;
+    }
+
+    .pr-product-heading {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+    }
+
+    .pr-product-name {
+        font-weight: 800;
+        line-height: 1.4;
+        font-size: .88rem;
+        overflow-wrap: anywhere;
+        min-height: 23px;
+    }
+
+    .pr-category {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        min-width: 0;
+    }
+
+        .pr-category .mud-typography {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-size: .72rem;
+        }
+
+    .pr-information {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .pr-info-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 5px;
+        min-width: 0;
+    }
+
+    .pr-info-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        color: var(--mud-palette-text-secondary);
+        font-size: .71rem;
+        white-space: nowrap;
+    }
+
+        .pr-info-label .mud-icon-root {
+            font-size: 15px;
+        }
+
+    .pr-info-value {
+        max-width: 55%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: .72rem;
+        font-weight: 700;
         direction: ltr;
+        text-align: end;
     }
 
+    .pr-barcode-button {
+        min-width: 0;
+        padding: 1px 5px;
+        font-size: .7rem;
+        font-weight: 700;
+        border-radius: 6px;
+    }
 
-    /* =================================================
-       TABLE MOBILE
-       ================================================= */
-
-    @@media (max-width: 960px) {
-
-        .products-toolbar-inner {
-            flex-wrap: wrap;
+        .pr-barcode-button .mud-icon-root {
+            font-size: 15px;
+            margin-inline-start: 3px;
         }
 
-        .products-search {
-            width: 360px;
+    .pr-card-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: auto;
+        padding-top: 8px;
+        border-top: 1px solid var(--mud-palette-lines-default);
+    }
+
+        .pr-card-actions .mud-button-root {
+            min-height: 32px;
+            border-radius: 7px;
+            font-size: .75rem;
+            font-weight: 700;
+            padding-inline: 6px;
         }
 
-        .products-summary {
-            margin-right: auto;
+        .pr-card-actions .mud-button-start-icon {
+            margin-inline-end: 4px;
+            margin-inline-start: 0;
         }
 
-        .products-management-buttons {
-            width: 100%;
+        .pr-card-actions .mud-icon-button {
+            width: 32px;
+            height: 32px;
+            border-radius: 7px;
+            flex-shrink: 0;
+        }
 
-            justify-content: flex-start;
+    .pr-empty-card {
+        border-radius: 12px;
+        padding: 20px;
+    }
+
+    .pr-empty {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        min-height: 240px;
+        text-align: center;
+    }
+
+        .pr-empty .mud-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+        }
+
+    .pr-alert {
+        border-radius: 10px;
+    }
+
+    .pr-scroll-sentinel {
+        width: 100%;
+        height: 2px;
+    }
+
+    .pr-loading-more {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        padding: 18px;
+    }
+
+    .pr-end-message {
+        text-align: center;
+        padding: 15px;
+    }
+
+    @@media (min-width: 1700px) {
+        .pr-grid {
+            grid-template-columns: repeat(6, minmax(0, 1fr));
         }
     }
 
+    @@media (max-width: 1400px) {
+        .pr-grid {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+    }
 
-    /* =================================================
-       MOBILE
-       ================================================= */
+    @@media (max-width: 1100px) {
+        .pr-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+    }
 
-    @@media (max-width: 700px) {
+    @@media (max-width: 760px) {
+        .pr-page {
+            padding: 13px 11px;
+            gap: 12px;
+        }
 
-        .products-page-header {
-            flex-direction: column;
+        .pr-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .pr-image-area {
+            height: 100px;
+        }
+
+        .pr-card-content {
+            padding: 9px;
+        }
+    }
+
+    @@media (max-width: 560px) {
+        .pr-header {
             align-items: stretch;
-
-            padding: 16px;
         }
 
-        .products-title-section {
-            justify-content: flex-start;
-        }
-
-        .products-page-header .mud-button-root {
+        .pr-header-main {
             width: 100%;
         }
 
-
-        .products-toolbar-inner {
-            flex-direction: column;
-            align-items: stretch;
+        .pr-add-button {
+            width: 100%;
         }
 
-        .products-search {
-            width: 100%;
-            max-width: none;
+        .pr-search {
+            flex-basis: 100%;
+            min-width: 100%;
         }
 
-        .products-summary {
+        .pr-management {
             width: 100%;
-            margin-right: 0;
+            margin-inline-start: 0;
         }
 
-        .products-summary .mud-chip {
-            width: 100%;
-            justify-content: center;
+        .pr-management-button {
+            flex: 1;
         }
 
-        .products-management-buttons {
-            width: 100%;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
+        .pr-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
         }
 
-        .products-management-button {
-            width: 100%;
+        .pr-image-area {
+            height: 95px;
+        }
+
+        .pr-card-content {
+            padding: 8px;
+            gap: 6px;
+        }
+
+        .pr-info-label,
+        .pr-info-value {
+            font-size: .67rem;
+        }
+
+        .pr-product-name {
+            font-size: .82rem;
         }
     }
 
-
-    /* =================================================
-       SMALL MOBILE
-       ================================================= */
-
-    @@media (max-width: 450px) {
-
-        .products-management-buttons {
-            grid-template-columns: 1fr;
+    @@media (max-width: 360px) {
+        .pr-grid {
+            grid-template-columns: minmax(0, 1fr);
         }
 
-        .product-info {
-            min-width: 0;
-        }
-
-        .product-codes {
-            max-width: none;
+        .pr-image-area {
+            height: 140px;
         }
     }
 
 </style>
 
-
 @code {
 
-    // =========================================================
     // STATE
-    // =========================================================
 
     private bool _isLoading = true;
+    private bool _isLoadingMore;
+    private bool _hasMoreProducts = true;
 
     private List<ProductDto> products = new();
-
     private Dictionary<Guid, string> categoryNames = new();
 
     private string searchText = string.Empty;
 
     private int currentPage = 1;
-
     private int pageSize = 10;
-
-    private int totalRecords = 0;
-
-    private int totalPages = 1;
+    private int totalRecords;
 
     private string? _alertMessage;
-
     private Severity _alertSeverity = Severity.Info;
 
+    private const string DefaultImagePath = "/images/default-product.png";
 
-    // =========================================================
+    // INFINITE SCROLL
+
+    private ElementReference _loadMoreElement;
+    private DotNetObjectReference<Products>? _dotNetHelper;
+    private IJSObjectReference? _jsModule;
+
+    private bool _observerInitialized;
+
+    // PRODUCT IMAGE
+
+    private string GetProductImage(string? imagePath)
+    {
+        return string.IsNullOrWhiteSpace(imagePath)
+            ? DefaultImagePath
+            : imagePath;
+    }
+
     // INITIALIZE
-    // =========================================================
 
     protected override async Task OnInitializedAsync()
     {
         await LoadCategoriesAsync();
-
         await LoadProductsAsync();
     }
 
+    // JAVASCRIPT OBSERVER
 
-    // =========================================================
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender || _observerInitialized)
+            return;
+
+        try
+        {
+            _jsModule = await JS.InvokeAsync<IJSObjectReference>(
+                "import",
+                "./js/nexa-infinite-scroll.js");
+
+            _dotNetHelper = DotNetObjectReference.Create(this);
+
+            await _jsModule.InvokeVoidAsync(
+                "observe",
+                _loadMoreElement,
+                _dotNetHelper);
+
+            _observerInitialized = true;
+        }
+        catch (Exception ex)
+        {
+            ShowAlert(
+                $"هەڵە لە پەیوەندی JavaScript: {ex.Message}",
+                Severity.Error);
+        }
+    }
     // ALERT
-    // =========================================================
 
-    private void ShowAlert(
-        string message,
-        Severity severity)
+    private void ShowAlert(string message, Severity severity)
     {
         _alertMessage = message;
         _alertSeverity = severity;
@@ -962,35 +860,25 @@
         _alertMessage = null;
     }
 
-
-    // =========================================================
     // LOAD CATEGORIES
-    // =========================================================
 
     private async Task LoadCategoriesAsync()
     {
         try
         {
-            var categories =
-                await CategoryService.GetAllCategoriesAsync();
+            var categories = await CategoryService.GetAllCategoriesAsync();
 
-            categoryNames =
-                categories.ToDictionary(
-                    x => x.Id,
-                    x => x.Name);
+            categoryNames = categories.ToDictionary(
+                x => x.Id,
+                x => x.Name);
         }
         catch (Exception ex)
         {
-            ShowAlert(
-                ex.Message,
-                Severity.Error);
+            ShowAlert(ex.Message, Severity.Error);
         }
     }
 
-
-    // =========================================================
-    // LOAD PRODUCTS
-    // =========================================================
+    // LOAD FIRST PAGE
 
     private async Task LoadProductsAsync()
     {
@@ -998,40 +886,20 @@
 
         try
         {
-            var result =
-                await ProductService.GetProductsAsync(
-                    searchText,
-                    currentPage,
-                    pageSize);
+            var result = await ProductService.GetProductsAsync(
+                searchText,
+                currentPage,
+                pageSize);
 
             products = result.Items;
 
             totalRecords = result.TotalCount;
 
-            totalPages =
-                (int)Math.Ceiling(
-                    totalRecords /
-                    (double)pageSize);
-
-            if (totalPages == 0)
-            {
-                totalPages = 1;
-            }
-
-            if (currentPage > totalPages)
-            {
-                currentPage = totalPages;
-
-                await LoadProductsAsync();
-
-                return;
-            }
+            _hasMoreProducts = products.Count < totalRecords;
         }
         catch (Exception ex)
         {
-            ShowAlert(
-                ex.Message,
-                Severity.Error);
+            ShowAlert(ex.Message, Severity.Error);
         }
         finally
         {
@@ -1039,233 +907,260 @@
         }
     }
 
+    // RESET AND RELOAD
 
-    // =========================================================
-    // SEARCH
-    // =========================================================
-
-    private async Task OnSearchChanged()
+    private async Task ReloadProductsAsync()
     {
+        currentPage = 1;
+        products.Clear();
+        totalRecords = 0;
+        _hasMoreProducts = true;
+
+        await LoadProductsAsync();
+
+        await InvokeAsync(StateHasChanged);
+    }
+
+    // SEARCH
+
+    private async Task OnSearchChanged(string value)
+    {
+        searchText = value;
         currentPage = 1;
 
         await LoadProductsAsync();
     }
 
+    // LOAD MORE PRODUCTS
 
-    // =========================================================
-    // PAGINATION
-    // =========================================================
-
-    private async Task PageChanged(int page)
+    [JSInvokable]
+    public async Task LoadMoreProducts()
     {
-        if (page == currentPage)
+        if (_isLoading ||
+            _isLoadingMore ||
+            !_hasMoreProducts)
+        {
             return;
+        }
 
-        currentPage = page;
+        _isLoadingMore = true;
 
-        await LoadProductsAsync();
+        await InvokeAsync(StateHasChanged);
+
+        var nextPage = currentPage + 1;
+
+        try
+        {
+            var result = await ProductService.GetProductsAsync(
+                searchText,
+                nextPage,
+                pageSize);
+
+            if (result.Items.Count == 0)
+            {
+                _hasMoreProducts = false;
+                return;
+            }
+
+            products.AddRange(result.Items);
+
+            currentPage = nextPage;
+
+            totalRecords = result.TotalCount;
+
+            _hasMoreProducts = products.Count < totalRecords;
+        }
+        catch (Exception ex)
+        {
+            ShowAlert(ex.Message, Severity.Error);
+        }
+        finally
+        {
+            _isLoadingMore = false;
+
+            await InvokeAsync(StateHasChanged);
+
+            if (_jsModule != null && _hasMoreProducts)
+            {
+                await _jsModule.InvokeVoidAsync("refresh");
+            }
+        }
     }
 
-
-    // =========================================================
     // CATEGORY NAME
-    // =========================================================
 
     private string GetCategoryName(Guid? categoryId)
     {
         if (!categoryId.HasValue)
             return "-";
 
-        return categoryNames.TryGetValue(
-            categoryId.Value,
-            out var name)
-                ? name
-                : "-";
+        return categoryNames.TryGetValue(categoryId.Value, out var name)
+            ? name
+            : "-";
     }
 
+    // SHOW ALL BARCODES
 
-    // =========================================================
+    private async Task ShowBarcodesAsync(ProductDto product)
+    {
+        if (product.Barcodes == null || product.Barcodes.Count == 0)
+            return;
+
+        var barcodeList = string.Join(
+            Environment.NewLine,
+            product.Barcodes.Select((item, index) =>
+                $"{index + 1}. {item.Barcode}"));
+
+        await DialogService.ShowMessageBoxAsync(
+            $"بارکۆدەکانی {product.Name}",
+            barcodeList,
+            yesText: "داخستن");
+    }
+
     // ADD PRODUCT
-    // =========================================================
 
     private async Task OpenAddProductDialog()
     {
-        var options =
-            new DialogOptions
-            {
-                CloseOnEscapeKey = true,
-                MaxWidth = MaxWidth.Large,
-                FullWidth = true,
-                Position = DialogPosition.Center,
-                BackdropClick = false
-            };
+        var options = new DialogOptions
+        {
+            CloseOnEscapeKey = true,
+            MaxWidth = MaxWidth.Large,
+            FullWidth = true,
+            Position = DialogPosition.Center,
+            BackdropClick = false
+        };
 
-        var dialog =
-            await DialogService.ShowAsync<ProductDialog>(
-                "زیادکردنی بەرهەم",
-                options);
+        var dialog = await DialogService.ShowAsync<ProductDialog>(
+            "زیادکردنی بەرهەم",
+            options);
 
-        var result =
-            await dialog.Result;
+        var result = await dialog.Result;
 
         if (!result.Canceled)
-        {
-            currentPage = 1;
-
-            await LoadProductsAsync();
-        }
+            await ReloadProductsAsync();
     }
 
-
-    // =========================================================
     // EDIT PRODUCT
-    // =========================================================
 
-    private async Task OpenEditProductDialog(
-        Guid productId)
+    private async Task OpenEditProductDialog(Guid productId)
     {
-        var parameters =
-            new DialogParameters
-            {
-                ["ProductId"] = productId
-            };
+        var parameters = new DialogParameters
+        {
+            ["ProductId"] = productId
+        };
 
-        var options =
-            new DialogOptions
-            {
-                CloseOnEscapeKey = true,
-                MaxWidth = MaxWidth.Large,
-                FullWidth = true,
-                Position = DialogPosition.Center,
-                BackdropClick = false
-            };
+        var options = new DialogOptions
+        {
+            CloseOnEscapeKey = true,
+            MaxWidth = MaxWidth.Large,
+            FullWidth = true,
+            Position = DialogPosition.Center,
+            BackdropClick = false
+        };
 
-        var dialog =
-            await DialogService.ShowAsync<ProductDialog>(
-                "دەستکاریکردنی بەرهەم",
-                parameters,
-                options);
+        var dialog = await DialogService.ShowAsync<ProductDialog>(
+            "دەستکاریکردنی بەرهەم",
+            parameters,
+            options);
 
-        var result =
-            await dialog.Result;
+        var result = await dialog.Result;
 
         if (!result.Canceled)
-        {
-            await LoadProductsAsync();
-        }
+            await ReloadProductsAsync();
     }
 
-
-    // =========================================================
     // DELETE PRODUCT
-    // =========================================================
 
-    private async Task DeleteProductAsync(
-        ProductDto product)
+    private async Task DeleteProductAsync(ProductDto product)
     {
-        var confirmed =
-            await DialogService.ShowMessageBoxAsync(
-                "سڕینەوەی بەرهەم",
-                $"ئایا دڵنیایت لە سڕینەوەی «{product.Name}»؟",
-                yesText: "بەڵێ، بیسڕەوە",
-                cancelText: "پاشگەزبوونەوە");
+        var confirmed = await DialogService.ShowMessageBoxAsync(
+            "سڕینەوەی بەرهەم",
+            $"ئایا دڵنیایت لە سڕینەوەی «{product.Name}»؟",
+            yesText: "بەڵێ، بیسڕەوە",
+            cancelText: "پاشگەزبوونەوە");
 
         if (confirmed != true)
             return;
 
         try
         {
-            _isLoading = true;
-
-            await ProductService.DeleteProductAsync(
-                product.Id);
+            await ProductService.DeleteProductAsync(product.Id);
 
             ShowAlert(
                 "بەرهەمەکە بە سەرکەوتوویی سڕایەوە.",
                 Severity.Success);
 
-            await LoadProductsAsync();
+            await ReloadProductsAsync();
         }
         catch (Exception ex)
         {
-            ShowAlert(
-                ex.Message,
-                Severity.Error);
-        }
-        finally
-        {
-            _isLoading = false;
+            ShowAlert(ex.Message, Severity.Error);
         }
     }
 
-
-    // =========================================================
     // UNIT MANAGEMENT
-    // =========================================================
 
     private async Task OpenUnitDialog()
     {
-        var options =
-            new DialogOptions
-            {
-                CloseOnEscapeKey = true,
-                MaxWidth = MaxWidth.Medium,
-                FullWidth = true,
-                Position = DialogPosition.Center
-            };
+        var options = new DialogOptions
+        {
+            CloseOnEscapeKey = true,
+            MaxWidth = MaxWidth.Medium,
+            FullWidth = true,
+            Position = DialogPosition.Center
+        };
 
         await DialogService.ShowAsync<UnitManagementDialog>(
             "بەڕێوەبردنی یەکەکان",
             options);
     }
 
-
-    // =========================================================
-    // ROW NUMBER
-    // =========================================================
-
-    private int GetRowNumber(
-        ProductDto product)
-    {
-        var index =
-            products.IndexOf(product);
-
-        return ((currentPage - 1) * pageSize)
-               + index
-               + 1;
-    }
-
-
-    // =========================================================
     // CATEGORY MANAGEMENT
-    // =========================================================
 
     private async Task OpenCategoryDialog()
     {
-        var options =
-            new DialogOptions
-            {
-                CloseOnEscapeKey = true,
-                MaxWidth = MaxWidth.Medium,
-                FullWidth = true,
-                Position = DialogPosition.Center
-            };
+        var options = new DialogOptions
+        {
+            CloseOnEscapeKey = true,
+            MaxWidth = MaxWidth.Medium,
+            FullWidth = true,
+            Position = DialogPosition.Center
+        };
 
-        var dialog =
-            await DialogService.ShowAsync<CategoryManagementDialog>(
-                "بەڕێوەبردنی پۆلێنەکان",
-                options);
+        var dialog = await DialogService.ShowAsync<CategoryManagementDialog>(
+            "بەڕێوەبردنی پۆلێنەکان",
+            options);
 
-        var result =
-            await dialog.Result;
+        var result = await dialog.Result;
 
         if (!result.Canceled)
         {
             await LoadCategoriesAsync();
-
-            await LoadProductsAsync();
+            await ReloadProductsAsync();
         }
     }
 
-}
+    // DISPOSE
 
+    public async ValueTask DisposeAsync()
+    {
+        if (_jsModule != null)
+        {
+            try
+            {
+                await _jsModule.InvokeVoidAsync("disconnect");
+                await _jsModule.DisposeAsync();
+            }
+            catch (JSDisconnectedException)
+            {
+                // Browser disconnected.
+            }
+            catch (InvalidOperationException)
+            {
+                // JavaScript interop is unavailable during static rendering.
+            }
+        }
+
+        _dotNetHelper?.Dispose();
+    }
+}

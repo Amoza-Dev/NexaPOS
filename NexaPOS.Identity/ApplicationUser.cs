@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using NexaPOS.Domain.Entities;
+using NexaPOS.Domain.Entities.CashBoxEntities;
 
 namespace NexaPOS.Identity;
 
@@ -12,4 +13,10 @@ public class ApplicationUser : IdentityUser<Guid>
     public Guid? BranchId { get; set; }
 
     public virtual Branch? Branch { get; set; }
+
+    // Default CashBox
+    public Guid? DefaultCashBoxId { get; set; }
+
+    public virtual CashBox? DefaultCashBox { get; set; }
 }
+

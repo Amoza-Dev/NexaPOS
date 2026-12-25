@@ -50,6 +50,19 @@ public class AccountConfiguration
         builder.Property(x => x.OpeningBalance)
             .HasPrecision(18, 2);
 
+        // =========================================================
+        // CURRENCY
+        // =========================================================
+
+        builder.Property(x => x.CurrencyId)
+            .IsRequired();
+
+        builder.HasOne(x => x.Currency)
+            .WithMany()
+            .HasForeignKey(x => x.CurrencyId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasIndex(x => x.CurrencyId);
 
         // =========================================================
         // BRANCH

@@ -1,4 +1,6 @@
-﻿@using NexaPOS.Application.Interfaces
+﻿@using Microsoft.AspNetCore.Components.Routing
+@using MudBlazor
+@using NexaPOS.Application.Interfaces
 
 @inject IUserBranchService UserBranchService
 
@@ -125,6 +127,24 @@
 
     </MudNavGroup>
 
+    @* Expenses *@
+    <MudNavGroup Title="خەرجییەکان"
+                 Icon="@Icons.Material.Filled.Payments">
+
+        <MudNavLink Href="/expense-types"
+                    Match="NavLinkMatch.Prefix"
+                    Icon="@Icons.Material.Filled.Category">
+            ناساندنی خەرجی
+        </MudNavLink>
+
+        <MudNavLink Href="/expenses"
+                    Match="NavLinkMatch.Prefix"
+                    Icon="@Icons.Material.Filled.Receipt">
+            تۆمارکردنی خەرجی
+        </MudNavLink>
+
+    </MudNavGroup>
+
     @* CashBox *@
     <MudNavGroup Title="پارە و خەزێنە"
                  Icon="@Icons.Material.Filled.Wallet">
@@ -147,7 +167,7 @@
             مانەوەی خەزێنە
         </MudNavLink>
 
-        <MudNavLink Href="/cash-transfers"
+        <MudNavLink Href="/cashbox-transfers"
                     Match="NavLinkMatch.Prefix"
                     Icon="@Icons.Material.Filled.SwapHoriz">
             گواستنەوەی پارە

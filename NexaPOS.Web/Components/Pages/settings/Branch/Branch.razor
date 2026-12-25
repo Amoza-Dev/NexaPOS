@@ -15,20 +15,17 @@
 <MudRTLProvider RightToLeft="true">
 
     <MudContainer MaxWidth="MaxWidth.ExtraExtraLarge"
-                  Class="branch-page">
+                  Class="br-page">
 
-        <!-- ================================================= -->
-        <!-- HEADER                                            -->
-        <!-- ================================================= -->
+        @* HEADER *@
 
-        <MudPaper Class="branch-page-header"
-                  Elevation="0"
-                  Outlined="true">
+        <div class="br-header">
 
-            <div class="branch-title-section">
+            <div class="br-header-main">
 
                 <MudAvatar Color="Color.Primary"
-                           Size="Size.Large">
+                           Size="Size.Large"
+                           Class="br-header-avatar">
 
                     <MudIcon Icon="@Icons.Material.Filled.AccountTree"
                              Size="Size.Medium" />
@@ -38,7 +35,7 @@
                 <div>
 
                     <MudText Typo="Typo.h5"
-                             Class="font-weight-bold">
+                             Class="br-title">
 
                         لقەکان
 
@@ -59,18 +56,16 @@
                        Variant="Variant.Filled"
                        Size="Size.Medium"
                        StartIcon="@Icons.Material.Filled.Add"
+                       Class="br-header-action"
                        OnClick="OpenAddBranchDialog">
 
                 زیادکردنی لق
 
             </MudButton>
 
-        </MudPaper>
+        </div>
 
-
-        <!-- ================================================= -->
-        <!-- ALERT                                             -->
-        <!-- ================================================= -->
+        @* ALERT *@
 
         @if (!string.IsNullOrWhiteSpace(_alertMessage))
         {
@@ -78,23 +73,20 @@
                       Variant="Variant.Outlined"
                       ShowCloseIcon="true"
                       CloseIconClicked="ClearAlert"
-                      Class="mt-4">
+                      Class="br-alert">
 
                 @_alertMessage
 
             </MudAlert>
         }
 
+        @* TOOLBAR *@
 
-        <!-- ================================================= -->
-        <!-- TOOLBAR                                           -->
-        <!-- ================================================= -->
-
-        <MudPaper Class="branch-toolbar mt-4"
+        <MudPaper Class="br-card br-toolbar"
                   Elevation="0"
                   Outlined="true">
 
-            <div class="branch-search">
+            <div class="br-toolbar-main">
 
                 <MudTextField @bind-Value="_searchText"
                               Label="گەڕان"
@@ -107,16 +99,17 @@
                               DebounceInterval="300"
                               @bind-Value:after="OnSearchChanged"
                               Clearable="true"
-                              Class="branch-search-field" />
+                              Class="br-search" />
 
             </div>
 
-            <div class="branch-summary">
+            <div class="br-summary">
 
                 <MudChip T="string"
-                         Size="Size.Medium"
+                         Size="Size.Small"
                          Variant="Variant.Outlined"
-                         Color="Color.Primary">
+                         Color="Color.Primary"
+                         Class="br-count">
 
                     @_totalRecords لق
 
@@ -126,12 +119,9 @@
 
         </MudPaper>
 
+        @* TABLE *@
 
-        <!-- ================================================= -->
-        <!-- TABLE                                             -->
-        <!-- ================================================= -->
-
-        <MudPaper Class="branch-table-container mt-4"
+        <MudPaper Class="br-card br-table-card"
                   Elevation="0"
                   Outlined="true">
 
@@ -141,7 +131,8 @@
                       Elevation="0"
                       Breakpoint="Breakpoint.Sm"
                       Loading="@_isLoading"
-                      Dense="true">
+                      Dense="true"
+                      Class="br-table">
 
                 <HeaderContent>
 
@@ -175,10 +166,7 @@
 
                 </HeaderContent>
 
-
-                <!-- ================================================= -->
-                <!-- LOADING                                              -->
-                <!-- ================================================= -->
+                @* LOADING *@
 
                 <LoadingContent>
 
@@ -233,14 +221,11 @@
 
                 </LoadingContent>
 
-
-                <!-- ================================================= -->
-                <!-- ROW                                                   -->
-                <!-- ================================================= -->
+                @* ROW *@
 
                 <RowTemplate>
 
-                    <!-- NUMBER -->
+                    @* NUMBER *@
 
                     <MudTd DataLabel="#"
                            Style="text-align:center;">
@@ -254,12 +239,11 @@
 
                     </MudTd>
 
-
-                    <!-- Branch code -->
+                    @* Branch code *@
 
                     <MudTd DataLabel="کۆدی لق">
 
-                        <div class="branch-name">
+                        <div class="br-cell-flex">
 
                             <MudText Typo="Typo.body2"
                                      Class="font-weight-bold">
@@ -272,14 +256,15 @@
 
                     </MudTd>
 
-                    <!-- NAME -->
+                    @* NAME *@
 
                     <MudTd DataLabel="ناوی لق">
 
-                        <div class="branch-name">
+                        <div class="br-cell-flex">
 
                             <MudAvatar Color="Color.Primary"
-                                       Size="Size.Small">
+                                       Size="Size.Small"
+                                       Class="br-mini-avatar">
 
                                 <MudIcon Icon="@Icons.Material.Filled.AccountTree"
                                          Size="Size.Small" />
@@ -297,14 +282,13 @@
 
                     </MudTd>
 
-
-                    <!-- ADDRESS -->
+                    @* ADDRESS *@
 
                     <MudTd DataLabel="ناونیشان">
 
                         @if (!string.IsNullOrWhiteSpace(context.Address))
                         {
-                            <div class="branch-info">
+                            <div class="br-manager">
 
                                 <MudIcon Icon="@Icons.Material.Filled.LocationOn"
                                          Size="Size.Small"
@@ -330,14 +314,13 @@
 
                     </MudTd>
 
-
-                    <!-- PHONE -->
+                    @* PHONE *@
 
                     <MudTd DataLabel="تەلەفۆن">
 
                         @if (!string.IsNullOrWhiteSpace(context.Phone))
                         {
-                            <div class="branch-info">
+                            <div class="br-manager">
 
                                 <MudIcon Icon="@Icons.Material.Filled.Phone"
                                          Size="Size.Small"
@@ -363,8 +346,7 @@
 
                     </MudTd>
 
-
-                    <!-- STATUS -->
+                    @* STATUS *@
 
                     <MudTd DataLabel="دۆخ">
 
@@ -395,12 +377,11 @@
 
                     </MudTd>
 
-
-                    <!-- ACTIONS -->
+                    @* ACTIONS *@
 
                     <MudTd DataLabel="کردارەکان">
 
-                        <div class="branch-actions">
+                        <div class="br-row-actions">
 
                             <MudIconButton Icon="@Icons.Material.Filled.Edit"
                                            Color="Color.Primary"
@@ -422,14 +403,11 @@
 
                 </RowTemplate>
 
-
-                <!-- ================================================= -->
-                <!-- EMPTY                                               -->
-                <!-- ================================================= -->
+                @* EMPTY *@
 
                 <NoRecordsContent>
 
-                    <div class="branch-empty">
+                    <div class="br-empty">
 
                         <MudAvatar Color="Color.Default"
                                    Size="Size.Large">
@@ -461,14 +439,11 @@
 
         </MudPaper>
 
-
-        <!-- ================================================= -->
-        <!-- PAGINATION                                        -->
-        <!-- ================================================= -->
+        @* PAGINATION *@
 
         @if (_totalRecords > 0)
         {
-            <div class="branch-pagination">
+            <div class="br-pagination">
 
                 <MudPagination Color="Color.Primary"
                                Count="@_totalPages"
@@ -486,198 +461,371 @@
 
 <style>
 
-    /* ================================================= */
-    /* PAGE                                               */
-    /* ================================================= */
+    /* =========================================================
+           BRANCHES - visual layer (prefix: br-)
+           Theme-aware: colors come from the MudBlazor palette.
+           ========================================================= */
 
-    .branch-page {
-        padding-top: 20px;
-        padding-bottom: 24px;
+    /* ---------- Page ---------- */
+
+    .br-page,
+    .mud-container.br-page {
+        width: 100%;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
     }
 
+    .br-card {
+        border-radius: 16px;
+        background: var(--mud-palette-surface);
+        border-color: var(--mud-palette-lines-default);
+    }
 
-    /* ================================================= */
-    /* HEADER                                             */
-    /* ================================================= */
+    /* ---------- Header ---------- */
 
-    .branch-page-header {
+    .br-header {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 20px;
-        padding: 18px 20px;
-        border-radius: 14px;
-        direction: rtl;
+        gap: 16px;
+        flex-wrap: wrap;
+        padding: 4px 2px 0;
     }
 
-    .branch-title-section {
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        direction: rtl;
-    }
-
-    .branch-page-header .mud-button-root {
-        min-height: 40px;
-        border-radius: 9px;
-    }
-
-
-    /* ================================================= */
-    /* TOOLBAR                                            */
-    /* ================================================= */
-
-    .branch-toolbar {
+    .br-header-main {
         display: flex;
         align-items: center;
         gap: 16px;
-        padding: 12px;
+        min-width: 0;
+    }
+
+    .br-header-avatar {
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        box-shadow: 0 10px 22px -8px color-mix(in srgb, var(--mud-palette-primary) 55%, transparent);
+    }
+
+    .br-title {
+        font-weight: 800;
+        line-height: 1.3;
+    }
+
+    .br-header-action {
+        min-height: 44px;
         border-radius: 12px;
-        direction: rtl;
+        font-weight: 700;
+        box-shadow: 0 10px 22px -10px color-mix(in srgb, var(--mud-palette-primary) 60%, transparent);
     }
 
-    .branch-search {
-        width: 360px;
-        max-width: 100%;
+    .br-refresh {
+        border-radius: 12px;
     }
 
-    .branch-search-field {
-        width: 100%;
+    .br-page {
+        max-width: 1600px;
+        margin: 0 auto;
     }
 
-    .branch-summary {
-        flex-shrink: 0;
-        margin-right: auto;
+    /* ---------- Toolbar ---------- */
+
+    .br-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 12px;
     }
 
-    .branch-summary .mud-chip {
-        min-height: 36px;
-        padding: 0 14px;
-        font-size: 14px;
+    .br-toolbar-main {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .br-search {
+        flex: 1 1 280px;
+        min-width: 220px;
+    }
+
+    .br-filter {
+        flex: 0 1 210px;
+        min-width: 160px;
+    }
+
+    .br-toolbar .mud-input-control {
+        margin-top: 0;
+    }
+
+    .br-toolbar .mud-button-root {
+        border-radius: 12px;
+    }
+
+        .br-toolbar .mud-button-root:not(.mud-icon-button) {
+            min-height: 40px;
+        }
+
+    .br-count {
+        font-weight: 700;
+    }
+
+    /* ---------- Table ---------- */
+
+    .br-table-card {
+        overflow: hidden;
+    }
+
+    .br-table {
+        background: transparent;
+        box-shadow: none;
+    }
+
+        .br-table .mud-table-head .mud-table-cell {
+            white-space: nowrap;
+            font-size: .78rem;
+            font-weight: 700;
+            color: var(--mud-palette-text-secondary);
+            background: color-mix(in srgb, var(--mud-palette-text-primary) 4%, var(--mud-palette-surface));
+            border-bottom: 1px solid var(--mud-palette-lines-default);
+            padding: 12px 14px;
+        }
+
+        .br-table .mud-table-body .mud-table-cell {
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--mud-palette-table-lines);
+            vertical-align: middle;
+        }
+
+        .br-table .mud-table-body .mud-table-row:last-child .mud-table-cell {
+            border-bottom: none;
+        }
+
+    .br-col-number {
+        width: 56px;
+    }
+
+    .br-col-actions {
+        width: 120px;
+    }
+
+    .br-row-number {
+        color: var(--mud-palette-text-secondary);
         font-weight: 600;
     }
 
-
-    /* ================================================= */
-    /* TABLE                                              */
-    /* ================================================= */
-
-    .branch-table-container {
-        overflow: hidden;
-        border-radius: 14px;
+    .br-actions-cell {
+        white-space: nowrap;
     }
 
+        .br-actions-cell .mud-button-root,
+        .br-actions-cell .mud-icon-button {
+            border-radius: 10px;
+        }
 
-    /* ================================================= */
-    /* NAME                                               */
-    /* ================================================= */
+        .br-actions-cell .mud-tooltip-root + .mud-tooltip-root {
+            margin-inline-start: 6px;
+        }
 
-    .branch-name {
+    .br-cell-flex {
         display: flex;
         align-items: center;
         gap: 10px;
-        direction: rtl;
+        min-width: 0;
     }
 
+    .br-mini-avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        flex-shrink: 0;
+    }
 
-    /* ================================================= */
-    /* INFO                                               */
-    /* ================================================= */
+    .br-name {
+        font-weight: 700;
+        line-height: 1.4;
+    }
 
-    .branch-info {
+    .br-name-wrap {
         display: flex;
-        align-items: center;
-        gap: 7px;
-        direction: rtl;
+        flex-direction: column;
+        min-width: 0;
     }
 
-
-    /* ================================================= */
-    /* ACTIONS                                            */
-    /* ================================================= */
-
-    .branch-actions {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
+    .br-desc {
+        max-width: 280px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 
+    .br-mono {
+        font-family: Consolas, "Cascadia Mono", monospace;
+        font-size: .83rem;
+        color: var(--mud-palette-text-secondary);
+        white-space: nowrap;
+    }
 
-    /* ================================================= */
-    /* EMPTY                                              */
-    /* ================================================= */
+    .br-amount {
+        display: inline-block;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
 
-    .branch-empty {
-        min-height: 220px;
+        .br-amount.br-in,
+        .br-amount.br-out {
+            padding: 2px 10px;
+            border-radius: 8px;
+        }
+
+    .br-in {
+        color: var(--mud-palette-success);
+    }
+
+    .br-out {
+        color: var(--mud-palette-error);
+    }
+
+    .br-amount.br-in {
+        background: color-mix(in srgb, var(--mud-palette-success) 11%, transparent);
+    }
+
+    .br-amount.br-out {
+        background: color-mix(in srgb, var(--mud-palette-error) 11%, transparent);
+    }
+
+    .br-note {
+        max-width: 260px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .br-currency-code {
+        margin-inline-start: 4px;
+        font-size: .75rem;
+        font-weight: 700;
+        color: var(--mud-palette-text-secondary);
+    }
+
+    .br-empty {
         display: flex;
         flex-direction: column;
         align-items: center;
-        justify-content: center;
-        padding: 40px 20px;
+        gap: 4px;
+        padding: 44px 16px;
         text-align: center;
     }
 
+        .br-empty .mud-avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 20px;
+            margin-bottom: 8px;
+        }
 
-    /* ================================================= */
-    /* PAGINATION                                         */
-    /* ================================================= */
+    .br-alert {
+        border-radius: 12px;
+    }
 
-    .branch-pagination {
+    .br-summary {
+        display: flex;
+        align-items: center;
+    }
+
+    .br-time {
+        display: inline-flex;
+        align-items: center;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .br-manager {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .br-description {
+        display: block;
+        max-width: 280px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .br-row-actions {
         display: flex;
         align-items: center;
         justify-content: center;
-        padding: 14px 0;
-        margin-top: 12px;
-        direction: rtl;
-        background: var(--mud-palette-background);
+        gap: 6px;
     }
 
+    /* ---------- Pagination ---------- */
 
-    /* ================================================= */
-    /* MOBILE                                             */
-    /* ================================================= */
+    .br-pagination {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 10px 14px;
+        border-radius: 16px;
+        border: 1px solid var(--mud-palette-lines-default);
+        background: var(--mud-palette-surface);
+    }
+
+    /* ---------- Responsive ---------- */
+
+    @@media (max-width: 900px) {
+        .br-toolbar {
+            align-items: stretch;
+        }
+
+        .br-toolbar-main {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .br-search, .br-filter {
+            flex: 1 1 auto;
+            width: 100%;
+        }
+
+        .br-count {
+            align-self: flex-start;
+        }
+    }
 
     @@media (max-width: 700px) {
-
-        .branch-page {
-            padding-top: 12px;
+        .br-page, .mud-container.br-page {
+            padding: 12px;
         }
 
-        .branch-page-header {
-            flex-direction: column;
-            align-items: stretch;
-            padding: 16px;
-        }
-
-        .branch-title-section {
-            justify-content: flex-start;
-        }
-
-        .branch-page-header .mud-button-root {
-            width: 100%;
-        }
-
-        .branch-toolbar {
-            flex-direction: column;
+        .br-header {
             align-items: stretch;
         }
 
-        .branch-search {
+        .br-header-main {
             width: 100%;
         }
 
-        .branch-summary {
-            display: flex;
-            justify-content: flex-start;
-            margin-right: 0;
+        .br-header-action {
+            width: 100%;
         }
 
-        .branch-pagination {
-            padding-top: 12px;
-            padding-bottom: 12px;
+        .br-stats {
+            grid-template-columns: 1fr;
         }
 
+        .br-stat {
+            padding: 14px;
+        }
     }
 
 </style>

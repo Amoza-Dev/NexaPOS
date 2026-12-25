@@ -1,4 +1,5 @@
-﻿namespace NexaPOS.Application.DTOs.User;
+﻿
+namespace NexaPOS.Application.DTOs.User;
 
 public class UpdateUserDto
 {
@@ -11,6 +12,8 @@ public class UpdateUserDto
     public required string RoleName { get; set; }
 
     public Guid? BranchId { get; set; }
+
+    public Guid? DefaultCashBoxId { get; set; }
 
     public bool IsActive { get; set; }
 }

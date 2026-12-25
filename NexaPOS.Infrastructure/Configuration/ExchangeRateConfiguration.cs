@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using NexaPOS.Domain.Entities;
 
@@ -10,52 +11,23 @@ public class ExchangeRateConfiguration
     public void Configure(
         EntityTypeBuilder<ExchangeRate> builder)
     {
-        // =========================
         // Primary Key
-        // =========================
-
         builder.HasKey(x => x.Id);
 
-
-        // =========================
         // Rate
-        // =========================
-
         builder.Property(x => x.Rate)
                .HasPrecision(28, 12)
                .IsRequired();
 
-
-        // =========================
-        // From Currency
-        // =========================
-
-        builder.HasOne(x => x.FromCurrency)
+        // Currency
+        builder.HasOne(x => x.Currency)
                .WithMany()
-               .HasForeignKey(x => x.FromCurrencyId)
+               .HasForeignKey(x => x.CurrencyId)
                .OnDelete(DeleteBehavior.Restrict);
 
-
-        // =========================
-        // To Currency
-        // =========================
-
-        builder.HasOne(x => x.ToCurrency)
-               .WithMany()
-               .HasForeignKey(x => x.ToCurrencyId)
-               .OnDelete(DeleteBehavior.Restrict);
-
-
-        // =========================
-        // Unique Currency Pair
-        // =========================
-
-        builder.HasIndex(x => new
-        {
-            x.FromCurrencyId,
-            x.ToCurrencyId
-        })
-        .IsUnique()
-        .HasFilter("[IsDeleted] = 0");
+        // One Rate Per Currency
+        builder.HasIndex(x => x.CurrencyId)
+               .IsUnique()
+               .HasFilter("[IsDeleted] = 0");
     }
 }
